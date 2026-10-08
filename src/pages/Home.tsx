@@ -1,0 +1,472 @@
+import React, { useRef } from 'react';
+import { NavLink } from 'react-router-dom';
+import { ArrowUpRight, Sparkles, Heart, Users, Calendar, Compass, Music, Flame } from 'lucide-react';
+import { SITE_CONFIG } from '../data/siteData';
+import { DAILY_RHYTHM } from '../data/communityData';
+import { GALLERY_ITEMS } from '../data/galleryData';
+import { EVENTS_DATA } from '../data/eventsData';
+import { ServerShowcase } from '../components/community/ServerShowcase';
+import { DiscordChannelPreview } from '../components/discord/DiscordChannelPreview';
+import { useGsapContext } from '../animations/useGsapContext';
+import gsap from 'gsap';
+
+export const Home: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const heroImageRef = useRef<HTMLImageElement | null>(null);
+  const heroTextRef = useRef<HTMLDivElement | null>(null);
+  const philosophyRef = useRef<HTMLDivElement | null>(null);
+
+  useGsapContext(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    // Cinematic hero zoom and soft parallax on scroll
+    if (heroImageRef.current && heroTextRef.current) {
+      gsap.to(heroImageRef.current, {
+        scale: 1.15,
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroImageRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+
+      gsap.to(heroTextRef.current, {
+        yPercent: -20,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroTextRef.current,
+          start: 'top 25%',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    }
+
+    // Philosophy reveal animation
+    if (philosophyRef.current) {
+      gsap.from(philosophyRef.current.children, {
+        y: 40,
+        opacity: 0,
+        stagger: 0.15,
+        duration: 1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: philosophyRef.current,
+          start: 'top 80%',
+        },
+      });
+    }
+  }, containerRef);
+
+  return (
+    <div ref={containerRef} className="w-full overflow-hidden">
+      {/* =========================================================================
+          SCENE 01 & 02: CINEMATIC OPENING HERO VIEWPORT
+          ========================================================================= */}
+      <section className="relative min-h-[92vh] sm:min-h-screen pt-28 sm:pt-36 pb-16 flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div className="relative w-full max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] overflow-hidden bg-[#240e18] shadow-2xl border border-[#e8a8b8]/30 min-h-[78vh] sm:min-h-[85vh] flex flex-col justify-between p-6 sm:p-12 lg:p-16">
+          {/* Layered Background Imagery with Depth */}
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <img
+              ref={heroImageRef}
+              src="/assets/hero/pink-twilight.jpg"
+              alt="LovePixels ethereal twilight background"
+              className="w-full h-full object-cover object-center scale-105 filter brightness-90"
+              fetchPriority="high"
+            />
+            {/* Ambient Editorial Vignette Overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#240e18] via-[#240e18]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#240e18]/70 via-transparent to-[#240e18]/70" />
+            <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#240e18]/80 to-transparent" />
+          </div>
+
+          {/* Top Editorial Badges */}
+          <div className="relative z-10 flex items-center justify-between text-xs tracking-widest uppercase text-[#f7cad5]">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#f5b8c7] animate-pulse" />
+              <span className="font-semibold tracking-[0.2em]">SANCTUARY EST. 2025</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 text-[#fceef2]/80">
+              <span>DISCORD.GG/LOVEPIXEL</span>
+            </div>
+          </div>
+
+          {/* Center Stage Editorial Inscription */}
+          <div ref={heroTextRef} className="relative z-10 my-auto text-center max-w-4xl mx-auto py-8">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs text-[#fdf2f4] uppercase tracking-[0.25em] mb-6 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-[#f7cad5]" />
+              <span>A Soft, Luxurious Discord Sanctuary</span>
+            </div>
+
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-tight text-white font-normal leading-[0.95] mb-6">
+              LOVEPIXELS
+            </h1>
+
+            <p className="font-script text-3xl sm:text-4xl lg:text-5xl text-[#f7cad5] mb-6 font-normal">
+              Where strangers become memories.
+            </p>
+
+            <p className="font-editorial text-lg sm:text-2xl text-[#fcd9e2] max-w-2xl mx-auto leading-relaxed mb-8">
+              Quiet nights, creative circles and rewarded presence. Built like a lounge, not a lobby.
+            </p>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <a
+                href={SITE_CONFIG.discordInviteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-semibold tracking-wider uppercase text-[#2c0e18] bg-white hover:bg-[#fff0f4] shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
+                data-cursor-text="JOIN"
+              >
+                <span>Join Discord Sanctuary</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+
+              <NavLink
+                to="/community"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm font-semibold tracking-wider uppercase text-white bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all duration-300 hover:scale-[1.02]"
+                data-cursor-text="EXPLORE"
+              >
+                <span>Explore Community</span>
+              </NavLink>
+            </div>
+          </div>
+
+          {/* Bottom Metagrid Inside Viewport */}
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/15 text-white/90">
+            <div>
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
+                {SITE_CONFIG.stats.membersCount}
+              </div>
+              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
+                {SITE_CONFIG.stats.membersSubtext}
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
+                {SITE_CONFIG.stats.onlineDailyAverage}
+              </div>
+              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
+                Online daily average
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
+                {SITE_CONFIG.stats.eventsHosted}
+              </div>
+              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
+                {SITE_CONFIG.stats.eventsSubtext}
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
+                {SITE_CONFIG.stats.totalRewardsDistributed}
+              </div>
+              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
+                Rewarded to creators
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SCENE 03: BRAND PHILOSOPHY — "BUILT LIKE A LOUNGE, NOT A LOBBY"
+          ========================================================================= */}
+      <section className="py-20 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div ref={philosophyRef} className="space-y-16">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
+              <Compass className="w-3.5 h-3.5 text-[#d3738b]" />
+              <span>Why People Stay</span>
+            </div>
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#2c0e18] font-normal tracking-tight mb-6">
+              Built like a lounge, not a lobby.
+            </h2>
+            <p className="font-editorial text-xl sm:text-2xl text-[#6e4d58] leading-relaxed">
+              Every room is designed, moderated and cared for. No noise, no clout, no chaos — just a beautiful place to spend an evening.
+            </p>
+          </div>
+
+          {/* 3 Core Philosophical Pillars */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
+              <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Heart className="w-6 h-6" />
+              </div>
+              <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Soft by design</h3>
+              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+                A calm, moderated space with warm rules and zero tolerance for noise. Come as you are, stay as long as you like.
+              </p>
+            </div>
+
+            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
+              <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Creative circles</h3>
+              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+                Weekly salons for artists, photographers and writers — critique that feels like a compliment with directions.
+              </p>
+            </div>
+
+            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
+              <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Music className="w-6 h-6" />
+              </div>
+              <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Slow nights</h3>
+              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+                Listening rooms, film clubs and 2 AM conversations. The kind of company that makes a quiet evening feel curated.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SCENE 04: THE 7-IMAGE SERVER SHOWCASE
+          ========================================================================= */}
+      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <ServerShowcase />
+      </section>
+
+      {/* =========================================================================
+          SCENE 05: INTERACTIVE DISCORD CLIENT PREVIEW
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
+            <Users className="w-3.5 h-3.5 text-[#d3738b]" />
+            <span>Interactive Room Tour</span>
+          </div>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18] mb-4">
+            Server Preview
+          </h2>
+          <p className="font-editorial text-lg text-[#6e4d58]">
+            Pick a channel on the left and watch the room change on the right — a live-feeling look at how LovePixels actually reads day to day.
+          </p>
+        </div>
+
+        <DiscordChannelPreview />
+      </section>
+
+      {/* =========================================================================
+          SCENE 06: DAILY RHYTHM — A DAY HERE
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-12">
+          <div className="lg:max-w-md">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
+              <Calendar className="w-3.5 h-3.5 text-[#d3738b]" />
+              <span>Routine & Rituals</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18] mb-4">
+              A day here.
+            </h2>
+            <p className="font-editorial text-lg text-[#6e4d58] leading-relaxed">
+              Nothing demanding. Just familiar moments you can drop into whenever you like — from dawn intentions to 2 AM murmurs.
+            </p>
+            <div className="mt-8">
+              <NavLink
+                to="/community"
+                className="inline-flex items-center gap-2 text-sm font-semibold tracking-wider uppercase text-[#b54a67] hover:text-[#2c0e18] transition-colors"
+              >
+                <span>Read more about our community</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </NavLink>
+            </div>
+          </div>
+
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {DAILY_RHYTHM.map((rhythm) => (
+              <div
+                key={rhythm.time}
+                className="p-6 rounded-2xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs hover:border-[#d3738b]/40 transition-all"
+              >
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="font-editorial text-2xl font-bold text-[#b54a67]">
+                    {rhythm.time}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8b495d] bg-[#f8e5eb] px-2 py-0.5 rounded-full">
+                    {rhythm.period}
+                  </span>
+                </div>
+                <h3 className="font-display text-xl text-[#2c0e18] mb-1">{rhythm.title}</h3>
+                <p className="font-editorial text-sm text-[#6e4d58] leading-relaxed">
+                  {rhythm.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SCENE 07: GALLERY PREVIEW — EDITORIAL FLOATING CARDS
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-[#d3738b]" />
+              <span>Seasonal Gallery</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18]">
+              Members make it beautiful.
+            </h2>
+            <p className="font-editorial text-lg text-[#6e4d58] mt-2 max-w-xl">
+              Each season closes with a curated exhibition of member work — photography, illustration, writing and film stills.
+            </p>
+          </div>
+
+          <NavLink
+            to="/gallery"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-[#b54a67] border border-[#b54a67]/30 hover:bg-[#b54a67] hover:text-white transition-all shadow-xs"
+            data-cursor-text="GALLERY"
+          >
+            <span>View Full Gallery</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </NavLink>
+        </div>
+
+        {/* Asymmetric Floating Preview Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {GALLERY_ITEMS.slice(0, 3).map((item) => (
+            <div
+              key={item.id}
+              className="group relative rounded-3xl overflow-hidden bg-[#1c0b12] border border-[#e8a8b8]/30 shadow-md aspect-[4/5]"
+              data-cursor-text="VIEW"
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+              <div className="absolute bottom-6 left-6 right-6 text-white">
+                <span className="text-[10px] uppercase tracking-widest text-[#f7cad5] font-semibold">
+                  {item.category} • {item.artist}
+                </span>
+                <h3 className="font-display text-xl text-white mt-1 leading-snug">
+                  {item.title}
+                </h3>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SCENE 08: UPCOMING GATHERINGS & SALONS PREVIEW
+          ========================================================================= */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
+              <Flame className="w-3.5 h-3.5 text-[#d3738b]" />
+              <span>Evenings to Clear</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18]">
+              Upcoming Salons & Gatherings
+            </h2>
+          </div>
+
+          <NavLink
+            to="/events"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-[#b54a67] border border-[#b54a67]/30 hover:bg-[#b54a67] hover:text-white transition-all shadow-xs"
+            data-cursor-text="CALENDAR"
+          >
+            <span>Browse Full Calendar</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </NavLink>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {EVENTS_DATA.slice(0, 2).map((event) => (
+            <div
+              key={event.id}
+              className="rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row"
+            >
+              <div className="sm:w-2/5 aspect-[4/3] sm:aspect-auto overflow-hidden">
+                <img
+                  src={event.image}
+                  alt={event.title}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-6 sm:w-3/5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-xs text-[#9a3b54] font-semibold mb-2">
+                    <span>{event.category}</span>
+                    <span className="text-[#6e4d58]">{event.date}</span>
+                  </div>
+                  <h3 className="font-display text-xl text-[#2c0e18] mb-2">{event.title}</h3>
+                  <p className="font-editorial text-sm text-[#6e4d58] line-clamp-2">
+                    {event.description}
+                  </p>
+                </div>
+                <div className="pt-4 mt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between">
+                  <span className="text-xs text-[#8b495d]">{event.attendees}</span>
+                  <a
+                    href={SITE_CONFIG.discordInviteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#b54a67] hover:underline"
+                  >
+                    <span>RSVP on Discord</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SCENE 09: FINAL CINEMATIC CALL TO ACTION
+          ========================================================================= */}
+      <section className="py-24 sm:py-36 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-br from-[#381321] via-[#240e18] to-[#1a0810] p-8 sm:p-16 lg:p-20 text-center text-white border border-[#e8a8b8]/30 shadow-2xl">
+          <div
+            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#d3738b]/20 blur-3xl rounded-full pointer-events-none"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 max-w-2xl mx-auto">
+            <span className="font-script text-3xl sm:text-4xl text-[#f7cad5] inline-block mb-3">
+              The door is open, quietly
+            </span>
+
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-white font-normal mb-6">
+              Join LovePixels
+            </h2>
+
+            <p className="font-editorial text-lg sm:text-xl text-[#fcd9e2] leading-relaxed mb-10">
+              Invitations are reviewed by hand so the room stays the way it feels today. Step into quiet conversations and creative salons.
+            </p>
+
+            <a
+              href={SITE_CONFIG.discordInviteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-10 py-5 rounded-full text-base font-semibold tracking-wider uppercase text-[#2c0e18] bg-white hover:bg-[#fff0f4] shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95"
+              data-cursor-text="JOIN"
+            >
+              <span>Enter Permanent Discord</span>
+              <ArrowUpRight className="w-5 h-5" />
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

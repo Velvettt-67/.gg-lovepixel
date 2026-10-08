@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-cream: #faf6f2;
+    --color-blush: #fdf2f4;
+    --color-petal: #f8e5eb;
+    --color-rose-soft: #e8a8b8;
+    --color-rose: #d3738b;
+    --color-rose-deep: #b54a67;
+    --color-plum: #421625;
+    --color-burgundy: #2c0e18;
+    --color-text-dark: #240f17;
+    --color-text-muted: #6e4d58;
+    --color-border-soft: rgba(211, 115, 139, 0.15);
+  }
+
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-text-dark);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    background-color: var(--color-cream);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #faf6f2;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #e4abb9;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #cf7990;
+  }
+}
+
+/* Typography Utility Classes */
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-display {
+  font-family: 'Italiana', 'Cormorant Garamond', serif;
+}
+
+.font-script {
+  font-family: 'Pinyon Script', cursive;
+}
+
+.font-sans-clean {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Glass & Vignette Utilities */
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 20px 40px -15px rgba(181, 74, 103, 0.08);
+}
+
+.glass-panel-rose {
+  background: rgba(253, 242, 244, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(232, 168, 184, 0.25);
+  box-shadow: 0 25px 50px -12px rgba(66, 22, 37, 0.09);
+}
+
+.glass-panel-dark {
+  background: rgba(36, 15, 23, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(232, 168, 184, 0.15);
+  box-shadow: 0 30px 60px -15px rgba(15, 5, 9, 0.4);
+}
+
+/* Cinematic Viewport Container */
+.cinematic-frame {
+  border-radius: 28px;
+  border: 1px solid rgba(232, 168, 184, 0.25);
+  box-shadow: 0 25px 60px -20px rgba(74, 24, 40, 0.12),
+              0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .cinematic-frame {
+    border-radius: 18px;
+  }
+}
+
+/* Film Grain Texture */
+.film-grain {
+  background-image: radial-gradient(rgba(209, 137, 157, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Lenis Smooth Scrolling */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Reduced Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
