@@ -4,6 +4,7 @@ import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/footer/Footer';
 import { PetalAtmosphere } from './components/cinematic/PetalAtmosphere';
 import { CustomCursor } from './components/cinematic/CustomCursor';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { initSmoothScroll } from './animations/smoothScroll';
 
 // Code-split pages for high performance and fast initial load
@@ -61,21 +62,23 @@ export function App() {
         {/* Global Minimal Floating Navigation Bar */}
         <Navbar />
 
-        {/* Main Content Router with Suspense */}
+        {/* Main Content Router with Suspense and ErrorBoundary */}
         <main className="flex-1">
-          <Suspense fallback={<PageLoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/community" element={<Community />} />
-              <Route path="/staff" element={<Staff />} />
-              <Route path="/events" element={<Events />} />
-              <Route path="/partners" element={<Partners />} />
-              <Route path="/payouts" element={<Payouts />} />
-              <Route path="/gallery" element={<Gallery />} />
-              {/* Catch-all fallback */}
-              <Route path="*" element={<Home />} />
-            </Routes>
-          </Suspense>
+          <ErrorBoundary>
+            <Suspense fallback={<PageLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/community" element={<Community />} />
+                <Route path="/staff" element={<Staff />} />
+                <Route path="/events" element={<Events />} />
+                <Route path="/partners" element={<Partners />} />
+                <Route path="/payouts" element={<Payouts />} />
+                <Route path="/gallery" element={<Gallery />} />
+                {/* Catch-all fallback */}
+                <Route path="*" element={<Home />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </main>
 
         {/* Global Cinematic Editorial Footer */}

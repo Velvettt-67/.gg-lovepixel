@@ -10,9 +10,9 @@ export function useGsapContext(
 
   useEffect(() => {
     isMountedRef.current = true;
-    const ctx = gsap.context(() => {
+    const ctx = gsap.context((self) => {
       if (isMountedRef.current) {
-        animationCallback(ctx);
+        animationCallback(self);
       }
     }, scopeRef?.current || undefined);
 
