@@ -129,12 +129,175 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* Reduced Motion Safety */
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+/* =========================================================================
+   DREAMY PINK CLOUD & WORDMARK ANIMATIONS
+   ========================================================================= */
+
+@keyframes cloudFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.8deg);
+  }
+}
+
+@keyframes cloudAuraPulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes cloudSheen {
+  0% {
+    transform: translateX(-180%) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  50%, 100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+@keyframes wordmarkShimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.animate-cloud-float {
+  animation: cloudFloat 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-aura {
+  animation: cloudAuraPulse 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cloud-sheen {
+  animation: cloudSheen 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-star-twinkle-1 {
+  animation: starTwinkle 2.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-star-twinkle-2 {
+  animation: starTwinkle 3.2s ease-in-out 0.8s infinite;
+  transform-origin: center;
+}
+
+.animate-star-twinkle-3 {
+  animation: starTwinkle 2.4s ease-in-out 1.6s infinite;
+  transform-origin: center;
+}
+
+.animate-star-twinkle-4 {
+  animation: starTwinkle 3s ease-in-out 2.2s infinite;
+  transform-origin: center;
+}
+
+.animate-wordmark-shimmer {
+  background: linear-gradient(
+    110deg,
+    #2c0e18 0%,
+    #3f1624 22%,
+    #bf5470 38%,
+    #ffffff 48%,
+    #f8a7bc 52%,
+    #bf5470 62%,
+    #3f1624 78%,
+    #2c0e18 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: wordmarkShimmer 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-wordmark-shimmer-light {
+  background: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #fce4ec 22%,
+    #f8a7bc 40%,
+    #ffffff 50%,
+    #f8a7bc 60%,
+    #fce4ec 78%,
+    #ffffff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: wordmarkShimmer 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes wordmarkEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-wordmark-entrance {
+  animation: wordmarkEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Blossom Petal Custom Cursor (Desktop Pointer Devices) */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  #root,
+  *,
+  *::before,
+  *::after {
+    cursor: none !important;
+  }
+}
+
+/* Reduced Motion & Touch Devices Safety */
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  html,
+  body,
+  #root,
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    cursor: auto !important;
   }
 }
+

@@ -87,10 +87,18 @@ export const Home: React.FC = () => {
 
           {/* Top Editorial Badges */}
           <div className="relative z-10 flex items-center justify-between text-xs tracking-widest uppercase text-[#f7cad5]">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#f5b8c7] animate-pulse" />
-              <span className="font-semibold tracking-[0.2em]">SANCTUARY EST. 2025</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('lovepixel_replay_entrance'))}
+              className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer group focus:outline-none"
+              title="Experience Heavenly Blossom Entrance"
+              data-cursor-text="PORTAL"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#f5b8c7] animate-pulse group-hover:scale-125 transition-transform" />
+              <span className="font-semibold tracking-[0.2em] group-hover:underline underline-offset-4">
+                SANCTUARY EST. 2025 • REPLAY ENTRANCE
+              </span>
+            </button>
             <div className="hidden sm:flex items-center gap-2 text-[#fceef2]/80">
               <span>DISCORD.GG/LOVEPIXEL</span>
             </div>

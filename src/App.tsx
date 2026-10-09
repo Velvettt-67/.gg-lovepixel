@@ -1,10 +1,11 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/footer/Footer';
 import { PetalAtmosphere } from './components/cinematic/PetalAtmosphere';
-import { CustomCursor } from './components/cinematic/CustomCursor';
+import { BlossomCursor } from './components/cinematic/BlossomCursor';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { HeavenlyBlossomEntrance } from './components/entrance/HeavenlyBlossomEntrance';
 import { initSmoothScroll } from './animations/smoothScroll';
 
 // Code-split pages for high performance and fast initial load
@@ -15,6 +16,11 @@ const Events = lazy(() => import('./pages/Events').then(m => ({ default: m.Event
 const Partners = lazy(() => import('./pages/Partners').then(m => ({ default: m.Partners })));
 const Payouts = lazy(() => import('./pages/Payouts').then(m => ({ default: m.Payouts })));
 const Gallery = lazy(() => import('./pages/Gallery').then(m => ({ default: m.Gallery })));
+
+// In-memory document lifecycle state:
+// Resets to false on every full document load / browser refresh.
+// Remains true across all client-side navigations (/community, /staff, etc.).
+let sessionEnteredInMemory = false;
 
 // Scroll to top helper on route change
 function ScrollToTop() {
@@ -40,6 +46,23 @@ function PageLoadingFallback() {
 }
 
 export function App() {
+  // Determine if the heavenly blossom entrance should be displayed
+  const [showEntrance, setShowEntrance] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    // Clear any obsolete persistent sessionStorage keys from previous versions
+    try {
+      sessionStorage.removeItem('lovepixel_entered');
+    } catch {
+      // ignore
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('intro') === 'true' || urlParams.get('entrance') === 'true') {
+      return true;
+    }
+    // On fresh document load / browser refresh, always show entrance if not entered in this lifecycle
+    return !sessionEnteredInMemory;
+  });
+
   useEffect(() => {
     const lenis = initSmoothScroll();
     return () => {
@@ -47,14 +70,29 @@ export function App() {
     };
   }, []);
 
+  // Allow replaying the entrance anytime via event
+  useEffect(() => {
+    const handleReplay = () => setShowEntrance(true);
+    window.addEventListener('lovepixel_replay_entrance', handleReplay);
+    return () => window.removeEventListener('lovepixel_replay_entrance', handleReplay);
+  }, []);
+
+  const handleEnterComplete = () => {
+    sessionEnteredInMemory = true;
+    setShowEntrance(false);
+  };
+
   return (
     <BrowserRouter>
+      {/* Global Custom Blossom Petal Precision Cursor (Active across Entrance and Entire Site) */}
+      <BlossomCursor />
+
+      {/* Cinematic Heavenly Blossom Entrance */}
+      {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
+
       <div className="relative min-h-screen flex flex-col bg-[#faf6f2] text-[#240f17] selection:bg-[#f6cad5] selection:text-[#501328]">
         {/* Soft Organic Atmospheric Petals Layer */}
         <PetalAtmosphere />
-
-        {/* Custom Precision Cursor (Desktop Only) */}
-        <CustomCursor />
 
         {/* Scroll To Top Anchor */}
         <ScrollToTop />

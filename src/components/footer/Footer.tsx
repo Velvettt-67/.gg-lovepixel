@@ -2,6 +2,8 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { ArrowUpRight, Heart, Sparkles } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteData';
+import { CircularLogo } from '../navigation/CircularLogo';
+import { AnimatedWordmark } from '../navigation/AnimatedWordmark';
 
 export const Footer: React.FC = () => {
   return (
@@ -57,13 +59,9 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
           {/* Brand Column */}
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#9a3b54] to-[#f7cad5] flex items-center justify-center text-white font-script text-xl shadow-md">
-                L
-              </div>
-              <span className="font-display tracking-[0.25em] text-xl font-semibold uppercase text-white">
-                {SITE_CONFIG.name}
-              </span>
+            <div className="flex items-center gap-3.5">
+              <CircularLogo size="md" />
+              <AnimatedWordmark variant="light" subtitle="Sanctuary" />
             </div>
             <p className="text-sm text-[#e8b5c2] max-w-sm leading-relaxed">
               Quiet nights, creative circles and rewarded presence. Built like a lounge, not a lobby.
