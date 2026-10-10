@@ -49,7 +49,7 @@ export const Partners: React.FC = () => {
           {PARTNER_COMMUNITIES.map((partner) => (
             <div
               key={partner.id}
-              className="group p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs hover:shadow-lg hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col justify-between"
+              className="group p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
@@ -77,9 +77,9 @@ export const Partners: React.FC = () => {
         </div>
       </section>
 
-      {/* Partnership Standards */}
+      {/* Partnership Standards with Liquid Glass */}
       <section className="mb-24">
-        <div className="p-8 sm:p-12 rounded-[32px] bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm max-w-4xl mx-auto">
+        <div className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-sm max-w-4xl mx-auto">
           <div className="text-center max-w-xl mx-auto mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
               COLLABORATION ETHOS

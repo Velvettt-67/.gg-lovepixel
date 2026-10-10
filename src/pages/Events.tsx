@@ -55,7 +55,7 @@ export const Events: React.FC = () => {
             {filteredEvents.map((event) => (
               <div
                 key={event.id}
-                className="group rounded-3xl overflow-hidden bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col"
+                className="group rounded-3xl overflow-hidden liquid-glass shadow-sm hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col"
               >
                 {/* Event Hero Artwork */}
                 <div className="relative aspect-[16/9] overflow-hidden bg-[#1c0b12]">
@@ -67,9 +67,9 @@ export const Events: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   
-                  {/* Category Badge */}
+                  {/* Category Badge with Liquid Glass */}
                   <div className="absolute top-4 left-4">
-                    <span className="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-black/50 backdrop-blur-md border border-white/20">
+                    <span className="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-white liquid-glass-dark">
                       {event.category}
                     </span>
                   </div>

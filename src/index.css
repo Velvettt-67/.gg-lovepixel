@@ -65,27 +65,132 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-/* Glass & Vignette Utilities */
+/* =========================================================================
+   APPLE-INSPIRED LIQUID GLASS SYSTEM (LOVEPIXELS CANDY-ROSE EDITION)
+   ========================================================================= */
+
+/* 1. Liquid Glass Light (Pills, Floating Badges, Navigation) */
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(254, 243, 246, 0.52) 50%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 30px -10px rgba(66, 22, 37, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(254, 243, 246, 0.65) 50%,
+    rgba(255, 255, 255, 0.80) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 14px 36px -10px rgba(66, 22, 37, 0.12);
+}
+
+/* 2. Liquid Glass Dark (Floating Controls over Dark Imagery / Twilight Hero / Lightboxes) */
+.liquid-glass-dark {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 32px -8px rgba(15, 5, 9, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass-dark:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.13) 50%,
+    rgba(255, 255, 255, 0.20) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.6),
+    0 16px 40px -8px rgba(15, 5, 9, 0.45);
+}
+
+/* 3. Liquid Glass Rose (Sanctuary / Delicate Tinted Surfaces) */
+.liquid-glass-rose {
+  background: linear-gradient(
+    135deg,
+    rgba(253, 242, 244, 0.82) 0%,
+    rgba(248, 229, 235, 0.62) 50%,
+    rgba(253, 242, 244, 0.78) 100%
+  );
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid rgba(232, 168, 184, 0.38);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.75),
+    0 10px 28px -10px rgba(181, 74, 103, 0.09);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass-rose:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(253, 242, 244, 0.92) 0%,
+    rgba(248, 229, 235, 0.75) 50%,
+    rgba(253, 242, 244, 0.88) 100%
+  );
+  border-color: rgba(211, 115, 139, 0.45);
+  box-shadow:
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -10px rgba(181, 74, 103, 0.14);
+}
+
+/* Fallback for environments without backdrop-filter support */
+@supports not (backdrop-filter: blur(1px)) {
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  .liquid-glass-dark {
+    background: rgba(36, 15, 23, 0.92);
+  }
+  .liquid-glass-rose {
+    background: rgba(253, 242, 244, 0.96);
+  }
+}
+
+/* Legacy utility aliases */
 .glass-panel-light {
   background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: 0 20px 40px -15px rgba(181, 74, 103, 0.08);
 }
-
 .glass-panel-rose {
   background: rgba(253, 242, 244, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
   border: 1px solid rgba(232, 168, 184, 0.25);
   box-shadow: 0 25px 50px -12px rgba(66, 22, 37, 0.09);
 }
-
 .glass-panel-dark {
   background: rgba(36, 15, 23, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid rgba(232, 168, 184, 0.15);
   box-shadow: 0 30px 60px -15px rgba(15, 5, 9, 0.4);
 }

@@ -48,8 +48,8 @@ export const Community: React.FC = () => {
           LovePixels is small on purpose. Everything from the channel list to the welcome note is designed to make arriving feel effortless.
         </p>
 
-        {/* Community Vitality Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs max-w-2xl mx-auto">
+        {/* Community Vitality Stats with Liquid Glass */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 rounded-3xl liquid-glass shadow-xs max-w-2xl mx-auto">
           <div>
             <div className="font-editorial text-2xl font-bold text-[#b54a67]">
               {SITE_CONFIG.stats.membersCount}
@@ -106,7 +106,7 @@ export const Community: React.FC = () => {
           {COMMUNITY_PILLARS.map((pillar) => (
             <div
               key={pillar.id}
-              className="pillar-card p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs hover:shadow-md hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col justify-between"
+              className="pillar-card p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">

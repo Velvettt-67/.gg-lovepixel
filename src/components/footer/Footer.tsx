@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Closing Hero Scene */}
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f8e5eb]/20 backdrop-blur-md border border-[#e8a8b8]/30 text-xs text-[#fdf2f4] uppercase tracking-widest mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-xs text-[#fdf2f4] uppercase tracking-widest mb-6">
             <Sparkles className="w-3.5 h-3.5 text-[#f5b8c7]" />
             <span>The Door Is Open, Quietly</span>
           </div>
@@ -44,7 +44,7 @@ export const Footer: React.FC = () => {
 
             <NavLink
               to="/community"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-base font-medium text-[#fdf2f4] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 transition-all duration-300 hover:scale-[1.02]"
+              className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-base font-medium text-[#fdf2f4] liquid-glass-dark hover:scale-[1.03] active:scale-[0.98] transition-all"
               data-cursor-text="EXPLORE"
             >
               <span>Explore Community</span>
@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3.5">
               <CircularLogo size="md" />
-              <AnimatedWordmark variant="light" subtitle="Sanctuary" />
+              <AnimatedWordmark variant="light" />
             </div>
             <p className="text-sm text-[#e8b5c2] max-w-sm leading-relaxed">
               Quiet nights, creative circles and rewarded presence. Built like a lounge, not a lobby.

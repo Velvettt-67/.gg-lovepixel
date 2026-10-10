@@ -91,7 +91,7 @@ export const ServerShowcase: React.FC = () => {
         </div>
 
         {/* Top-Right Badge */}
-        <div className="absolute top-6 right-6 z-10 hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-xs text-[#fceef2]">
+        <div className="absolute top-6 right-6 z-10 hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-xs text-[#fceef2]">
           <span>{activeItem.accentNote}</span>
         </div>
 
@@ -139,7 +139,7 @@ export const ServerShowcase: React.FC = () => {
                   isActive ? 'bg-[#b54a67]/15' : 'bg-black/25 group-hover:bg-transparent'
                 }`}
               />
-              <span className="absolute bottom-1 right-1.5 text-[9px] sm:text-[11px] font-bold text-white bg-black/60 px-1.5 py-0.5 rounded backdrop-blur-xs">
+              <span className="absolute bottom-1 right-1.5 text-[9px] sm:text-[11px] font-bold text-white liquid-glass-dark px-1.5 py-0.5 rounded-md">
                 0{item.id}
               </span>
             </button>

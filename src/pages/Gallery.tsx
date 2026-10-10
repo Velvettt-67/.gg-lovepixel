@@ -107,7 +107,7 @@ export const Gallery: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
 
                 {/* Top-Right Expand Icon */}
-                <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute top-4 right-4 w-9 h-9 rounded-full liquid-glass-dark text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
                   <Maximize2 className="w-4 h-4" />
                 </div>
 
@@ -138,7 +138,7 @@ export const Gallery: React.FC = () => {
           {/* Close button */}
           <button
             onClick={closeLightbox}
-            className="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors z-50"
+            className="absolute top-6 right-6 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
             aria-label="Close lightbox"
           >
             <X className="w-6 h-6" />
@@ -147,7 +147,7 @@ export const Gallery: React.FC = () => {
           {/* Navigation Controls */}
           <button
             onClick={handlePrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors z-50"
+            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
             aria-label="Previous artwork"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -155,7 +155,7 @@ export const Gallery: React.FC = () => {
 
           <button
             onClick={handleNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors z-50"
+            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
             aria-label="Next artwork"
           >
             <ChevronRight className="w-6 h-6" />

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { ArrowUpRight, Sparkles, Heart, Users, Calendar, Compass, Music, Flame } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
@@ -12,9 +12,82 @@ import gsap from 'gsap';
 
 export const Home: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const heroCardRef = useRef<HTMLDivElement | null>(null);
   const heroImageRef = useRef<HTMLImageElement | null>(null);
   const heroTextRef = useRef<HTMLDivElement | null>(null);
   const philosophyRef = useRef<HTMLDivElement | null>(null);
+
+  // Subtle restrained pointer-based parallax / 3D tilt on desktop (no React state updates)
+  useEffect(() => {
+    const isTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      !window.matchMedia('(hover: hover)').matches;
+    const prefersReducedMotion =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (isTouch || prefersReducedMotion) return;
+
+    const card = heroCardRef.current;
+    const section = heroSectionRef.current;
+    if (!card || !section) return;
+
+    const target = { rx: 0, ry: 0, tx: 0, ty: 0, bgX: 0, bgY: 0 };
+    const current = { rx: 0, ry: 0, tx: 0, ty: 0, bgX: 0, bgY: 0 };
+    let rafId: number;
+
+    const lerp = (a: number, b: number, factor: number) => a + (b - a) * factor;
+
+    const tick = () => {
+      current.rx = lerp(current.rx, target.rx, 0.07);
+      current.ry = lerp(current.ry, target.ry, 0.07);
+      current.tx = lerp(current.tx, target.tx, 0.07);
+      current.ty = lerp(current.ty, target.ty, 0.07);
+      current.bgX = lerp(current.bgX, target.bgX, 0.07);
+      current.bgY = lerp(current.bgY, target.bgY, 0.07);
+
+      if (card) {
+        card.style.transform = `perspective(1200px) rotateX(${current.rx}deg) rotateY(${current.ry}deg) translate3d(${current.tx}px, ${current.ty}px, 0)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = card.getBoundingClientRect();
+      // Normalized coordinates from center (-0.5 to 0.5)
+      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+
+      // Bounded values: subtle rotation ~0.6°–0.7°, micro-shift ~2–3px
+      target.rx = -ny * 1.3;
+      target.ry = nx * 1.5;
+      target.tx = nx * 5;
+      target.ty = ny * 3.5;
+      target.bgX = nx * -8;
+      target.bgY = ny * -6;
+    };
+
+    const onPointerLeave = () => {
+      target.rx = 0;
+      target.ry = 0;
+      target.tx = 0;
+      target.ty = 0;
+      target.bgX = 0;
+      target.bgY = 0;
+    };
+
+    section.addEventListener('pointermove', onPointerMove, { passive: true });
+    section.addEventListener('pointerleave', onPointerLeave);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      section.removeEventListener('pointermove', onPointerMove);
+      section.removeEventListener('pointerleave', onPointerLeave);
+    };
+  }, []);
 
   useGsapContext(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,8 +141,14 @@ export const Home: React.FC = () => {
       {/* =========================================================================
           SCENE 01 & 02: CINEMATIC OPENING HERO VIEWPORT
           ========================================================================= */}
-      <section className="relative min-h-[92vh] sm:min-h-screen pt-28 sm:pt-36 pb-16 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-        <div className="relative w-full max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] overflow-hidden bg-[#240e18] shadow-2xl border border-[#e8a8b8]/30 min-h-[78vh] sm:min-h-[85vh] flex flex-col justify-between p-6 sm:p-12 lg:p-16">
+      <section
+        ref={heroSectionRef}
+        className="relative min-h-[90vh] sm:min-h-[92vh] pt-4 sm:pt-6 pb-16 flex items-center justify-center px-4 sm:px-6 lg:px-8"
+      >
+        <div
+          ref={heroCardRef}
+          className="relative w-full max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] overflow-hidden bg-[#240e18] shadow-2xl border border-[#e8a8b8]/30 min-h-[78vh] sm:min-h-[85vh] flex flex-col justify-between p-6 sm:p-12 lg:p-16 will-change-transform"
+        >
           {/* Layered Background Imagery with Depth */}
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <img
@@ -85,29 +164,16 @@ export const Home: React.FC = () => {
             <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#240e18]/80 to-transparent" />
           </div>
 
-          {/* Top Editorial Badges */}
-          <div className="relative z-10 flex items-center justify-between text-xs tracking-widest uppercase text-[#f7cad5]">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('lovepixel_replay_entrance'))}
-              className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer group focus:outline-none"
-              title="Experience Heavenly Blossom Entrance"
-              data-cursor-text="PORTAL"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#f5b8c7] animate-pulse group-hover:scale-125 transition-transform" />
-              <span className="font-semibold tracking-[0.2em] group-hover:underline underline-offset-4">
-                SANCTUARY EST. 2025 • REPLAY ENTRANCE
-              </span>
-            </button>
-            <div className="hidden sm:flex items-center gap-2 text-[#fceef2]/80">
+          {/* Top Editorial Badges: Upper-Right Discord Invite Preserved with Liquid Glass */}
+          <div className="relative z-10 flex items-center justify-end text-xs tracking-widest uppercase text-[#f7cad5]">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-dark text-[#fceef2] font-medium tracking-[0.22em] text-[11px]">
               <span>DISCORD.GG/LOVEPIXEL</span>
             </div>
           </div>
 
           {/* Center Stage Editorial Inscription */}
           <div ref={heroTextRef} className="relative z-10 my-auto text-center max-w-4xl mx-auto py-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs text-[#fdf2f4] uppercase tracking-[0.25em] mb-6 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-[#f7cad5]" />
+            <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-dark text-xs text-[#fdf2f4] uppercase tracking-[0.25em] mb-6 shadow-sm">
               <span>A Soft, Luxurious Discord Sanctuary</span>
             </div>
 
@@ -138,7 +204,7 @@ export const Home: React.FC = () => {
 
               <NavLink
                 to="/community"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm font-semibold tracking-wider uppercase text-white bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all duration-300 hover:scale-[1.02]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-sm font-semibold tracking-wider uppercase text-white liquid-glass-dark hover:scale-[1.03] active:scale-[0.98] transition-all"
                 data-cursor-text="EXPLORE"
               >
                 <span>Explore Community</span>

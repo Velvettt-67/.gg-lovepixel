@@ -98,7 +98,7 @@ export const Staff: React.FC = () => {
           {STAFF_PHILOSOPHY.caretakerPillars.map((pillar) => (
             <div
               key={pillar.title}
-              className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              className="p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all flex flex-col justify-between"
             >
               <div>
                 <span className="text-[10px] uppercase font-semibold tracking-wider text-[#8b495d] bg-[#f8e5eb] px-2.5 py-1 rounded-full inline-block mb-4">

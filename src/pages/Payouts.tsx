@@ -117,7 +117,7 @@ export const Payouts: React.FC = () => {
             <div
               key={proof.id}
               onClick={() => setSelectedProof(proof)}
-              className="p-6 rounded-2xl bg-white/75 backdrop-blur-md border border-[#e8a8b8]/30 hover:border-[#d3738b]/50 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="p-6 rounded-2xl liquid-glass hover:border-[#d3738b]/50 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
               data-cursor-text="INSPECT"
             >
               <div className="flex items-start sm:items-center gap-4">
@@ -165,14 +165,14 @@ export const Payouts: React.FC = () => {
         </div>
       </section>
 
-      {/* Transaction Inspection Modal */}
+      {/* Transaction Inspection Modal with Liquid Glass Backdrop */}
       {selectedProof && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#16070e]/80 backdrop-blur-xl flex items-center justify-center p-4"
           onClick={() => setSelectedProof(null)}
         >
           <div
-            className="w-full max-w-md bg-[#faf6f2] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#e8a8b8]/40"
+            className="w-full max-w-md liquid-glass rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/70"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#e8a8b8]/20 mb-6">

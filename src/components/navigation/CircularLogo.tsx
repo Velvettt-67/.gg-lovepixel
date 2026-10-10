@@ -31,8 +31,8 @@ export const CircularLogo: React.FC<CircularLogoProps> = ({
         />
       )}
 
-      {/* 2. Perfectly Circular Container with Subtle Border & Enamel Reflection */}
-      <div className="relative w-full h-full rounded-full overflow-hidden aspect-square border border-[#e8a8b8]/45 ring-1 ring-white/60 shadow-[0_2px_10px_rgba(211,115,139,0.22)] group-hover:shadow-[0_4px_18px_rgba(211,115,139,0.38)] group-hover:border-[#d3738b]/60 transition-all duration-300 ease-out bg-[#fce7ee] flex items-center justify-center">
+      {/* 2. Liquid Glass Circular Lens Container with Specular Rim & Enamel Reflection */}
+      <div className="relative w-full h-full rounded-full overflow-hidden aspect-square border border-white/70 ring-1 ring-white/80 shadow-[inset_0_1.5px_2.5px_rgba(255,255,255,0.9),_0_6px_20px_rgba(211,115,139,0.25)] group-hover:shadow-[inset_0_2px_3.5px_rgba(255,255,255,0.95),_0_10px_28px_rgba(211,115,139,0.38)] group-hover:border-white/90 transition-all duration-300 ease-out bg-[#fce7ee] flex items-center justify-center">
         {/* 3. Authentic Animated LovePixel Server Icon Artwork */}
         <picture className="w-full h-full block">
           {/* Respect prefers-reduced-motion by serving the crisp static high-res frame */}
@@ -52,9 +52,15 @@ export const CircularLogo: React.FC<CircularLogoProps> = ({
           />
         </picture>
 
-        {/* 4. Subtle Specular Highlight / Glass Sheen Overlay */}
+        {/* 4. Upper Specular Liquid Glass Lens Arc */}
         <div
-          className="absolute inset-0 rounded-full pointer-events-none bg-gradient-to-b from-white/25 via-transparent to-black/10 transition-opacity duration-300 group-hover:opacity-75"
+          className="absolute inset-x-0 top-0 h-3/5 rounded-t-full pointer-events-none bg-gradient-to-b from-white/40 via-white/12 to-transparent border-t border-white/75 transition-opacity duration-300 group-hover:opacity-95"
+          aria-hidden="true"
+        />
+
+        {/* 5. Lower Ambient Caustic Glass Reflection */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/3 rounded-b-full pointer-events-none bg-gradient-to-t from-white/15 to-transparent transition-opacity duration-300"
           aria-hidden="true"
         />
       </div>

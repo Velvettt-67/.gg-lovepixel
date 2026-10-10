@@ -74,14 +74,25 @@ export const LiveVoiceSalons: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchLiveState();
+    let active = true;
+    const run = async () => {
+      if (active) {
+        await fetchLiveState();
+      }
+    };
+    run();
 
     // Sensible polling interval: every 35 seconds
     const interval = setInterval(() => {
-      fetchLiveState();
+      if (active) {
+        fetchLiveState();
+      }
     }, 35000);
 
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, [fetchLiveState]);
 
   // Group members by channel
@@ -140,9 +151,9 @@ export const LiveVoiceSalons: React.FC = () => {
           </h3>
         </div>
 
-        {/* Sync Status Badge & Refresh */}
+        {/* Sync Status Badge & Refresh with Liquid Glass */}
         <div className="flex items-center gap-3">
-          <div className="px-3.5 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 text-xs text-[#5e3845] flex items-center gap-2 shadow-xs">
+          <div className="px-3.5 py-1.5 rounded-full liquid-glass-rose text-xs text-[#5e3845] flex items-center gap-2 shadow-xs">
             <Radio className="w-3.5 h-3.5 text-[#d3738b] animate-pulse" />
             <span>
               {data ? `${data.presence_count.toLocaleString()} Online` : 'Syncing presence'}
@@ -155,7 +166,7 @@ export const LiveVoiceSalons: React.FC = () => {
           <button
             onClick={() => fetchLiveState()}
             disabled={isRefreshing}
-            className="p-2 rounded-full bg-white/70 hover:bg-white text-[#6e4d58] hover:text-[#2c0e18] border border-[#e8a8b8]/30 transition-colors shadow-xs"
+            className="p-2 rounded-full liquid-glass text-[#6e4d58] hover:text-[#2c0e18] transition-all shadow-xs hover:scale-105 active:scale-95"
             title="Refresh Discord state"
             aria-label="Refresh Discord state"
           >
@@ -182,7 +193,7 @@ export const LiveVoiceSalons: React.FC = () => {
             {activeChannels.map(({ channel, members }) => (
               <div
                 key={channel.id}
-                className="group rounded-2xl bg-white/80 backdrop-blur-lg border border-[#e8a8b8]/35 p-6 hover:shadow-lg hover:border-[#d3738b]/50 transition-all duration-300"
+                className="group rounded-2xl liquid-glass p-6 hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300"
               >
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-3">

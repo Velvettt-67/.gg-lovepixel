@@ -204,7 +204,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           A little world beyond the ordinary.
         </p>
 
-        {/* Clean, Text-Based Interactive Entrance Action (No Button Box / Pill) */}
+        {/* Clean, Text-Based Interactive Entrance Action (No Button Box / Pill, Subtle Liquid Glass Light Interaction) */}
         <button
           type="button"
           onClick={handleEnter}
@@ -216,6 +216,12 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           data-cursor-interactive="true"
           aria-label="Enter LovePixels"
         >
+          {/* Subtle liquid glass specular light refraction on hover (No solid button container) */}
+          <span
+            className="absolute -inset-x-5 -inset-y-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-r from-transparent via-white/10 to-transparent backdrop-blur-[2px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]"
+            aria-hidden="true"
+          />
+
           <span className="relative pb-1">
             ENTER LOVEPIXELS
             {/* Delicate hover underline shimmer */}
