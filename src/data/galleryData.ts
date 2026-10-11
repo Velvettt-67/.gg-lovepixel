@@ -2,7 +2,7 @@ export interface GalleryItem {
   id: string;
   title: string;
   artist: string;
-  category: "Photography" | "Macro Flora" | "Atmosphere" | "Editorial";
+  category: "Photography" | "Macro Flora" | "Atmosphere" | "Editorial" | "Celestial Skies";
   image: string;
   aspectRatio: string;
   season: string;
@@ -89,5 +89,25 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     aspectRatio: "3/4",
     season: "Season 01 Exhibition",
     curatorNotes: "Understated elegance and sculptural forms in warm muted cream and blush."
+  },
+  {
+    id: "gal-09",
+    title: "Ethereal Starlight & Celestial Clouds",
+    artist: "Aetheria",
+    category: "Celestial Skies",
+    image: "/assets/hero/dreamy-clouds.jpg",
+    aspectRatio: "16/10",
+    season: "Celestial Solstice",
+    curatorNotes: "Deep teal celestial atmosphere with drifting stardust and luminous cloud crests."
+  },
+  {
+    id: "gal-10",
+    title: "Pastel Twilight Horizon in Rose & Azure",
+    artist: "Sol K.",
+    category: "Celestial Skies",
+    image: "/assets/hero/pink-twilight.jpg",
+    aspectRatio: "16/9",
+    season: "Celestial Solstice",
+    curatorNotes: "Harmonious dusk transition where blush-pink clouds soften into deep ethereal sky blue."
   }
 ];

@@ -19,14 +19,14 @@ export const Payouts: React.FC = () => {
           Rewards Delivered
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#6e4d58] leading-relaxed">
+        <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
           LovePixels believes true community recognition means prompt, transparent reward payouts. Explore verified transaction proofs, recent event champions, and recipient reviews.
         </p>
       </section>
 
       {/* Unified Key Statistics Matrix (100% consistent with siteData) */}
       <section className="mb-20">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-8 rounded-[32px] bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-8 rounded-[32px] liquid-glass shadow-sm">
           <div className="text-center p-4">
             <span className="font-editorial text-4xl sm:text-5xl font-bold text-[#b54a67]">
               {PAYOUT_METRICS.totalRewards}
@@ -34,7 +34,7 @@ export const Payouts: React.FC = () => {
             <div className="text-xs uppercase font-semibold tracking-wider text-[#2c0e18] mt-2">
               Total Rewards Distributed
             </div>
-            <div className="text-[11px] text-[#8b495d] mt-0.5">Prompt UPI & direct awards</div>
+            <div className="text-[11px] text-[#702b3d] font-semibold mt-0.5">Prompt UPI & direct awards</div>
           </div>
 
           <div className="text-center p-4 border-t sm:border-t-0 sm:border-l border-[#e8a8b8]/20">
@@ -44,7 +44,7 @@ export const Payouts: React.FC = () => {
             <div className="text-xs uppercase font-semibold tracking-wider text-[#2c0e18] mt-2">
               Verified Champions
             </div>
-            <div className="text-[11px] text-[#8b495d] mt-0.5">Across all creative salons</div>
+            <div className="text-[11px] text-[#702b3d] font-semibold mt-0.5">Across all creative salons</div>
           </div>
 
           <div className="text-center p-4 border-t lg:border-t-0 lg:border-l border-[#e8a8b8]/20">
@@ -54,7 +54,7 @@ export const Payouts: React.FC = () => {
             <div className="text-xs uppercase font-semibold tracking-wider text-[#2c0e18] mt-2">
               Fulfillment Rate
             </div>
-            <div className="text-[11px] text-[#8b495d] mt-0.5">Zero unfulfilled prize claims</div>
+            <div className="text-[11px] text-[#702b3d] font-semibold mt-0.5">Zero unfulfilled prize claims</div>
           </div>
 
           <div className="text-center p-4 border-t sm:border-t-0 sm:border-l border-[#e8a8b8]/20">
@@ -64,7 +64,7 @@ export const Payouts: React.FC = () => {
             <div className="text-xs uppercase font-semibold tracking-wider text-[#2c0e18] mt-2">
               Events Rewarded
             </div>
-            <div className="text-[11px] text-[#8b495d] mt-0.5">Since founding in 2025</div>
+            <div className="text-[11px] text-[#702b3d] font-semibold mt-0.5">Since founding in 2025</div>
           </div>
         </div>
       </section>
@@ -79,7 +79,7 @@ export const Payouts: React.FC = () => {
             <blockquote className="font-editorial text-xl sm:text-2xl text-[#2c0e18] italic mt-3 mb-4 leading-relaxed">
               {PAYOUT_METRICS.adminMessage}
             </blockquote>
-            <p className="font-sans-clean text-xs font-semibold uppercase tracking-wider text-[#8b495d]">
+            <p className="font-sans-clean text-xs font-semibold uppercase tracking-wider text-[#702b3d]">
               {PAYOUT_METRICS.adminSignoff}
             </p>
           </div>
@@ -96,7 +96,7 @@ export const Payouts: React.FC = () => {
             <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-1">
               Recent Verified Dispatches
             </h2>
-            <p className="font-editorial text-base text-[#6e4d58] mt-1">
+            <p className="font-editorial text-base text-[#452b35] mt-1">
               Every payout is backed by transparent transaction reference IDs and audited in Discord.
             </p>
           </div>
@@ -133,7 +133,7 @@ export const Payouts: React.FC = () => {
                       {proof.status}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#8b495d] mt-1">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#702b3d] mt-1 font-medium">
                     <span>Winner: <strong className="text-[#2c0e18]">{proof.recipientHandle}</strong></span>
                     <span>•</span>
                     <span>Ref: <code className="bg-[#faf6f2] px-1 py-0.5 rounded text-[#2c0e18]">{proof.transactionRef}</code></span>
@@ -148,7 +148,7 @@ export const Payouts: React.FC = () => {
                   <div className="font-editorial text-2xl font-bold text-[#b54a67]">
                     {proof.amount}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#8b495d]">
+                  <div className="text-[10px] uppercase tracking-wider text-[#702b3d] font-semibold">
                     via {proof.paymentMethod}
                   </div>
                 </div>
@@ -182,14 +182,14 @@ export const Payouts: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedProof(null)}
-                className="text-sm font-bold text-[#6e4d58] hover:text-black"
+                className="text-sm font-bold text-[#452b35] hover:text-black"
               >
                 ✕
               </button>
             </div>
 
             <div className="text-center py-4 mb-6">
-              <span className="text-xs uppercase tracking-wider text-[#8b495d]">Disbursed Amount</span>
+              <span className="text-xs uppercase tracking-wider text-[#702b3d] font-semibold">Disbursed Amount</span>
               <div className="font-editorial text-4xl font-bold text-[#b54a67] mt-1">
                 {selectedProof.amount}
               </div>
@@ -200,23 +200,23 @@ export const Payouts: React.FC = () => {
 
             <div className="space-y-3 text-xs bg-white p-4 rounded-2xl border border-[#e8a8b8]/20 mb-6">
               <div className="flex justify-between">
-                <span className="text-[#8b495d]">Event:</span>
+                <span className="text-[#702b3d] font-medium">Event:</span>
                 <span className="font-semibold text-[#2c0e18]">{selectedProof.eventTitle}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8b495d]">Winner Handle:</span>
+                <span className="text-[#702b3d] font-medium">Winner Handle:</span>
                 <span className="font-semibold text-[#2c0e18]">{selectedProof.recipientHandle}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8b495d]">Transaction Hash:</span>
+                <span className="text-[#702b3d] font-medium">Transaction Hash:</span>
                 <code className="text-[#b54a67]">{selectedProof.transactionRef}</code>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8b495d]">Dispatch Date:</span>
+                <span className="text-[#702b3d] font-medium">Dispatch Date:</span>
                 <span className="text-[#2c0e18]">{selectedProof.date}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8b495d]">Notes:</span>
+                <span className="text-[#702b3d] font-medium">Notes:</span>
                 <span className="text-[#2c0e18] italic">{selectedProof.verificationNote}</span>
               </div>
             </div>
@@ -231,9 +231,9 @@ export const Payouts: React.FC = () => {
         </div>
       )}
 
-      {/* Payout FAQ */}
+      {/* Payout FAQ with Liquid Glass */}
       <section className="mb-24">
-        <div className="p-8 sm:p-12 rounded-[32px] bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm max-w-4xl mx-auto">
+        <div className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-sm max-w-4xl mx-auto">
           <div className="text-center max-w-xl mx-auto mb-10">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
               FAQ & CLAIM POLICIES
@@ -250,7 +250,7 @@ export const Payouts: React.FC = () => {
                   <HelpCircle className="w-4 h-4 text-[#b54a67]" />
                   <span>{item.q}</span>
                 </h3>
-                <p className="font-editorial text-sm sm:text-base text-[#6e4d58] leading-relaxed">
+                <p className="font-editorial text-sm sm:text-base text-[#452b35] leading-relaxed">
                   {item.a}
                 </p>
               </div>
@@ -264,7 +264,7 @@ export const Payouts: React.FC = () => {
         <h3 className="font-display text-3xl text-[#2c0e18] mb-3">
           Won a salon or community prize?
         </h3>
-        <p className="font-editorial text-lg text-[#6e4d58] mb-6">
+        <p className="font-editorial text-lg text-[#452b35] mb-6">
           Open a reward claim ticket in #giveaways on our official Discord server. Payouts are dispatched within 48 hours.
         </p>
         <a

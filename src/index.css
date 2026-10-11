@@ -11,8 +11,18 @@
     --color-plum: #421625;
     --color-burgundy: #2c0e18;
     --color-text-dark: #240f17;
-    --color-text-muted: #6e4d58;
+    --color-text-muted: #523540;
     --color-border-soft: rgba(211, 115, 139, 0.15);
+
+    /* Cohesive Blue Spectrum Tokens */
+    --color-sky-muted: #7ea2be;
+    --color-sky-deep: #162530;
+    --color-sky-midnight: #0b1824;
+    --color-cloud-blue: #e3ecf5;
+    --color-pale-blue: #d2e1f0;
+    --color-pearl-white: #f8fafc;
+    --color-lavender-mist: #e2daf2;
+    --color-peach-warm: #fdd5c8;
   }
 
   html {
@@ -73,15 +83,16 @@
 .liquid-glass {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.78) 0%,
     rgba(254, 243, 246, 0.52) 50%,
-    rgba(255, 255, 255, 0.68) 100%
+    rgba(240, 249, 255, 0.65) 100%
   );
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 16px 0 rgba(186, 230, 253, 0.12),
     0 10px 30px -10px rgba(66, 22, 37, 0.08);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -89,13 +100,14 @@
 .liquid-glass:hover {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(254, 243, 246, 0.65) 50%,
-    rgba(255, 255, 255, 0.80) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(254, 243, 246, 0.68) 50%,
+    rgba(240, 249, 255, 0.80) 100%
   );
-  border-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 20px 0 rgba(186, 230, 253, 0.2),
     0 14px 36px -10px rgba(66, 22, 37, 0.12);
 }
 
@@ -105,7 +117,7 @@
     135deg,
     rgba(255, 255, 255, 0.16) 0%,
     rgba(255, 255, 255, 0.07) 50%,
-    rgba(255, 255, 255, 0.12) 100%
+    rgba(186, 230, 253, 0.12) 100%
   );
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
@@ -121,7 +133,7 @@
     135deg,
     rgba(255, 255, 255, 0.24) 0%,
     rgba(255, 255, 255, 0.13) 50%,
-    rgba(255, 255, 255, 0.20) 100%
+    rgba(186, 230, 253, 0.20) 100%
   );
   border-color: rgba(255, 255, 255, 0.45);
   box-shadow:
@@ -133,9 +145,9 @@
 .liquid-glass-rose {
   background: linear-gradient(
     135deg,
-    rgba(253, 242, 244, 0.82) 0%,
-    rgba(248, 229, 235, 0.62) 50%,
-    rgba(253, 242, 244, 0.78) 100%
+    rgba(253, 242, 244, 0.85) 0%,
+    rgba(248, 229, 235, 0.65) 50%,
+    rgba(253, 242, 244, 0.80) 100%
   );
   backdrop-filter: blur(18px) saturate(155%);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
@@ -149,14 +161,44 @@
 .liquid-glass-rose:hover {
   background: linear-gradient(
     135deg,
-    rgba(253, 242, 244, 0.92) 0%,
-    rgba(248, 229, 235, 0.75) 50%,
-    rgba(253, 242, 244, 0.88) 100%
+    rgba(253, 242, 244, 0.94) 0%,
+    rgba(248, 229, 235, 0.78) 50%,
+    rgba(253, 242, 244, 0.90) 100%
   );
   border-color: rgba(211, 115, 139, 0.45);
   box-shadow:
     inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.9),
     0 14px 32px -10px rgba(181, 74, 103, 0.14);
+}
+
+/* 4. Liquid Glass Sky (Atmospheric Sky Blue & Cloud Refraction) */
+.liquid-glass-sky {
+  background: linear-gradient(
+    135deg,
+    rgba(240, 249, 255, 0.82) 0%,
+    rgba(224, 242, 254, 0.58) 50%,
+    rgba(240, 249, 255, 0.78) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(186, 230, 253, 0.45);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 28px -10px rgba(56, 189, 248, 0.12);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass-sky:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(240, 249, 255, 0.92) 0%,
+    rgba(224, 242, 254, 0.72) 50%,
+    rgba(240, 249, 255, 0.88) 100%
+  );
+  border-color: rgba(125, 211, 252, 0.6);
+  box-shadow:
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 14px 32px -10px rgba(56, 189, 248, 0.18);
 }
 
 /* Fallback for environments without backdrop-filter support */
@@ -169,6 +211,9 @@
   }
   .liquid-glass-rose {
     background: rgba(253, 242, 244, 0.96);
+  }
+  .liquid-glass-sky {
+    background: rgba(240, 249, 255, 0.96);
   }
 }
 

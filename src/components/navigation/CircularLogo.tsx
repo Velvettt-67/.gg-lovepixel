@@ -26,7 +26,7 @@ export const CircularLogo: React.FC<CircularLogoProps> = ({
       {/* 1. Soft Ambient Pink Glow (Complements luxury aesthetic without harsh glare) */}
       {showGlow && (
         <div
-          className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#f472b6]/35 via-[#fb7185]/25 to-[#fca5a5]/30 blur-md pointer-events-none opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
+          className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#38bdf8]/22 via-[#f472b6]/30 to-[#fb7185]/25 blur-md pointer-events-none opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
           aria-hidden="true"
         />
       )}

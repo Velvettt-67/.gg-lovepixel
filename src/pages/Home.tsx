@@ -1,12 +1,13 @@
 import React, { useRef, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ArrowUpRight, Sparkles, Heart, Users, Calendar, Compass, Music, Flame } from 'lucide-react';
+import { ArrowUpRight, Palette, Heart, Users, Calendar, Compass, Music, Flame } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
 import { DAILY_RHYTHM } from '../data/communityData';
 import { GALLERY_ITEMS } from '../data/galleryData';
 import { EVENTS_DATA } from '../data/eventsData';
 import { ServerShowcase } from '../components/community/ServerShowcase';
 import { DiscordChannelPreview } from '../components/discord/DiscordChannelPreview';
+import { BlueCloudCinematicScene } from '../components/cinematic/BlueCloudCinematicScene';
 import { useGsapContext } from '../animations/useGsapContext';
 import gsap from 'gsap';
 
@@ -162,11 +163,21 @@ export const Home: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-[#240e18] via-[#240e18]/40 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#240e18]/70 via-transparent to-[#240e18]/70" />
             <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#240e18]/80 to-transparent" />
+
+            {/* Complementary Celestial Aurora Sky Glow in Upper Heavens */}
+            <div
+              className="absolute top-0 right-0 w-2/3 h-96 pointer-events-none opacity-30 mix-blend-screen"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 80% 20%, rgba(186, 230, 253, 0.4) 0%, rgba(125, 211, 252, 0.15) 35%, transparent 70%)',
+              }}
+            />
           </div>
 
-          {/* Top Editorial Badges: Upper-Right Discord Invite Preserved with Liquid Glass */}
+          {/* Top Editorial Badges: Upper-Right Discord Invite Preserved with Liquid Glass & Celestial Cyan Accent */}
           <div className="relative z-10 flex items-center justify-end text-xs tracking-widest uppercase text-[#f7cad5]">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-dark text-[#fceef2] font-medium tracking-[0.22em] text-[11px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
               <span>DISCORD.GG/LOVEPIXEL</span>
             </div>
           </div>
@@ -251,6 +262,11 @@ export const Home: React.FC = () => {
       </section>
 
       {/* =========================================================================
+          SCENE 02.5: BLUE CLOUD CINEMATIC SCENE & ATMOSPHERIC BRIDGE
+          ========================================================================= */}
+      <BlueCloudCinematicScene />
+
+      {/* =========================================================================
           SCENE 03: BRAND PHILOSOPHY — "BUILT LIKE A LOUNGE, NOT A LOBBY"
           ========================================================================= */}
       <section className="py-20 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -263,39 +279,39 @@ export const Home: React.FC = () => {
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#2c0e18] font-normal tracking-tight mb-6">
               Built like a lounge, not a lobby.
             </h2>
-            <p className="font-editorial text-xl sm:text-2xl text-[#6e4d58] leading-relaxed">
+            <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
               Every room is designed, moderated and cared for. No noise, no clout, no chaos — just a beautiful place to spend an evening.
             </p>
           </div>
 
-          {/* 3 Core Philosophical Pillars */}
+          {/* 3 Core Philosophical Pillars with Liquid Glass */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
+            <div className="p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 group hover:scale-[1.02]">
               <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Heart className="w-6 h-6" />
               </div>
               <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Soft by design</h3>
-              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+              <p className="font-editorial text-base text-[#452b35] leading-relaxed">
                 A calm, moderated space with warm rules and zero tolerance for noise. Come as you are, stay as long as you like.
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
-              <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Sparkles className="w-6 h-6" />
+            <div className="p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-sky-300/40 transition-all duration-300 group hover:scale-[1.02]">
+              <div className="w-12 h-12 rounded-2xl bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Palette className="w-6 h-6" />
               </div>
               <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Creative circles</h3>
-              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+              <p className="font-editorial text-base text-[#452b35] leading-relaxed">
                 Weekly salons for artists, photographers and writers — critique that feels like a compliment with directions.
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-sm hover:shadow-md transition-all duration-300 group">
+            <div className="p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 group hover:scale-[1.02]">
               <div className="w-12 h-12 rounded-2xl bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Music className="w-6 h-6" />
               </div>
               <h3 className="font-display text-2xl text-[#2c0e18] mb-3">Slow nights</h3>
-              <p className="font-editorial text-base text-[#6e4d58] leading-relaxed">
+              <p className="font-editorial text-base text-[#452b35] leading-relaxed">
                 Listening rooms, film clubs and 2 AM conversations. The kind of company that makes a quiet evening feel curated.
               </p>
             </div>
@@ -322,7 +338,7 @@ export const Home: React.FC = () => {
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18] mb-4">
             Server Preview
           </h2>
-          <p className="font-editorial text-lg text-[#6e4d58]">
+          <p className="font-editorial text-lg text-[#452b35]">
             Pick a channel on the left and watch the room change on the right — a live-feeling look at how LovePixels actually reads day to day.
           </p>
         </div>
@@ -343,7 +359,7 @@ export const Home: React.FC = () => {
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18] mb-4">
               A day here.
             </h2>
-            <p className="font-editorial text-lg text-[#6e4d58] leading-relaxed">
+            <p className="font-editorial text-lg text-[#452b35] leading-relaxed">
               Nothing demanding. Just familiar moments you can drop into whenever you like — from dawn intentions to 2 AM murmurs.
             </p>
             <div className="mt-8">
@@ -361,18 +377,18 @@ export const Home: React.FC = () => {
             {DAILY_RHYTHM.map((rhythm) => (
               <div
                 key={rhythm.time}
-                className="p-6 rounded-2xl bg-white/70 backdrop-blur-md border border-[#e8a8b8]/30 shadow-xs hover:border-[#d3738b]/40 transition-all"
+                className="p-6 rounded-2xl liquid-glass shadow-xs hover:border-[#d3738b]/40 transition-all hover:scale-[1.02]"
               >
                 <div className="flex items-baseline justify-between mb-2">
                   <span className="font-editorial text-2xl font-bold text-[#b54a67]">
                     {rhythm.time}
                   </span>
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8b495d] bg-[#f8e5eb] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[#702b3d] bg-[#f8e5eb] px-2 py-0.5 rounded-full">
                     {rhythm.period}
                   </span>
                 </div>
                 <h3 className="font-display text-xl text-[#2c0e18] mb-1">{rhythm.title}</h3>
-                <p className="font-editorial text-sm text-[#6e4d58] leading-relaxed">
+                <p className="font-editorial text-sm text-[#452b35] leading-relaxed">
                   {rhythm.description}
                 </p>
               </div>
@@ -387,14 +403,13 @@ export const Home: React.FC = () => {
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-[#d3738b]" />
+            <div className="inline-flex items-center px-3.5 py-1 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-3">
               <span>Seasonal Gallery</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2c0e18]">
               Members make it beautiful.
             </h2>
-            <p className="font-editorial text-lg text-[#6e4d58] mt-2 max-w-xl">
+            <p className="font-editorial text-lg text-[#452b35] mt-2 max-w-xl">
               Each season closes with a curated exhibition of member work — photography, illustration, writing and film stills.
             </p>
           </div>
@@ -425,7 +440,7 @@ export const Home: React.FC = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="text-[10px] uppercase tracking-widest text-[#f7cad5] font-semibold">
+                <span className="text-[10px] uppercase tracking-widest text-[#fce7ed] font-semibold">
                   {item.category} • {item.artist}
                 </span>
                 <h3 className="font-display text-xl text-white mt-1 leading-snug">
@@ -480,15 +495,15 @@ export const Home: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#9a3b54] font-semibold mb-2">
                     <span>{event.category}</span>
-                    <span className="text-[#6e4d58]">{event.date}</span>
+                    <span className="text-[#452b35]">{event.date}</span>
                   </div>
                   <h3 className="font-display text-xl text-[#2c0e18] mb-2">{event.title}</h3>
-                  <p className="font-editorial text-sm text-[#6e4d58] line-clamp-2">
+                  <p className="font-editorial text-sm text-[#452b35] line-clamp-2">
                     {event.description}
                   </p>
                 </div>
                 <div className="pt-4 mt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between">
-                  <span className="text-xs text-[#8b495d]">{event.attendees}</span>
+                  <span className="text-xs text-[#702b3d]">{event.attendees}</span>
                   <a
                     href={SITE_CONFIG.discordInviteUrl}
                     target="_blank"
@@ -509,9 +524,14 @@ export const Home: React.FC = () => {
           SCENE 09: FINAL CINEMATIC CALL TO ACTION
           ========================================================================= */}
       <section className="py-24 sm:py-36 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-br from-[#381321] via-[#240e18] to-[#1a0810] p-8 sm:p-16 lg:p-20 text-center text-white border border-[#e8a8b8]/30 shadow-2xl">
+        <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-br from-[#2a101d] via-[#1a1224] to-[#0c1824] p-8 sm:p-16 lg:p-20 text-center text-white border border-[#e8a8b8]/30 shadow-2xl">
+          {/* Dual Celestial Sky & Rose Glow Halos */}
           <div
-            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#d3738b]/20 blur-3xl rounded-full pointer-events-none"
+            className="absolute -top-32 left-1/4 -translate-x-1/2 w-[500px] h-[300px] bg-[#d3738b]/20 blur-3xl rounded-full pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -top-32 right-1/4 translate-x-1/2 w-[500px] h-[300px] bg-sky-500/18 blur-3xl rounded-full pointer-events-none"
             aria-hidden="true"
           />
 

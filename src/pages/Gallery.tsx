@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Sparkles, Maximize2, X, ChevronLeft, ChevronRight, UploadCloud } from 'lucide-react';
+import { ArrowUpRight, Maximize2, X, ChevronLeft, ChevronRight, UploadCloud } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
 import { GALLERY_ITEMS } from '../data/galleryData';
 
@@ -7,7 +7,7 @@ export const Gallery: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const categories = ['All', 'Macro Flora', 'Atmosphere', 'Editorial', 'Photography'];
+  const categories = ['All', 'Macro Flora', 'Celestial Skies', 'Atmosphere', 'Editorial', 'Photography'];
 
   const filteredItems =
     selectedCategory === 'All'
@@ -40,8 +40,7 @@ export const Gallery: React.FC = () => {
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-[#d3738b]" />
+        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
           <span>Curated Visual Archive</span>
         </div>
 
@@ -49,12 +48,12 @@ export const Gallery: React.FC = () => {
           Made by members.
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#6e4d58] leading-relaxed">
-          A rolling exhibition of botanical photography, 35mm film stills, quiet moments, and visual memories curated across LovePixels.
+        <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
+          A rolling exhibition of botanical photography, celestial skyscapes, 35mm film stills, and quiet moments curated across LovePixels.
         </p>
       </section>
 
-      {/* Category Filter Pills */}
+      {/* Category Filter Pills with Liquid Glass */}
       <div className="flex flex-wrap items-center justify-center gap-2 mb-16">
         {categories.map((cat) => (
           <button
@@ -62,8 +61,12 @@ export const Gallery: React.FC = () => {
             onClick={() => setSelectedCategory(cat)}
             className={`px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
               selectedCategory === cat
-                ? 'bg-[#b54a67] text-white shadow-sm'
-                : 'bg-white/80 text-[#5e3845] hover:bg-[#f8e5eb] border border-[#e8a8b8]/30'
+                ? cat === 'Celestial Skies'
+                  ? 'bg-gradient-to-r from-[#0284c7] via-[#0d9488] to-[#818cf8] text-white shadow-md'
+                  : cat === 'Atmosphere'
+                  ? 'bg-gradient-to-r from-sky-600 to-[#b54a67] text-white shadow-md'
+                  : 'bg-[#b54a67] text-white shadow-md'
+                : 'liquid-glass text-[#3d1f2b] hover:text-[#2c0e18]'
             }`}
           >
             {cat}
@@ -91,7 +94,11 @@ export const Gallery: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => openLightbox(idx)}
-                className={`group relative rounded-[28px] overflow-hidden bg-[#1c0b12] border border-[#e8a8b8]/30 shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer ${colSpan} ${
+                className={`group relative rounded-[28px] overflow-hidden bg-[#1c0b12] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer ${
+                  item.category === 'Celestial Skies'
+                    ? 'border-sky-300/40 hover:border-sky-300/70 shadow-sky-950/30'
+                    : 'border-[#e8a8b8]/30 hover:border-[#e8a8b8]/60'
+                } ${colSpan} ${
                   idx % 5 === 0 ? 'aspect-[16/10]' : 'aspect-[4/5]'
                 }`}
                 data-cursor-text="VIEW"
@@ -99,7 +106,9 @@ export const Gallery: React.FC = () => {
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-105 ${
+                    item.category === 'Celestial Skies' ? 'object-cover object-top' : 'object-cover'
+                  }`}
                   loading="lazy"
                 />
 
@@ -113,7 +122,11 @@ export const Gallery: React.FC = () => {
 
                 {/* Bottom Metadata Content */}
                 <div className="absolute bottom-6 left-6 right-6 text-white">
-                  <div className="text-[10px] uppercase tracking-widest text-[#f7cad5] font-semibold mb-1">
+                  <div
+                    className={`text-[10px] uppercase tracking-widest font-semibold mb-1 ${
+                      item.category === 'Celestial Skies' ? 'text-[#7dd3fc]' : 'text-[#f7cad5]'
+                    }`}
+                  >
                     {item.category} • by {item.artist}
                   </div>
                   <h3 className="font-display text-xl sm:text-2xl text-white leading-snug">
@@ -176,7 +189,13 @@ export const Gallery: React.FC = () => {
 
             {/* Lightbox Caption */}
             <div className="text-center text-white max-w-xl">
-              <span className="text-xs uppercase tracking-widest text-[#f7cad5] font-semibold">
+              <span
+                className={`text-xs uppercase tracking-widest font-semibold ${
+                  filteredItems[lightboxIndex].category === 'Celestial Skies'
+                    ? 'text-[#7dd3fc]'
+                    : 'text-[#f7cad5]'
+                }`}
+              >
                 {filteredItems[lightboxIndex].category} • {filteredItems[lightboxIndex].season}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl text-white mt-1 mb-2">
@@ -193,8 +212,8 @@ export const Gallery: React.FC = () => {
         </div>
       )}
 
-      {/* Submissions Section */}
-      <section className="p-8 sm:p-12 rounded-[32px] bg-gradient-to-br from-[#fdf2f4] via-[#faf6f2] to-[#f8e5eb] border border-[#e8a8b8]/40 shadow-xl max-w-4xl mx-auto text-center">
+      {/* Submissions Section with Liquid Glass */}
+      <section className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-xl max-w-4xl mx-auto text-center">
         <div className="w-12 h-12 rounded-full bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mx-auto mb-4">
           <UploadCloud className="w-6 h-6" />
         </div>
@@ -204,7 +223,7 @@ export const Gallery: React.FC = () => {
         <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
           Submissions Open Every Season
         </h2>
-        <p className="font-editorial text-lg text-[#6e4d58] max-w-xl mx-auto mb-6 leading-relaxed">
+        <p className="font-editorial text-lg text-[#452b35] max-w-xl mx-auto mb-6 leading-relaxed">
           Share your photography, botanical macros, writing excerpts, or game screenshots in <code className="bg-white/80 px-2 py-0.5 rounded text-[#b54a67] font-semibold">・🍁┆media</code> on Discord to be featured in the permanent archive.
         </p>
         <a

@@ -134,6 +134,16 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
               'radial-gradient(ellipse at 50% 32%, rgba(255, 250, 240, 0.7) 0%, rgba(255, 235, 245, 0.25) 45%, transparent 70%)',
           }}
         />
+
+        {/* Soft Bubbly Sky-Blue Dawn & Cloud Light Diffusion */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-1000 ease-out"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 22%, rgba(186, 230, 253, 0.28) 0%, rgba(224, 242, 254, 0.12) 38%, transparent 65%)',
+            opacity: isRevealed ? (isEntering ? 0.85 : 0.6) : 0.2,
+          }}
+        />
       </div>
 
       {/* =========================================================================
@@ -164,6 +174,14 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         }}
       />
 
+      {/* Top Floating Glass Pill: Discreet Sanctuary Invitation with Liquid Glass Dark */}
+      <header className="absolute top-6 sm:top-8 z-30 pointer-events-auto">
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-[11px] sm:text-xs text-[#fceef2] tracking-[0.22em] uppercase font-medium select-none shadow-md">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
+          <span>Sanctuary Portal · Discord.gg/lovepixel</span>
+        </div>
+      </header>
+
       {/* =========================================================================
           STAGE 4: CENTRAL LOVEPIXELS BRANDING, TAGLINE & TEXT-BASED ENTRANCE ACTION
           (Clean typography, no UI boxes/pills, elegant cursive brand identity)
@@ -177,8 +195,12 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
             : 'opacity-0 translate-y-4'
         }`}
       >
-        {/* Circular LovePixel Server Icon Emblem */}
-        <div className="mb-2 sm:mb-3 transition-transform duration-500 hover:scale-105">
+        {/* Circular LovePixel Server Icon Emblem with Liquid Glass Lens Halo */}
+        <div className="relative mb-2 sm:mb-3 transition-transform duration-500 hover:scale-105">
+          <div
+            className="absolute -inset-2 rounded-full liquid-glass-sky opacity-40 pointer-events-none blur-[1px]"
+            aria-hidden="true"
+          />
           <CircularLogo size="lg" showGlow={true} />
         </div>
 
@@ -209,7 +231,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           type="button"
           onClick={handleEnter}
           autoFocus
-          className="group relative inline-flex items-center gap-3 py-2 px-3 text-xs sm:text-[13px] font-semibold tracking-[0.28em] uppercase text-[#fdf2f4] hover:text-white transition-all duration-300 ease-out active:scale-[0.97] active:opacity-85 focus:outline-none"
+          className="group relative inline-flex items-center gap-3 py-2.5 px-5 text-xs sm:text-[13px] font-semibold tracking-[0.28em] uppercase text-[#fdf2f4] hover:text-white transition-all duration-300 ease-out active:scale-[0.97] active:opacity-85 focus:outline-none"
           style={{
             textShadow: '0 2px 10px rgba(44, 14, 24, 0.75)',
           }}
@@ -218,15 +240,15 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         >
           {/* Subtle liquid glass specular light refraction on hover (No solid button container) */}
           <span
-            className="absolute -inset-x-5 -inset-y-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-r from-transparent via-white/10 to-transparent backdrop-blur-[2px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]"
+            className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none bg-gradient-to-r from-transparent via-white/12 to-transparent backdrop-blur-[3px] border border-white/20 shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.35)]"
             aria-hidden="true"
           />
 
           <span className="relative pb-1">
             ENTER LOVEPIXELS
-            {/* Delicate hover underline shimmer */}
+            {/* Delicate hover underline shimmer with sky-blue and blossom-pink caustics */}
             <span
-              className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f8b4c8] to-transparent transition-all duration-300 ease-out group-hover:w-full opacity-0 group-hover:opacity-100"
+              className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-gradient-to-r from-[#38bdf8]/40 via-[#f8b4c8] to-transparent transition-all duration-300 ease-out group-hover:w-full opacity-0 group-hover:opacity-100"
               aria-hidden="true"
             />
           </span>

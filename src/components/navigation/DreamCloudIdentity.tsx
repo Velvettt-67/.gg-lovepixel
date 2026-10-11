@@ -3,14 +3,12 @@ import React from 'react';
 interface DreamCloudIdentityProps {
   size?: 'sm' | 'md' | 'lg';
   className?: string;
-  showSparkles?: boolean;
   variant?: 'default' | 'light';
 }
 
 export const DreamCloudIdentity: React.FC<DreamCloudIdentityProps> = ({
   size = 'md',
   className = '',
-  showSparkles = true,
   variant = 'default',
 }) => {
   // Dimension mapping
@@ -137,7 +135,7 @@ export const DreamCloudIdentity: React.FC<DreamCloudIdentityProps> = ({
             />
           </g>
 
-          {/* 7. Center Iconic Monogram ("L" with Pinyon Script & Micro-Heart Sparkle) */}
+          {/* 7. Center Iconic Monogram ("L" with Pinyon Script & Micro-Heart Accent) */}
           <text
             x="34"
             y="28"
@@ -153,54 +151,13 @@ export const DreamCloudIdentity: React.FC<DreamCloudIdentityProps> = ({
             L
           </text>
 
-          {/* Micro Celestial Diamond Glint on the Curl of the Monogram */}
+          {/* Ambient micro glint */}
           <path
             d="M 40.5 22.5 Q 40.5 24 39 24 Q 40.5 24 40.5 25.5 Q 40.5 24 42 24 Q 40.5 24 40.5 22.5 Z"
             fill="#ffffff"
             opacity="0.9"
             className="animate-star-twinkle-1"
           />
-
-          {/* 8. Floating Orbiting Celestial Sparkles */}
-          {showSparkles && (
-            <>
-              {/* Star 1: Top-Right Celestial Anchor (size: ~9px) */}
-              <g className="animate-star-twinkle-1 origin-[57px_8px]">
-                <path
-                  d="M 57 4 Q 57 8 53 8 Q 57 8 57 12 Q 57 8 61 8 Q 57 8 57 4 Z"
-                  fill="url(#starGrad)"
-                  filter="drop-shadow(0 0 4px rgba(255,255,255,0.8))"
-                />
-              </g>
-
-              {/* Star 2: Top-Left Whispering Sparkle (size: ~6.5px) */}
-              <g className="animate-star-twinkle-2 origin-[11px_9px]">
-                <path
-                  d="M 11 6 Q 11 9 8 9 Q 11 9 11 12 Q 11 9 14 9 Q 11 9 11 6 Z"
-                  fill="url(#starGrad)"
-                  filter="drop-shadow(0 0 3px rgba(244,114,147,0.7))"
-                />
-              </g>
-
-              {/* Star 3: Bottom-Left Micro Diamond (size: ~5.5px) */}
-              <g className="animate-star-twinkle-3 origin-[5px_33px]">
-                <path
-                  d="M 5 30.5 Q 5 33 2.5 33 Q 5 33 5 35.5 Q 5 33 7.5 33 Q 5 33 5 30.5 Z"
-                  fill="#ffffff"
-                  opacity="0.85"
-                />
-              </g>
-
-              {/* Star 4: Bottom-Right Trailing Stardust (size: ~5px) */}
-              <g className="animate-star-twinkle-4 origin-[62px_36px]">
-                <path
-                  d="M 62 34 Q 62 36 60 36 Q 62 36 62 38 Q 62 36 64 36 Q 62 36 62 34 Z"
-                  fill="url(#starGrad)"
-                  opacity="0.85"
-                />
-              </g>
-            </>
-          )}
         </svg>
       </div>
     </div>

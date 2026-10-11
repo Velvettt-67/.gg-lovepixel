@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Handshake, ShieldCheck, Send, CheckCircle2 } from 'lucide-react';
+import { Handshake, ShieldCheck, Send, CheckCircle2 } from 'lucide-react';
 import { PARTNER_PHILOSOPHY, PARTNER_COMMUNITIES } from '../data/partnerData';
 
 export const Partners: React.FC = () => {
@@ -17,8 +17,7 @@ export const Partners: React.FC = () => {
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-20">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f8e5eb] border border-[#e8a8b8]/30 text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-[#d3738b]" />
+        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
           <span>Alliances & Kinship</span>
         </div>
 
@@ -26,7 +25,7 @@ export const Partners: React.FC = () => {
           {PARTNER_PHILOSOPHY.headline}
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#6e4d58] leading-relaxed">
+        <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
           {PARTNER_PHILOSOPHY.subheadline}
         </p>
       </section>
@@ -40,7 +39,7 @@ export const Partners: React.FC = () => {
           <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
             Shared Rooms & Salons
           </h2>
-          <p className="font-editorial text-base text-[#6e4d58]">
+          <p className="font-editorial text-base text-[#452b35]">
             Creative circles that join our late-night listening rooms and seasonal exhibitions.
           </p>
         </div>
@@ -53,22 +52,22 @@ export const Partners: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-[#8b495d] bg-[#f8e5eb] px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] uppercase font-semibold tracking-wider text-[#702b3d] bg-[#f8e5eb] px-2.5 py-1 rounded-full">
                     {partner.focus}
                   </span>
-                  <span className="text-xs text-[#a4687a]">{partner.members}</span>
+                  <span className="text-xs text-[#702b3d] font-medium">{partner.members}</span>
                 </div>
 
                 <h3 className="font-display text-2xl text-[#2c0e18] mb-3 group-hover:text-[#b54a67] transition-colors">
                   {partner.name}
                 </h3>
 
-                <p className="font-editorial text-base text-[#6e4d58] leading-relaxed mb-6">
+                <p className="font-editorial text-base text-[#452b35] leading-relaxed mb-6">
                   {partner.description}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between text-xs text-[#8b495d]">
+              <div className="pt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between text-xs text-[#702b3d]">
                 <span className="italic">{partner.inviteNote}</span>
                 <Handshake className="w-4 h-4 text-[#d3738b]" />
               </div>
@@ -87,7 +86,7 @@ export const Partners: React.FC = () => {
             <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-1 mb-2">
               Our Partnership Standards
             </h2>
-            <p className="font-editorial text-base text-[#6e4d58]">
+            <p className="font-editorial text-base text-[#452b35]">
               We evaluate potential partner servers on atmosphere, temperature, and genuine care.
             </p>
           </div>
@@ -96,10 +95,10 @@ export const Partners: React.FC = () => {
             {PARTNER_PHILOSOPHY.standards.map((std, i) => (
               <div
                 key={i}
-                className="p-4 rounded-2xl bg-[#faf6f2] border border-[#e8a8b8]/20 flex items-start gap-3"
+                className="p-4 rounded-2xl liquid-glass-rose flex items-start gap-3"
               >
                 <ShieldCheck className="w-5 h-5 text-[#b54a67] shrink-0 mt-0.5" />
-                <span className="font-editorial text-sm sm:text-base text-[#5e3845] leading-snug">
+                <span className="font-editorial text-sm sm:text-base text-[#452b35] leading-snug">
                   {std}
                 </span>
               </div>
@@ -108,9 +107,9 @@ export const Partners: React.FC = () => {
         </div>
       </section>
 
-      {/* Collaboration Proposal Form */}
+      {/* Collaboration Proposal Form with Liquid Glass */}
       <section className="max-w-3xl mx-auto">
-        <div className="p-8 sm:p-12 rounded-[32px] bg-gradient-to-br from-[#fdf2f4] via-[#faf6f2] to-[#f8e5eb] border border-[#e8a8b8]/40 shadow-xl">
+        <div className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-xl">
           <div className="text-center max-w-xl mx-auto mb-8">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
               COLLABORATE
@@ -118,7 +117,7 @@ export const Partners: React.FC = () => {
             <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
               Partner with LovePixels
             </h2>
-            <p className="font-editorial text-base sm:text-lg text-[#6e4d58] leading-relaxed">
+            <p className="font-editorial text-base sm:text-lg text-[#452b35] leading-relaxed">
               {PARTNER_PHILOSOPHY.collaborationDetails}
             </p>
           </div>

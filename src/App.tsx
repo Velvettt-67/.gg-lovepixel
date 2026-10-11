@@ -6,6 +6,7 @@ import { PetalAtmosphere } from './components/cinematic/PetalAtmosphere';
 import { BlossomCursor } from './components/cinematic/BlossomCursor';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { HeavenlyBlossomEntrance } from './components/entrance/HeavenlyBlossomEntrance';
+import { SupportProvider } from './context/SupportContext';
 import { initSmoothScroll } from './animations/smoothScroll';
 
 // Code-split pages for high performance and fast initial load
@@ -16,6 +17,7 @@ const Events = lazy(() => import('./pages/Events').then(m => ({ default: m.Event
 const Partners = lazy(() => import('./pages/Partners').then(m => ({ default: m.Partners })));
 const Payouts = lazy(() => import('./pages/Payouts').then(m => ({ default: m.Payouts })));
 const Gallery = lazy(() => import('./pages/Gallery').then(m => ({ default: m.Gallery })));
+const AdminInbox = lazy(() => import('./pages/AdminInbox').then(m => ({ default: m.AdminInbox })));
 
 // In-memory document lifecycle state:
 // Resets to false on every full document load / browser refresh.
@@ -84,44 +86,47 @@ export function App() {
 
   return (
     <BrowserRouter>
-      {/* Global Custom Blossom Petal Precision Cursor (Active across Entrance and Entire Site) */}
-      <BlossomCursor />
+      <SupportProvider>
+        {/* Global Custom Blossom Petal Precision Cursor (Active across Entrance and Entire Site) */}
+        <BlossomCursor />
 
-      {/* Cinematic Heavenly Blossom Entrance */}
-      {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
+        {/* Cinematic Heavenly Blossom Entrance */}
+        {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
 
-      <div className="relative min-h-screen flex flex-col bg-[#faf6f2] text-[#240f17] selection:bg-[#f6cad5] selection:text-[#501328]">
-        {/* Soft Organic Atmospheric Petals Layer */}
-        <PetalAtmosphere />
+        <div className="relative min-h-screen flex flex-col bg-[#faf6f2] text-[#240f17] selection:bg-[#f6cad5] selection:text-[#501328]">
+          {/* Soft Organic Atmospheric Petals Layer */}
+          <PetalAtmosphere />
 
-        {/* Scroll To Top Anchor */}
-        <ScrollToTop />
+          {/* Scroll To Top Anchor */}
+          <ScrollToTop />
 
-        {/* Global Minimal Floating Navigation Bar */}
-        <Navbar />
+          {/* Global Minimal Floating Navigation Bar */}
+          <Navbar />
 
-        {/* Main Content Router with Suspense and ErrorBoundary */}
-        <main className="flex-1">
-          <ErrorBoundary>
-            <Suspense fallback={<PageLoadingFallback />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/community" element={<Community />} />
-                <Route path="/staff" element={<Staff />} />
-                <Route path="/events" element={<Events />} />
-                <Route path="/partners" element={<Partners />} />
-                <Route path="/payouts" element={<Payouts />} />
-                <Route path="/gallery" element={<Gallery />} />
-                {/* Catch-all fallback */}
-                <Route path="*" element={<Home />} />
-              </Routes>
-            </Suspense>
-          </ErrorBoundary>
-        </main>
+          {/* Main Content Router with Suspense and ErrorBoundary */}
+          <main className="flex-1">
+            <ErrorBoundary>
+              <Suspense fallback={<PageLoadingFallback />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/community" element={<Community />} />
+                  <Route path="/staff" element={<Staff />} />
+                  <Route path="/events" element={<Events />} />
+                  <Route path="/partners" element={<Partners />} />
+                  <Route path="/payouts" element={<Payouts />} />
+                  <Route path="/gallery" element={<Gallery />} />
+                  <Route path="/admin/inbox" element={<AdminInbox />} />
+                  {/* Catch-all fallback */}
+                  <Route path="*" element={<Home />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          </main>
 
-        {/* Global Cinematic Editorial Footer */}
-        <Footer />
-      </div>
+          {/* Global Cinematic Editorial Footer */}
+          <Footer />
+        </div>
+      </SupportProvider>
     </BrowserRouter>
   );
 }
