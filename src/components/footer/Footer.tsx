@@ -9,7 +9,7 @@ import { useSupportModal } from '../../hooks/useSupportModal';
 export const Footer: React.FC = () => {
   const { openSupport } = useSupportModal();
   return (
-    <footer className="relative bg-gradient-to-b from-[#faf6f2] via-[#0d1e2c] to-[#07121b] text-[#f8fafc] pt-24 pb-12 overflow-hidden border-t border-sky-200/20">
+    <footer className="relative bg-gradient-to-b from-[#0e050f] via-[#120514] to-[#070208] text-[#f8fafc] pt-24 pb-12 overflow-hidden border-t border-[#e8a8b8]/15">
       {/* Ambient Celestial Sky Starlight and Rose Bloom */}
       <div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-t from-sky-600/15 via-[#b54a67]/10 to-transparent blur-3xl pointer-events-none -z-0"

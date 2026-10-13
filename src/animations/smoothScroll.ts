@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 let lenisInstance: Lenis | null = null;
+let tickerCallback: ((time: number) => void) | null = null;
 
 export function initSmoothScroll(): Lenis {
   if (lenisInstance) {
@@ -26,12 +27,18 @@ export function initSmoothScroll(): Lenis {
   lenisInstance = lenis;
 
   // Sync Lenis with GSAP ScrollTrigger
-  lenis.on('scroll', ScrollTrigger.update);
+  const onScroll = () => {
+    ScrollTrigger.update();
+  };
+  lenis.on('scroll', onScroll);
 
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
+  tickerCallback = (time: number) => {
+    if (lenisInstance) {
+      lenisInstance.raf(time * 1000);
+    }
+  };
 
+  gsap.ticker.add(tickerCallback);
   gsap.ticker.lagSmoothing(0);
 
   return lenis;
@@ -42,6 +49,10 @@ export function getLenis(): Lenis | null {
 }
 
 export function destroySmoothScroll(): void {
+  if (tickerCallback) {
+    gsap.ticker.remove(tickerCallback);
+    tickerCallback = null;
+  }
   if (lenisInstance) {
     lenisInstance.destroy();
     lenisInstance = null;

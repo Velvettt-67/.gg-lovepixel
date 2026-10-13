@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Handshake, ShieldCheck, Send, CheckCircle2 } from 'lucide-react';
 import { PARTNER_PHILOSOPHY, PARTNER_COMMUNITIES } from '../data/partnerData';
+import { SpotlightCard } from '../components/ui/SpotlightCard';
+import { ShiningText } from '../components/ui/ShiningText';
 
 export const Partners: React.FC = () => {
   const [partnerServer, setPartnerServer] = useState('');
@@ -17,91 +19,95 @@ export const Partners: React.FC = () => {
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-20">
-        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
+        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-4">
           <span>Alliances & Kinship</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#2c0e18] font-normal tracking-tight mb-6">
-          {PARTNER_PHILOSOPHY.headline}
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-tight mb-6">
+          <ShiningText variant="rose">{PARTNER_PHILOSOPHY.headline}</ShiningText>
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
+        <p className="font-editorial text-xl sm:text-2xl text-[#d8afbf] leading-relaxed">
           {PARTNER_PHILOSOPHY.subheadline}
         </p>
       </section>
 
-      {/* Featured Partner Communities */}
+      {/* Featured Partner Communities with Spotlight Interaction */}
       <section className="mb-24">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
             CROSS-SALON CO-HOSTS
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
+          <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-2 mb-3">
             Shared Rooms & Salons
           </h2>
-          <p className="font-editorial text-base text-[#452b35]">
+          <p className="font-editorial text-base text-[#d8afbf]">
             Creative circles that join our late-night listening rooms and seasonal exhibitions.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {PARTNER_COMMUNITIES.map((partner) => (
-            <div
+            <SpotlightCard
               key={partner.id}
-              className="group p-8 rounded-3xl liquid-glass shadow-xs hover:shadow-xl hover:border-[#d3738b]/40 transition-all duration-300 flex flex-col justify-between"
+              spotlightColor="rgba(244, 114, 182, 0.16)"
+              borderColor="rgba(232, 168, 184, 0.45)"
+              className="group p-8 rounded-3xl bg-[#180817]/90 border border-[#e8a8b8]/25 shadow-lg hover:border-[#f472b6]/45 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-[#702b3d] bg-[#f8e5eb] px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] uppercase font-semibold tracking-wider text-[#f472b6] bg-[#2f122c] border border-[#e8a8b8]/20 px-2.5 py-1 rounded-full">
                     {partner.focus}
                   </span>
-                  <span className="text-xs text-[#702b3d] font-medium">{partner.members}</span>
+                  <span className="text-xs text-[#fcd9e2]/80 font-medium">{partner.members}</span>
                 </div>
 
-                <h3 className="font-display text-2xl text-[#2c0e18] mb-3 group-hover:text-[#b54a67] transition-colors">
+                <h3 className="font-display text-2xl text-[#fdf2f4] mb-3 group-hover:text-[#f472b6] transition-colors">
                   {partner.name}
                 </h3>
 
-                <p className="font-editorial text-base text-[#452b35] leading-relaxed mb-6">
+                <p className="font-editorial text-base text-[#d8afbf] leading-relaxed mb-6">
                   {partner.description}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between text-xs text-[#702b3d]">
+              <div className="pt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between text-xs text-[#d8afbf]">
                 <span className="italic">{partner.inviteNote}</span>
-                <Handshake className="w-4 h-4 text-[#d3738b]" />
+                <Handshake className="w-4 h-4 text-[#f472b6]" />
               </div>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </section>
 
       {/* Partnership Standards with Liquid Glass */}
       <section className="mb-24">
-        <div className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-sm max-w-4xl mx-auto">
+        <div className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl max-w-4xl mx-auto">
           <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
               COLLABORATION ETHOS
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-1 mb-2">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-1 mb-2">
               Our Partnership Standards
             </h2>
-            <p className="font-editorial text-base text-[#452b35]">
+            <p className="font-editorial text-base text-[#d8afbf]">
               We evaluate potential partner servers on atmosphere, temperature, and genuine care.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {PARTNER_PHILOSOPHY.standards.map((std, i) => (
-              <div
+              <SpotlightCard
                 key={i}
-                className="p-4 rounded-2xl liquid-glass-rose flex items-start gap-3"
+                spotlightColor="rgba(244, 114, 182, 0.12)"
+                borderColor="rgba(232, 168, 184, 0.4)"
+                className="p-4 rounded-2xl bg-[#220d20]/80 border border-[#e8a8b8]/20 flex items-start gap-3"
               >
-                <ShieldCheck className="w-5 h-5 text-[#b54a67] shrink-0 mt-0.5" />
-                <span className="font-editorial text-sm sm:text-base text-[#452b35] leading-snug">
+                <ShieldCheck className="w-5 h-5 text-[#f472b6] shrink-0 mt-0.5" />
+                <span className="font-editorial text-sm sm:text-base text-[#d8afbf] leading-snug">
                   {std}
                 </span>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
@@ -109,27 +115,31 @@ export const Partners: React.FC = () => {
 
       {/* Collaboration Proposal Form with Liquid Glass */}
       <section className="max-w-3xl mx-auto">
-        <div className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-xl">
+        <SpotlightCard
+          spotlightColor="rgba(244, 114, 182, 0.12)"
+          borderColor="rgba(232, 168, 184, 0.4)"
+          className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl"
+        >
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
               COLLABORATE
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
+            <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-2 mb-3">
               Partner with LovePixels
             </h2>
-            <p className="font-editorial text-base sm:text-lg text-[#452b35] leading-relaxed">
+            <p className="font-editorial text-base sm:text-lg text-[#d8afbf] leading-relaxed">
               {PARTNER_PHILOSOPHY.collaborationDetails}
             </p>
           </div>
 
           {submitted ? (
-            <div className="text-center p-6 rounded-2xl bg-white/90 border border-[#d3738b]/30">
-              <CheckCircle2 className="w-8 h-8 text-[#16a34a] mx-auto mb-2" />
-              <h4 className="font-display text-xl text-[#2c0e18] mb-1">
+            <div className="text-center p-6 rounded-2xl bg-[#1c0a1a]/90 border border-[#d3738b]/30">
+              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+              <h4 className="font-display text-xl text-[#fdf2f4] mb-1">
                 Proposal Received
               </h4>
-              <p className="font-editorial text-sm text-[#6e4d58]">
-                Thank you. Our partnership caretakers will visit <span className="font-semibold text-[#b54a67]">{partnerServer}</span> and connect with you on Discord to schedule a joint evening salon.
+              <p className="font-editorial text-sm text-[#d8afbf]">
+                Thank you. Our partnership caretakers will visit <span className="font-semibold text-[#f472b6]">{partnerServer}</span> and connect with you on Discord to schedule a joint evening salon.
               </p>
             </div>
           ) : (
@@ -140,18 +150,19 @@ export const Partners: React.FC = () => {
                 placeholder="Your Discord Server Invite or Name (e.g. discord.gg/...)"
                 value={partnerServer}
                 onChange={(e) => setPartnerServer(e.target.value)}
-                className="flex-1 px-5 py-3.5 rounded-full bg-white border border-[#e8a8b8]/40 focus:outline-none focus:border-[#b54a67] text-sm text-[#2c0e18] placeholder:text-[#a4687a]"
+                className="flex-1 px-5 py-3 rounded-full bg-[#120412]/90 border border-[#e8a8b8]/30 text-sm text-[#fdf2f4] placeholder-[#9a7884] focus:outline-none focus:ring-2 focus:ring-[#f472b6]/50 shadow-inner"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-md transition-all shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] hover:shadow-lg hover:shadow-[#b54a67]/30 transition-all shadow-md hover:scale-105 active:scale-95 shrink-0"
+                data-cursor-text="PROPOSE"
               >
-                <span>Send Proposal</span>
+                <span>Propose Partnership</span>
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
           )}
-        </div>
+        </SpotlightCard>
       </section>
     </div>
   );

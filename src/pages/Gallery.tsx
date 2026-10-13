@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowUpRight, Maximize2, X, ChevronLeft, ChevronRight, UploadCloud } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
 import { GALLERY_ITEMS } from '../data/galleryData';
+import { SpotlightCard } from '../components/ui/SpotlightCard';
+import { ShiningText } from '../components/ui/ShiningText';
 
 export const Gallery: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -22,33 +24,47 @@ export const Gallery: React.FC = () => {
     setLightboxIndex(null);
   };
 
-  const handlePrev = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePrev = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (lightboxIndex !== null) {
       setLightboxIndex((prev) => (prev! - 1 + filteredItems.length) % filteredItems.length);
     }
-  };
+  }, [lightboxIndex, filteredItems.length]);
 
-  const handleNext = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleNext = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (lightboxIndex !== null) {
       setLightboxIndex((prev) => (prev! + 1) % filteredItems.length);
     }
-  };
+  }, [lightboxIndex, filteredItems.length]);
+
+  // Full keyboard navigation support for lightbox (Escape, ArrowLeft, ArrowRight)
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxIndex, handlePrev, handleNext]);
 
   return (
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9a3b54] mb-4">
+        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-4">
           <span>Curated Visual Archive</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#2c0e18] font-normal tracking-tight mb-6">
-          Made by members.
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-tight mb-6">
+          <ShiningText variant="rose">Made by members.</ShiningText>
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#452b35] leading-relaxed">
+        <p className="font-editorial text-xl sm:text-2xl text-[#d8afbf] leading-relaxed">
           A rolling exhibition of botanical photography, celestial skyscapes, 35mm film stills, and quiet moments curated across LovePixels.
         </p>
       </section>
@@ -64,9 +80,9 @@ export const Gallery: React.FC = () => {
                 ? cat === 'Celestial Skies'
                   ? 'bg-gradient-to-r from-[#0284c7] via-[#0d9488] to-[#818cf8] text-white shadow-md'
                   : cat === 'Atmosphere'
-                  ? 'bg-gradient-to-r from-sky-600 to-[#b54a67] text-white shadow-md'
-                  : 'bg-[#b54a67] text-white shadow-md'
-                : 'liquid-glass text-[#3d1f2b] hover:text-[#2c0e18]'
+                  ? 'bg-gradient-to-r from-sky-600 via-[#b54a67] to-[#d3738b] text-white shadow-md'
+                  : 'bg-gradient-to-r from-[#b54a67] to-[#d3738b] text-white shadow-md'
+                : 'bg-[#1a0a19]/80 border border-[#e8a8b8]/20 text-[#d8afbf] hover:text-[#fdf2f4] hover:border-[#f472b6]/40'
             }`}
           >
             {cat}
@@ -90,12 +106,14 @@ export const Gallery: React.FC = () => {
                 ? 'lg:col-span-4'
                 : 'lg:col-span-4';
 
+            const isCelestial = item.category === 'Celestial Skies';
+
             return (
               <div
                 key={item.id}
                 onClick={() => openLightbox(idx)}
-                className={`group relative rounded-[28px] overflow-hidden bg-[#1c0b12] border shadow-md hover:shadow-2xl transition-all duration-500 cursor-pointer ${
-                  item.category === 'Celestial Skies'
+                className={`group relative rounded-[28px] overflow-hidden bg-[#1c0b12] border shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 cursor-pointer ${
+                  isCelestial
                     ? 'border-sky-300/40 hover:border-sky-300/70 shadow-sky-950/30'
                     : 'border-[#e8a8b8]/30 hover:border-[#e8a8b8]/60'
                 } ${colSpan} ${
@@ -107,7 +125,7 @@ export const Gallery: React.FC = () => {
                   src={item.image}
                   alt={item.title}
                   className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-105 ${
-                    item.category === 'Celestial Skies' ? 'object-cover object-top' : 'object-cover'
+                    isCelestial ? 'object-cover object-top' : 'object-cover'
                   }`}
                   loading="lazy"
                 />
@@ -116,7 +134,7 @@ export const Gallery: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
 
                 {/* Top-Right Expand Icon */}
-                <div className="absolute top-4 right-4 w-9 h-9 rounded-full liquid-glass-dark text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                <div className="absolute top-4 right-4 w-9 h-9 rounded-full liquid-glass-dark text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:scale-110">
                   <Maximize2 className="w-4 h-4" />
                 </div>
 
@@ -124,7 +142,7 @@ export const Gallery: React.FC = () => {
                 <div className="absolute bottom-6 left-6 right-6 text-white">
                   <div
                     className={`text-[10px] uppercase tracking-widest font-semibold mb-1 ${
-                      item.category === 'Celestial Skies' ? 'text-[#7dd3fc]' : 'text-[#f7cad5]'
+                      isCelestial ? 'text-[#7dd3fc]' : 'text-[#f7cad5]'
                     }`}
                   >
                     {item.category} • by {item.artist}
@@ -142,17 +160,19 @@ export const Gallery: React.FC = () => {
         </div>
       </section>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Fullscreen Lightbox Modal with Keyboard Navigation */}
       {lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-[#16070e]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-[#16070e]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 animate-fade-in"
           onClick={closeLightbox}
+          role="dialog"
+          aria-modal="true"
         >
           {/* Close button */}
           <button
             onClick={closeLightbox}
-            className="absolute top-6 right-6 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
-            aria-label="Close lightbox"
+            className="absolute top-6 right-6 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50 hover:bg-white/20"
+            aria-label="Close lightbox (Esc)"
           >
             <X className="w-6 h-6" />
           </button>
@@ -160,16 +180,16 @@ export const Gallery: React.FC = () => {
           {/* Navigation Controls */}
           <button
             onClick={handlePrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
-            aria-label="Previous artwork"
+            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50 hover:bg-white/20"
+            aria-label="Previous artwork (Left arrow)"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
 
           <button
             onClick={handleNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50"
-            aria-label="Next artwork"
+            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full liquid-glass-dark text-white flex items-center justify-center transition-all hover:scale-105 active:scale-95 z-50 hover:bg-white/20"
+            aria-label="Next artwork (Right arrow)"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -212,29 +232,35 @@ export const Gallery: React.FC = () => {
         </div>
       )}
 
-      {/* Submissions Section with Liquid Glass */}
-      <section className="p-8 sm:p-12 rounded-[32px] liquid-glass shadow-xl max-w-4xl mx-auto text-center">
-        <div className="w-12 h-12 rounded-full bg-[#f8e5eb] text-[#b54a67] flex items-center justify-center mx-auto mb-4">
-          <UploadCloud className="w-6 h-6" />
-        </div>
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#9a3b54]">
-          SEASONAL EXHIBITION OPENINGS
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl text-[#2c0e18] mt-2 mb-3">
-          Submissions Open Every Season
-        </h2>
-        <p className="font-editorial text-lg text-[#452b35] max-w-xl mx-auto mb-6 leading-relaxed">
-          Share your photography, botanical macros, writing excerpts, or game screenshots in <code className="bg-white/80 px-2 py-0.5 rounded text-[#b54a67] font-semibold">・🍁┆media</code> on Discord to be featured in the permanent archive.
-        </p>
-        <a
-          href={SITE_CONFIG.discordInviteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-lg transition-all"
+      {/* Submissions Section with Spotlight Card & Liquid Glass */}
+      <section className="max-w-4xl mx-auto">
+        <SpotlightCard
+          spotlightColor="rgba(244, 114, 182, 0.14)"
+          borderColor="rgba(232, 168, 184, 0.45)"
+          className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl text-center"
         >
-          <span>Share Work in Discord Media</span>
-          <ArrowUpRight className="w-4 h-4" />
-        </a>
+          <div className="w-12 h-12 rounded-full bg-[#2f122c] text-[#f472b6] flex items-center justify-center mx-auto mb-4 border border-[#e8a8b8]/20">
+            <UploadCloud className="w-6 h-6" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
+            SEASONAL EXHIBITION OPENINGS
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-2 mb-3">
+            Submissions Open Every Season
+          </h2>
+          <p className="font-editorial text-lg text-[#d8afbf] max-w-xl mx-auto mb-6 leading-relaxed">
+            Share your photography, botanical macros, writing excerpts, or game screenshots in <code className="bg-[#2f122c] border border-[#e8a8b8]/20 px-2 py-0.5 rounded text-[#f472b6] font-semibold">・🍁┆media</code> on Discord to be featured in the permanent archive.
+          </p>
+          <a
+            href={SITE_CONFIG.discordInviteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] hover:shadow-lg hover:shadow-[#b54a67]/30 transition-all hover:scale-105 active:scale-95 shadow-md"
+          >
+            <span>Share Work in Discord Media</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </SpotlightCard>
       </section>
     </div>
   );

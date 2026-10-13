@@ -7,7 +7,7 @@ import { BlossomCursor } from './components/cinematic/BlossomCursor';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { HeavenlyBlossomEntrance } from './components/entrance/HeavenlyBlossomEntrance';
 import { SupportProvider } from './context/SupportContext';
-import { initSmoothScroll } from './animations/smoothScroll';
+import { initSmoothScroll, destroySmoothScroll } from './animations/smoothScroll';
 
 // Code-split pages for high performance and fast initial load
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -47,6 +47,26 @@ function PageLoadingFallback() {
   );
 }
 
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="animate-page-transition">
+      <Routes location={location}>
+        <Route path="/" element={<Home />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/staff" element={<Staff />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/partners" element={<Partners />} />
+        <Route path="/payouts" element={<Payouts />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/admin/inbox" element={<AdminInbox />} />
+        {/* Catch-all fallback */}
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </div>
+  );
+}
+
 export function App() {
   // Determine if the heavenly blossom entrance should be displayed
   const [showEntrance, setShowEntrance] = useState(() => {
@@ -66,9 +86,9 @@ export function App() {
   });
 
   useEffect(() => {
-    const lenis = initSmoothScroll();
+    initSmoothScroll();
     return () => {
-      lenis.destroy();
+      destroySmoothScroll();
     };
   }, []);
 
@@ -93,7 +113,7 @@ export function App() {
         {/* Cinematic Heavenly Blossom Entrance */}
         {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
 
-        <div className="relative min-h-screen flex flex-col bg-[#faf6f2] text-[#240f17] selection:bg-[#f6cad5] selection:text-[#501328]">
+        <div className="relative min-h-screen flex flex-col bg-[#0e050f] text-[#fdf2f4] selection:bg-[#d3738b]/30 selection:text-white">
           {/* Soft Organic Atmospheric Petals Layer */}
           <PetalAtmosphere />
 
@@ -103,22 +123,12 @@ export function App() {
           {/* Global Minimal Floating Navigation Bar */}
           <Navbar />
 
+
           {/* Main Content Router with Suspense and ErrorBoundary */}
           <main className="flex-1">
             <ErrorBoundary>
               <Suspense fallback={<PageLoadingFallback />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/community" element={<Community />} />
-                  <Route path="/staff" element={<Staff />} />
-                  <Route path="/events" element={<Events />} />
-                  <Route path="/partners" element={<Partners />} />
-                  <Route path="/payouts" element={<Payouts />} />
-                  <Route path="/gallery" element={<Gallery />} />
-                  <Route path="/admin/inbox" element={<AdminInbox />} />
-                  {/* Catch-all fallback */}
-                  <Route path="*" element={<Home />} />
-                </Routes>
+                <AnimatedRoutes />
               </Suspense>
             </ErrorBoundary>
           </main>

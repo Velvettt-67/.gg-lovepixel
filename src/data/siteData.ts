@@ -5,9 +5,12 @@ export interface SiteStats {
   eventsHosted: string;
   eventsSubtext: string;
   totalRewardsDistributed: string;
+  totalRewardsNumeric: number;
   verifiedWinnersCount: string;
+  verifiedWinnersNumeric: number;
   successfulPayoutRate: string;
   eventsRewardedCount: string;
+  eventsRewardedNumeric: number;
 }
 
 export interface NavLink {
@@ -18,8 +21,8 @@ export interface NavLink {
 
 export const SITE_CONFIG = {
   name: "LovePixels",
-  tagline: "Where strangers become memories.",
-  subtagline: "A soft, luxurious Discord community. Quiet nights, creative circles, and rewarded presence.",
+  tagline: "Your Little Corner to Chill.",
+  subtagline: "A chill, welcoming Discord community where strangers become memories. Drop in, hang out, share moments, and find your people.",
   discordInviteUrl: "https://discord.gg/lovepixel",
   discordGuildId: "1498650220215664781",
   adminMessage: `"Thank you for bringing your energy, creativity, and presence to LovePixels. Every reward paid and every quiet evening spent together is a token of our appreciation for making this room feel like home."`,
@@ -28,14 +31,17 @@ export const SITE_CONFIG = {
   currentYear: "2026",
   stats: {
     membersCount: "3.5k+",
-    membersSubtext: "and blooming",
+    membersSubtext: "chill members",
     onlineDailyAverage: "700+",
-    eventsHosted: "100+",
-    eventsSubtext: "since 2025",
-    totalRewardsDistributed: "₹84,000+",
-    verifiedWinnersCount: "48+",
+    eventsHosted: "50+",
+    eventsSubtext: "event reports verified",
+    totalRewardsDistributed: "₹2,00,000+",
+    totalRewardsNumeric: 200000,
+    verifiedWinnersCount: "100+",
+    verifiedWinnersNumeric: 100,
     successfulPayoutRate: "100%",
-    eventsRewardedCount: "34+",
+    eventsRewardedCount: "50+",
+    eventsRewardedNumeric: 50,
   } as SiteStats,
   navLinks: [
     { label: "Home", path: "/" },

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CircularLogo } from '../navigation/CircularLogo';
 import { FallingPetalsCanvas } from './FallingPetalsCanvas';
+import { MagneticButton } from '../ui/MagneticButton';
 
 interface HeavenlyBlossomEntranceProps {
   onEnter: () => void;
@@ -174,11 +175,11 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         }}
       />
 
-      {/* Top Floating Glass Pill: Discreet Sanctuary Invitation with Liquid Glass Dark */}
+      {/* Top Floating Glass Pill: Chill Community Tag with Liquid Glass Dark */}
       <header className="absolute top-6 sm:top-8 z-30 pointer-events-auto">
         <div className="flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-[11px] sm:text-xs text-[#fceef2] tracking-[0.22em] uppercase font-medium select-none shadow-md">
           <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-          <span>Sanctuary Portal · Discord.gg/lovepixel</span>
+          <span>A Chill Corner To Hang Out · discord.gg/lovepixel</span>
         </div>
       </header>
 
@@ -215,7 +216,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           LovePixels
         </h1>
 
-        {/* Poetic Tagline — Pure, Elegant Text Directly Over The Scene (No Pill / Box) */}
+        {/* Chill Community Tagline — Pure, Elegant Text Directly Over The Scene (No Pill / Box) */}
         <p
           className="font-editorial italic text-lg sm:text-xl md:text-2xl text-[#fde4ec] font-normal tracking-wide mb-7 sm:mb-8 max-w-md mx-auto"
           style={{
@@ -223,14 +224,16 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
               '0 2px 12px rgba(44, 14, 24, 0.85), 0 1px 3px rgba(0, 0, 0, 0.6)',
           }}
         >
-          A little world beyond the ordinary.
+          Your Little Corner to Chill.
         </p>
 
-        {/* Clean, Text-Based Interactive Entrance Action (No Button Box / Pill, Subtle Liquid Glass Light Interaction) */}
-        <button
+        {/* Clean, Text-Based Interactive Entrance Action with 21st.dev Magnetic Physics */}
+        <MagneticButton
           type="button"
           onClick={handleEnter}
           autoFocus
+          strength={0.28}
+          cursorText="ENTER"
           className="group relative inline-flex items-center gap-3 py-2.5 px-5 text-xs sm:text-[13px] font-semibold tracking-[0.28em] uppercase text-[#fdf2f4] hover:text-white transition-all duration-300 ease-out active:scale-[0.97] active:opacity-85 focus:outline-none"
           style={{
             textShadow: '0 2px 10px rgba(44, 14, 24, 0.75)',
@@ -256,7 +259,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
             className="w-4 h-4 text-[#f8b4c8] transition-all duration-300 ease-out group-hover:translate-x-1.5 group-hover:text-white"
             style={{ filter: 'drop-shadow(0 1px 4px rgba(44, 14, 24, 0.6))' }}
           />
-        </button>
+        </MagneticButton>
       </main>
 
       {/* =========================================================================

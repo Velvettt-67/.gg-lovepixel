@@ -3,6 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { ArrowUpRight, Compass, Moon, Waves } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteData';
 import { CelestialAuroraSkyCanvas } from './CelestialAuroraSkyCanvas';
+import { SoftShaderAtmosphere } from './SoftShaderAtmosphere';
+import { MagneticButton } from '../ui/MagneticButton';
 
 export const BlueCloudCinematicScene: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -148,6 +150,13 @@ export const BlueCloudCinematicScene: React.FC = () => {
             />
           </div>
 
+          {/* WebGL Soft Atmospheric Fluid Shader (Celestial Variant) */}
+          <SoftShaderAtmosphere
+            variant="celestial"
+            opacity={0.35}
+            className="z-[8] pointer-events-none"
+          />
+
           {/* Celestial Aurora Sky Canvas: Aurora Ribbons, Distant Stars, Occasional Shooting Stars */}
           <CelestialAuroraSkyCanvas className="z-10" />
 
@@ -182,26 +191,30 @@ export const BlueCloudCinematicScene: React.FC = () => {
               Quiet nights, creative circles and rewarded presence under an aurora sky. Built like a lounge, not a lobby.
             </p>
 
-            {/* Translucent Apple-Inspired Liquid Glass Actions (Harmonizing Sky Blue & Rose) */}
+            {/* Translucent Apple-Inspired Liquid Glass Actions (Harmonizing Sky Blue & Rose with 21st.dev Magnetic Physics) */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a
+              <MagneticButton
+                as="a"
                 href={SITE_CONFIG.discordInviteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                strength={0.22}
                 className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-9 py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#081824] bg-gradient-to-r from-[#e0f2fe] via-white to-[#bae6fd] hover:from-white hover:to-[#e0f2fe] shadow-2xl hover:shadow-cyan-900/40 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
-                data-cursor-text="ENTER"
+                cursorText="ENTER"
               >
                 <span>Enter Celestial Sanctuary</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+              </MagneticButton>
 
-              <NavLink
+              <MagneticButton
+                as={NavLink}
                 to="/community"
+                strength={0.22}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase text-white liquid-glass-dark hover:scale-[1.03] active:scale-[0.98] transition-all"
-                data-cursor-text="EXPLORE"
+                cursorText="EXPLORE"
               >
                 <span>Explore Community</span>
-              </NavLink>
+              </MagneticButton>
             </div>
           </div>
 

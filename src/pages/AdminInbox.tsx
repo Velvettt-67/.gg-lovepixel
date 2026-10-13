@@ -197,13 +197,13 @@ export const AdminInbox: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-white/10 gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-rose text-[11px] font-bold uppercase tracking-widest text-[#9a3b54] mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-rose text-[11px] font-bold uppercase tracking-widest text-[#f472b6] mb-2">
             <span>Staff Administration</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl text-[#2c0e18]">
+          <h1 className="font-display text-3xl sm:text-4xl text-[#fdf2f4]">
             Support & Inquiry Inbox
           </h1>
-          <p className="font-editorial text-sm text-[#5e3845] mt-1">
+          <p className="font-editorial text-sm text-[#d8afbf] mt-1">
             Private visitor questions and website inquiries persisted in local SQLite.
           </p>
         </div>
@@ -211,7 +211,7 @@ export const AdminInbox: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={loadTickets}
-            className="p-2.5 rounded-full liquid-glass text-[#2c0e18] hover:scale-105 active:scale-95 transition-all"
+            className="p-2.5 rounded-full liquid-glass text-[#fdf2f4] hover:scale-105 active:scale-95 transition-all"
             title="Refresh tickets"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingTickets ? 'animate-spin' : ''}`} />

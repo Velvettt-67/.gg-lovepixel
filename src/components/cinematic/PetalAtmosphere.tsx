@@ -6,13 +6,29 @@ interface Petal {
   size: number;
   speedY: number;
   speedX: number;
-  rotation: number;
-  rotationSpeed: number;
+  rotX: number;
+  rotY: number;
+  rotZ: number;
+  rotSpeedX: number;
+  rotSpeedY: number;
+  rotSpeedZ: number;
   opacity: number;
-  color: string;
+  color: { fill: string; stroke: string };
   oscillationSpeed: number;
-  oscillationDistance: number;
   oscillationOffset: number;
+}
+
+interface AmbientParticle {
+  x: number;
+  y: number;
+  radius: number;
+  alpha: number;
+  baseAlpha: number;
+  speedY: number;
+  speedX: number;
+  pulseSpeed: number;
+  pulseOffset: number;
+  hue: number;
 }
 
 export const PetalAtmosphere: React.FC = () => {
@@ -40,45 +56,57 @@ export const PetalAtmosphere: React.FC = () => {
     window.addEventListener('resize', handleResize);
 
     const isMobile = window.innerWidth < 768;
-    const petalCount = isMobile ? 12 : 24;
+    const petalCount = isMobile ? 12 : 22;
+    const particleCount = isMobile ? 16 : 30;
 
-    const colors = [
-      'rgba(247, 202, 213, 0.45)', // blush
-      'rgba(232, 168, 184, 0.40)', // soft rose
-      'rgba(248, 229, 235, 0.35)', // petal pink
-      'rgba(255, 235, 240, 0.28)', // cream blush
-      'rgba(211, 115, 139, 0.30)', // dusty rose
+    const petalColors = [
+      { fill: 'rgba(253, 232, 239, 0.65)', stroke: 'rgba(244, 114, 182, 0.45)' }, // blush
+      { fill: 'rgba(248, 205, 218, 0.55)', stroke: 'rgba(219, 74, 116, 0.35)' },  // petal pink
+      { fill: 'rgba(255, 245, 248, 0.75)', stroke: 'rgba(247, 202, 213, 0.5)' },   // pearl ivory
+      { fill: 'rgba(244, 180, 202, 0.50)', stroke: 'rgba(224, 102, 140, 0.4)' },  // candy blossom
     ];
 
+    // 1. Organic Falling Petals with 3D projection
     const petals: Petal[] = Array.from({ length: petalCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      size: Math.random() * 8 + 7,
-      speedY: Math.random() * 0.7 + 0.4,
-      speedX: Math.random() * 0.5 - 0.25,
-      rotation: Math.random() * Math.PI * 2,
-      rotationSpeed: (Math.random() - 0.5) * 0.02,
-      opacity: Math.random() * 0.5 + 0.3,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      oscillationSpeed: Math.random() * 0.015 + 0.008,
-      oscillationDistance: Math.random() * 20 + 10,
+      size: Math.random() * 8 + 8,
+      speedY: Math.random() * 0.65 + 0.35,
+      speedX: Math.random() * 0.4 - 0.2,
+      rotX: Math.random() * Math.PI * 2,
+      rotY: Math.random() * Math.PI * 2,
+      rotZ: Math.random() * Math.PI * 2,
+      rotSpeedX: (Math.random() - 0.5) * 0.02,
+      rotSpeedY: (Math.random() - 0.5) * 0.025,
+      rotSpeedZ: (Math.random() - 0.5) * 0.015,
+      opacity: Math.random() * 0.45 + 0.4,
+      color: petalColors[Math.floor(Math.random() * petalColors.length)],
+      oscillationSpeed: Math.random() * 0.012 + 0.006,
       oscillationOffset: Math.random() * Math.PI * 2,
+    }));
+
+    // 2. Subtle Floating Ambient Stardust Particles
+    const particles: AmbientParticle[] = Array.from({ length: particleCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 1.5 + 0.6,
+      alpha: Math.random() * 0.4 + 0.2,
+      baseAlpha: Math.random() * 0.35 + 0.15,
+      speedY: -(Math.random() * 0.25 + 0.08), // Gentle upward drift
+      speedX: (Math.random() - 0.5) * 0.15,
+      pulseSpeed: Math.random() * 0.02 + 0.01,
+      pulseOffset: Math.random() * Math.PI * 2,
+      hue: Math.random() > 0.6 ? 340 : 205, // Subtle rose or pale celestial sky tint
     }));
 
     let tick = 0;
 
-    const drawPetal = (p: Petal) => {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation);
-      ctx.fillStyle = p.color;
+    const drawPetalShape = (size: number) => {
       ctx.beginPath();
-      // Draw organic petal curve
-      ctx.moveTo(0, -p.size);
-      ctx.bezierCurveTo(p.size * 0.8, -p.size * 0.5, p.size * 0.9, p.size * 0.5, 0, p.size);
-      ctx.bezierCurveTo(-p.size * 0.9, p.size * 0.5, -p.size * 0.8, -p.size * 0.5, 0, -p.size);
-      ctx.fill();
-      ctx.restore();
+      ctx.moveTo(0, -size);
+      ctx.bezierCurveTo(-size * 0.75, -size * 0.4, -size * 0.7, size * 0.45, 0, size);
+      ctx.bezierCurveTo(size * 0.7, size * 0.45, size * 0.75, -size * 0.4, 0, -size);
+      ctx.closePath();
     };
 
     const render = () => {
@@ -90,20 +118,67 @@ export const PetalAtmosphere: React.FC = () => {
       ctx.clearRect(0, 0, width, height);
       tick += 1;
 
+      // Render Floating Ambient Stardust Particles
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        pt.y += pt.speedY;
+        pt.x += pt.speedX + Math.sin(tick * 0.01 + pt.pulseOffset) * 0.15;
+        pt.alpha = pt.baseAlpha + Math.sin(tick * pt.pulseSpeed + pt.pulseOffset) * 0.15;
+
+        if (pt.y < -10) {
+          pt.y = height + 10;
+          pt.x = Math.random() * width;
+        }
+        if (pt.x < -10) pt.x = width + 10;
+        if (pt.x > width + 10) pt.x = -10;
+
+        const glowRadius = pt.radius * 2.8;
+        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, glowRadius);
+        grad.addColorStop(0, `hsla(${pt.hue}, 90%, 96%, ${Math.max(0, pt.alpha)})`);
+        grad.addColorStop(0.5, `hsla(${pt.hue}, 80%, 82%, ${Math.max(0, pt.alpha * 0.4)})`);
+        grad.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Render Falling Organic Petals with 3D projection
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         p.y += p.speedY;
-        p.x += p.speedX + Math.sin(tick * p.oscillationSpeed + p.oscillationOffset) * 0.4;
-        p.rotation += p.rotationSpeed;
+        p.x += p.speedX + Math.sin(tick * p.oscillationSpeed + p.oscillationOffset) * 0.35;
+        p.rotX += p.rotSpeedX;
+        p.rotY += p.rotSpeedY;
+        p.rotZ += p.rotSpeedZ;
 
-        if (p.y > height + 20) {
-          p.y = -20;
+        if (p.y > height + 30) {
+          p.y = -30;
           p.x = Math.random() * width;
         }
-        if (p.x > width + 20) p.x = -20;
-        if (p.x < -20) p.x = width + 20;
+        if (p.x > width + 30) p.x = -30;
+        if (p.x < -30) p.x = width + 30;
 
-        drawPetal(p);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        // 3D projection scaling
+        const scaleX = Math.cos(p.rotY);
+        const scaleY = Math.sin(p.rotX);
+        ctx.rotate(p.rotZ);
+        ctx.scale(scaleX, scaleY);
+        ctx.globalAlpha = p.opacity;
+
+        ctx.fillStyle = p.color.fill;
+        drawPetalShape(p.size);
+        ctx.fill();
+
+        ctx.strokeStyle = p.color.stroke;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+
+        ctx.restore();
       }
 
       animationFrameId = requestAnimationFrame(render);
@@ -120,7 +195,7 @@ export const PetalAtmosphere: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-30 transition-opacity duration-1000 opacity-80"
+      className="fixed inset-0 pointer-events-none z-30 transition-opacity duration-1000 opacity-90"
       aria-hidden="true"
     />
   );

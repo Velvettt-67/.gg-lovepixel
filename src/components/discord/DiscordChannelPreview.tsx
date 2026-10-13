@@ -5,7 +5,6 @@ import {
   Shield,
   Send,
   ArrowUpRight,
-  Sparkles as _NoSparkle, // NOT used
   ExternalLink,
   HelpCircle,
   Radio,
@@ -247,8 +246,9 @@ export const DiscordChannelPreview: React.FC = () => {
               </div>
             </div>
 
-            {/* CHANNEL CONTENT */}
-            {activeChannelKey === 'loungeVoice' ? (
+            {/* CHANNEL CONTENT WITH FLUID CLIENT TRANSITION */}
+            <div key={activeChannelKey} className="animate-channel-switch will-change-transform">
+              {activeChannelKey === 'loungeVoice' ? (
               /* 1. LOUNGE VOICE CHANNEL VIEW */
               <div className="py-12 px-4 text-center max-w-md mx-auto">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-600/30 via-[#b54a67]/40 to-sky-400/20 text-[#e0f2fe] flex items-center justify-center mx-auto mb-4 border border-sky-300/30 shadow-xl">
@@ -518,6 +518,7 @@ export const DiscordChannelPreview: React.FC = () => {
                 <div ref={messagesEndRef} />
               </div>
             )}
+            </div>
           </div>
 
           {/* MESSAGE COMPOSER SECTION (STRICT MEMBER-ONLY WRITE) */}

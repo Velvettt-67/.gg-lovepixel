@@ -14,9 +14,12 @@ export interface PayoutProof {
 
 export const PAYOUT_METRICS = {
   totalRewards: SITE_CONFIG.stats.totalRewardsDistributed,
+  totalRewardsNumeric: SITE_CONFIG.stats.totalRewardsNumeric,
   verifiedWinners: SITE_CONFIG.stats.verifiedWinnersCount,
+  verifiedWinnersNumeric: SITE_CONFIG.stats.verifiedWinnersNumeric,
   successRate: SITE_CONFIG.stats.successfulPayoutRate,
   eventsRewarded: SITE_CONFIG.stats.eventsRewardedCount,
+  eventsRewardedNumeric: SITE_CONFIG.stats.eventsRewardedNumeric,
   adminMessage: SITE_CONFIG.adminMessage,
   adminSignoff: SITE_CONFIG.adminSignoff
 };
