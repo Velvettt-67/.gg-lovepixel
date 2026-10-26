@@ -26,7 +26,7 @@ interface ExpandedProfileModalProps {
 export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ member, onClose }) => {
   const [copied, setCopied] = useState(false);
   const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(5239); // 1:27:19 base
+  const [elapsedSeconds, setElapsedSeconds] = useState(6741); // 1:52:21 base
   const [failedAlbumArt, setFailedAlbumArt] = useState(false);
 
   const bannerError = failedBannerUrl === member?.bannerUrl;
@@ -539,10 +539,10 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                   Current activity
                 </div>
 
-                {/* 1. PLAYING / VS CODE ACTIVITY CARD */}
+                {/* 1. PLAYING / VS CODE ACTIVITY CARD (Exactly like Screenshot) */}
                 {gameActivity && (
                   <div
-                    className={`p-4 rounded-2xl border shadow-sm transition-all space-y-3 ${
+                    className={`p-4 rounded-[16px] border shadow-2xs transition-all space-y-3 ${
                       isLight
                         ? 'bg-white border-[#e3e5e8]'
                         : 'bg-[#2b2d31] border-[#383a40]'
@@ -559,7 +559,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
 
                     <div className="flex items-center gap-3.5">
                       {/* Keyboard icon tile with mini pinned VS Code logo on bottom right */}
-                      <div className="relative w-16 h-16 rounded-xl bg-[#1e293b] flex items-center justify-center shrink-0 border border-white/10 shadow-xs">
+                      <div className="relative w-16 h-16 rounded-[12px] bg-[#1e293b] flex items-center justify-center shrink-0 border border-white/10 shadow-xs">
                         <svg
                           className="w-9 h-9 text-cyan-400"
                           viewBox="0 0 24 24"
@@ -585,7 +585,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
 
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div
-                          className={`font-bold text-sm sm:text-base leading-tight truncate ${
+                          className={`font-bold text-base leading-tight truncate ${
                             isLight ? 'text-[#111214]' : 'text-white'
                           }`}
                         >
@@ -598,7 +598,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                         >
                           {gameActivity.state || 'Idling'}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-semibold pt-0.5">
+                        <div className="flex items-center gap-1.5 text-xs text-[#23a55a] font-semibold pt-0.5">
                           <Gamepad2 className="w-3.5 h-3.5" />
                           <span>{formatDuration(elapsedSeconds)}</span>
                         </div>
@@ -607,19 +607,21 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                   </div>
                 )}
 
-                {/* 2. LISTENING TO SPOTIFY CARD */}
+                {/* 2. LISTENING TO SPOTIFY CARD (Exactly like Screenshot) */}
                 {spotifyActivity && (
                   <div
-                    className={`p-4 rounded-2xl border shadow-sm transition-all space-y-3 ${
+                    className={`p-4 rounded-[16px] border shadow-2xs transition-all space-y-3 ${
                       isLight
                         ? 'bg-white border-[#e3e5e8]'
                         : 'bg-[#2b2d31] border-[#383a40]'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <div className="flex items-center gap-1.5 text-emerald-600">
+                      <div className={`flex items-center gap-1.5 ${isLight ? 'text-[#4e5058]' : 'text-[#b5bac1]'}`}>
                         <span>Listening to Spotify</span>
-                        <Disc className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '4s' }} />
+                        <svg className="w-3.5 h-3.5 fill-current opacity-80" viewBox="0 0 24 24">
+                          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+                        </svg>
                       </div>
                       <button className="opacity-60 hover:opacity-100 focus:outline-none">
                         <MoreHorizontal className="w-4 h-4" />
@@ -627,8 +629,8 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                     </div>
 
                     <div className="flex items-center gap-3.5">
-                      {/* Album Art with Spotify fallback */}
-                      <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm border border-black/10 bg-[#121212] flex items-center justify-center">
+                      {/* Album Art with fallback */}
+                      <div className="relative w-16 h-16 rounded-[12px] overflow-hidden shrink-0 shadow-xs border border-black/10 bg-[#121212] flex items-center justify-center">
                         {!failedAlbumArt && spotifyActivity.spotifyData?.albumArtUrl ? (
                           <img
                             src={spotifyActivity.spotifyData.albumArtUrl}
@@ -644,7 +646,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="space-y-0.5">
                           <div
-                            className={`font-bold text-sm sm:text-base leading-tight truncate ${
+                            className={`font-bold text-base leading-tight truncate ${
                               isLight ? 'text-[#111214]' : 'text-white'
                             }`}
                           >
@@ -659,26 +661,20 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                           </div>
                         </div>
 
-                        {/* Spotify Time Scrubber Bar */}
-                        <div className="space-y-1">
+                        {/* Spotify Time Scrubber Bar (Exact Discord proportion) */}
+                        <div className="flex items-center gap-2 pt-0.5 text-[11px] font-mono text-[#5c5e66]">
+                          <span>02:10</span>
                           <div
-                            className={`relative w-full h-1.5 rounded-full overflow-hidden ${
+                            className={`relative flex-1 h-1 rounded-full overflow-hidden ${
                               isLight ? 'bg-[#e3e5e8]' : 'bg-[#1e1f22]'
                             }`}
                           >
                             <div
-                              className="absolute top-0 bottom-0 left-0 bg-[#23a55a] rounded-full transition-all duration-1000"
-                              style={{ width: '60%' }}
+                              className="absolute top-0 bottom-0 left-0 bg-[#111214] rounded-full"
+                              style={{ width: '64%' }}
                             />
                           </div>
-                          <div
-                            className={`flex justify-between text-[10px] font-mono ${
-                              isLight ? 'text-[#5c5e66]' : 'text-[#949ba4]'
-                            }`}
-                          >
-                            <span>01:58</span>
-                            <span>03:16</span>
-                          </div>
+                          <span>03:24</span>
                         </div>
                       </div>
                     </div>

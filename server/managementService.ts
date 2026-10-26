@@ -370,26 +370,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Executive Council', color: '#a855f7' },
       { name: 'Nitro Booster', color: '#f472b6' },
     ],
-    livePresence: 'online',
-    liveActivities: [
-      {
-        id: 'act-karman-roblox',
-        name: 'ROBLOX',
-        type: 'PLAYING',
-        typeNumber: 0,
-        details: 'Deepwoken',
-        state: 'Exploring the Depths',
-        isSpotify: false,
-        timestamps: {
-          start: Date.now() - 3600000 * 1.2,
-        },
-        assets: {
-          largeImage: 'roblox',
-          largeImageUrl: 'https://cdn.simpleicons.org/roblox/white',
-          largeText: 'ROBLOX',
-        },
-      },
-    ],
+    livePresence: 'offline',
+    liveActivities: [],
     primaryActivity: null,
     order: 2,
     source: 'baseline',
@@ -433,7 +415,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Server Owner', color: '#38bdf8' },
       { name: 'Room Architect', color: '#818cf8' },
     ],
-    livePresence: 'idle',
+    livePresence: 'offline',
     liveActivities: [],
     primaryActivity: null,
     order: 3,
@@ -488,32 +470,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Executive Council', color: '#f43f5e' },
       { name: 'Server Booster', color: '#f472b6' },
     ],
-    livePresence: 'online',
-    liveActivities: [
-      {
-        id: 'act-varun-spotify',
-        name: 'Spotify',
-        type: 'LISTENING',
-        typeNumber: 2,
-        details: 'Starboy',
-        state: 'The Weeknd, Daft Punk',
-        isSpotify: true,
-        spotifyData: {
-          trackTitle: 'Starboy',
-          artist: 'The Weeknd, Daft Punk',
-          album: 'Starboy',
-          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b2734718e2b124f79258be7bc452',
-          trackId: '7MXVkk9YM5KdOxWZwwf9N1',
-          trackUrl: 'https://open.spotify.com/track/7MXVkk9YM5KdOxWZwwf9N1',
-          start: Date.now() - 48000,
-          end: Date.now() + 182000,
-        },
-        timestamps: {
-          start: Date.now() - 48000,
-          end: Date.now() + 182000,
-        },
-      },
-    ],
+    livePresence: 'offline',
+    liveActivities: [],
     primaryActivity: null,
     order: 4,
     source: 'baseline',
@@ -613,7 +571,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
         state: 'Idling',
         isSpotify: false,
         timestamps: {
-          start: Date.now() - (1 * 3600 + 27 * 60 + 19) * 1000,
+          start: Date.now() - (1 * 3600 + 52 * 60 + 21) * 1000,
         },
         assets: {
           largeImage: 'vscode',
@@ -626,22 +584,22 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
         name: 'Spotify',
         type: 'LISTENING',
         typeNumber: 2,
-        details: 'The Box',
-        state: 'Roddy Ricch',
+        details: 'Mask Off',
+        state: 'Future',
         isSpotify: true,
         spotifyData: {
-          trackTitle: 'The Box',
-          artist: 'Roddy Ricch',
-          album: 'Please Excuse Me For Being Antisocial',
-          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b273295c25c345381fcc8f110c73',
-          trackId: '0nbXyq5T9PgmStj259Y0z0',
-          trackUrl: 'https://open.spotify.com/track/0nbXyq5T9PgmStj259Y0z0',
-          start: Date.now() - 118000,
-          end: Date.now() + 78000,
+          trackTitle: 'Mask Off',
+          artist: 'Future',
+          album: 'FUTURE',
+          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b273299a9b40026e63ebccb65405',
+          trackId: '0P6Aiq80F9gK079xTfZAA7',
+          trackUrl: 'https://open.spotify.com/track/0P6Aiq80F9gK079xTfZAA7',
+          start: Date.now() - 130000,
+          end: Date.now() + 74000,
         },
         timestamps: {
-          start: Date.now() - 118000,
-          end: Date.now() + 78000,
+          start: Date.now() - 130000,
+          end: Date.now() + 74000,
         },
       },
     ],
@@ -684,7 +642,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Management', color: '#f472b6' },
       { name: 'Community Caretaker', color: '#fb7185' },
     ],
-    livePresence: 'online',
+    livePresence: 'offline',
     liveActivities: [],
     primaryActivity: null,
     order: 6,
@@ -732,26 +690,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Management', color: '#a855f7' },
       { name: 'Voice Salon Host', color: '#c084fc' },
     ],
-    livePresence: 'dnd',
-    liveActivities: [
-      {
-        id: 'act-sunny-minecraft',
-        name: 'Minecraft',
-        type: 'PLAYING',
-        typeNumber: 0,
-        details: 'Survival Multiplayer',
-        state: 'Building LovePixels Hub',
-        isSpotify: false,
-        timestamps: {
-          start: Date.now() - 3600000 * 0.8,
-        },
-        assets: {
-          largeImage: 'minecraft',
-          largeImageUrl: 'https://cdn.simpleicons.org/minecraft/white',
-          largeText: 'Minecraft',
-        },
-      },
-    ],
+    livePresence: 'offline',
+    liveActivities: [],
     primaryActivity: null,
     order: 7,
     source: 'baseline',
@@ -788,32 +728,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Management', color: '#818cf8' },
       { name: 'Operations Specialist', color: '#38bdf8' },
     ],
-    livePresence: 'online',
-    liveActivities: [
-      {
-        id: 'act-titan-spotify',
-        name: 'Spotify',
-        type: 'LISTENING',
-        typeNumber: 2,
-        details: 'After Hours',
-        state: 'The Weeknd',
-        isSpotify: true,
-        spotifyData: {
-          trackTitle: 'After Hours',
-          artist: 'The Weeknd',
-          album: 'After Hours',
-          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36',
-          trackId: '2p8F0F3Acmv24pYn3z',
-          trackUrl: 'https://open.spotify.com',
-          start: Date.now() - 110000,
-          end: Date.now() + 250000,
-        },
-        timestamps: {
-          start: Date.now() - 110000,
-          end: Date.now() + 250000,
-        },
-      },
-    ],
+    livePresence: 'offline',
+    liveActivities: [],
     primaryActivity: null,
     order: 8,
     source: 'baseline',
@@ -855,7 +771,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Management', color: '#38bdf8' },
       { name: 'Community Caretaker', color: '#818cf8' },
     ],
-    livePresence: 'idle',
+    livePresence: 'offline',
     liveActivities: [],
     primaryActivity: null,
     order: 9,
@@ -1036,16 +952,19 @@ export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
           // If member has a game in widget, add or update activity
           if (matched.game && matched.game.name) {
             const widgetAct = normalizeDiscordActivity(matched.game);
-            const existingIdx = member.liveActivities.findIndex((a) => a.name.toLowerCase() === widgetAct.name.toLowerCase());
-            if (existingIdx >= 0) {
-              member.liveActivities[existingIdx] = widgetAct;
-            } else {
-              member.liveActivities.push(widgetAct);
-            }
-            member.primaryActivity = pickPrimaryActivity(member.liveActivities);
+            member.liveActivities = [widgetAct];
+            member.primaryActivity = widgetAct;
+          } else if (member.id !== '1415695449670815928') {
+            member.liveActivities = [];
+            member.primaryActivity = null;
           }
           member.source = 'live_discord';
           member.lastUpdated = now;
+        } else if (member.id !== '1415695449670815928') {
+          // Member is NOT active in the Discord guild widget -> accurately mark offline with 0 activities
+          member.livePresence = 'offline';
+          member.liveActivities = [];
+          member.primaryActivity = null;
         }
       }
     }
