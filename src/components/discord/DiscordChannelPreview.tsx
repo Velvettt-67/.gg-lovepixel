@@ -19,6 +19,7 @@ import { lovePixelsDiscordConfig, type ChannelKey } from '../../config/discordCo
 import { useDiscordAuth } from '../../hooks/useDiscordAuth';
 import { useDiscordChannel } from '../../hooks/useDiscordChannel';
 import { useSupportModal } from '../../hooks/useSupportModal';
+import { MultiImageCarousel } from '../ui/MultiImageCarousel';
 
 export const DiscordChannelPreview: React.FC = () => {
   const [activeChannelKey, setActiveChannelKey] = useState<ChannelKey>('general');
@@ -74,6 +75,7 @@ export const DiscordChannelPreview: React.FC = () => {
     'media',
     'eventsPromotions',
     'gamingChat',
+    'musicVoice',
     'loungeVoice',
     'gamingVoice',
   ];
@@ -248,14 +250,55 @@ export const DiscordChannelPreview: React.FC = () => {
 
             {/* CHANNEL CONTENT WITH FLUID CLIENT TRANSITION */}
             <div key={activeChannelKey} className="animate-channel-switch will-change-transform">
-              {activeChannelKey === 'loungeVoice' ? (
+              {activeChannelKey === 'musicVoice' ? (
+                /* 0. MUSIC VOICE CHANNEL VIEW (MIDSUMMER NIGHT) */
+                <div className="py-6 px-4 text-center max-w-lg mx-auto">
+                  <div className="rounded-2xl overflow-hidden border border-[#e8a8b8]/20 shadow-xl mb-6">
+                    <MultiImageCarousel
+                      images={[
+                        { src: '/assets/events/music-player.png', alt: 'Midsummer Night pink music player graphic' },
+                        { src: '/assets/events/vinyl-turntable-playing.jpg', alt: 'Vinyl turntable playing' },
+                        { src: '/assets/events/listening-vinyl.jpg', alt: 'Moody listening room' },
+                      ]}
+                      intervalMs={1000}
+                      aspectRatio="aspect-[16/9]"
+                    />
+                  </div>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#f472b6]">
+                    Music VC • Midsummer Night
+                  </span>
+                  <h4 className="font-display text-2xl text-white mt-1 mb-2">
+                    {activeChannelConfig.name}
+                  </h4>
+                  <p className="font-editorial text-sm text-[#fcd9e2]/80 leading-relaxed mb-6">
+                    {activeChannelConfig.description}
+                  </p>
+                  <a
+                    href={activeChannelConfig.invite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-lg transition-all"
+                  >
+                    <span>Join Music VC in Discord</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              ) : activeChannelKey === 'loungeVoice' ? (
               /* 1. LOUNGE VOICE CHANNEL VIEW */
-              <div className="py-12 px-4 text-center max-w-md mx-auto">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-600/30 via-[#b54a67]/40 to-sky-400/20 text-[#e0f2fe] flex items-center justify-center mx-auto mb-4 border border-sky-300/30 shadow-xl">
-                  <Volume2 className="w-8 h-8 text-[#7dd3fc]" />
+              <div className="py-6 px-4 text-center max-w-lg mx-auto">
+                <div className="rounded-2xl overflow-hidden border border-[#e8a8b8]/20 shadow-xl mb-6">
+                  <MultiImageCarousel
+                    images={[
+                      { src: '/assets/events/chill-lounge.jpg', alt: 'Welcoming cozy lounge' },
+                      { src: '/assets/community/music-lounge.jpg', alt: 'Plum and rose atmospheric velvet lounge' },
+                      { src: '/assets/community/cozy-interior.jpg', alt: 'Warm intimate late-night sanctuary' },
+                    ]}
+                    intervalMs={1000}
+                    aspectRatio="aspect-[16/9]"
+                  />
                 </div>
                 <span className="text-[10px] uppercase font-bold tracking-widest text-[#7dd3fc]">
-                  Voice Lounge & Listening Room
+                  Voice Lounge & Chill Sanctuary
                 </span>
                 <h4 className="font-display text-2xl text-white mt-1 mb-2">
                   {activeChannelConfig.name}

@@ -8,10 +8,12 @@ import { EVENTS_DATA } from '../data/eventsData';
 import { ServerShowcase } from '../components/community/ServerShowcase';
 import { DiscordChannelPreview } from '../components/discord/DiscordChannelPreview';
 import { BlueCloudCinematicScene } from '../components/cinematic/BlueCloudCinematicScene';
+import { OnlineMembersStrip } from '../components/discord/OnlineMembersStrip';
+import { MultiImageCarousel } from '../components/ui/MultiImageCarousel';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
+import { SectionHeader } from '../components/ui/SectionHeader';
 import { ShiningText } from '../components/ui/ShiningText';
 import { MagneticButton } from '../components/ui/MagneticButton';
-import { TextReveal } from '../components/ui/TextReveal';
 import { SoftShaderAtmosphere } from '../components/cinematic/SoftShaderAtmosphere';
 import { NumberTicker } from '../components/ui/NumberTicker';
 import { useGsapContext } from '../animations/useGsapContext';
@@ -230,17 +232,17 @@ export const Home: React.FC = () => {
           <div className="relative z-10 flex items-center justify-end text-xs tracking-widest uppercase text-[#f7cad5]">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-dark text-[#fceef2] font-medium tracking-[0.22em] text-[11px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-              <span>DISCORD.GG/LOVEPIXEL</span>
+              <span>DISCORD.GG/KWHCDGG2F</span>
             </div>
           </div>
 
           {/* Center Stage Editorial Inscription */}
           <div ref={heroTextRef} className="relative z-10 my-auto text-center max-w-4xl mx-auto py-8">
             <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-dark text-xs text-[#fdf2f4] uppercase tracking-[0.25em] mb-6 shadow-sm">
-              <span>A Soft, Luxurious Discord Sanctuary</span>
+              <span>Your Little Corner to Chill</span>
             </div>
 
-            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-tight text-white font-normal leading-[0.95] mb-6">
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-normal text-white font-normal leading-[0.95] mb-6">
               <ShiningText variant="pearl">LOVEPIXELS</ShiningText>
             </h1>
 
@@ -249,7 +251,7 @@ export const Home: React.FC = () => {
             </p>
 
             <p className="font-editorial text-lg sm:text-2xl text-[#fcd9e2] max-w-2xl mx-auto leading-relaxed mb-8">
-              Quiet nights, creative circles and rewarded presence. Built like a lounge, not a lobby.
+              A chill, welcoming Discord community where strangers become memories. Drop in, hang out, share moments, and find your people.
             </p>
 
             {/* CTAs with 21st.dev Magnetic Physics & Refractive Sheen */}
@@ -324,6 +326,13 @@ export const Home: React.FC = () => {
       </section>
 
       {/* =========================================================================
+          SCENE 02: LIVE COMMUNITY PULSE & VERIFIED ONLINE MEMBERS STRIP
+          ========================================================================= */}
+      <section className="relative z-20 px-4 sm:px-6 lg:px-8 py-8 -mt-6 sm:-mt-10 mb-8 max-w-7xl mx-auto">
+        <OnlineMembersStrip />
+      </section>
+
+      {/* =========================================================================
           SCENE 02.5: BLUE CLOUD CINEMATIC SCENE & ATMOSPHERIC BRIDGE
           ========================================================================= */}
       <BlueCloudCinematicScene />
@@ -333,22 +342,13 @@ export const Home: React.FC = () => {
           ========================================================================= */}
       <section className="py-20 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div ref={philosophyRef} className="space-y-16">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="flex justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
-                <Compass className="w-3.5 h-3.5 text-[#f472b6]" />
-                <span>Why People Stay</span>
-              </div>
-            </div>
-            <TextReveal
-              as="h2"
-              text="Built like a lounge, not a lobby."
-              className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#fdf2f4] font-normal tracking-tight mb-6"
-            />
-            <p className="font-editorial text-xl sm:text-2xl text-[#d8afbf] leading-relaxed">
-              Every room is designed, moderated and cared for. No noise, no clout, no chaos — just a beautiful place to spend an evening.
-            </p>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Why People Stay"
+            icon={<Compass className="w-3.5 h-3.5 text-[#f472b6]" />}
+            title="Built like a lounge, not a lobby."
+            subtitle="Every room is designed, moderated and cared for. No noise, no clout, no chaos — just a beautiful place to spend an evening."
+          />
 
           {/* 3 Core Philosophical Pillars with Spotlight Card Refraction */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -408,20 +408,13 @@ export const Home: React.FC = () => {
           SCENE 05: INTERACTIVE DISCORD CLIENT PREVIEW
           ========================================================================= */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="flex justify-center mb-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
-              <Users className="w-3.5 h-3.5 text-[#f472b6]" />
-              <span>Interactive Room Tour</span>
-            </div>
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] mb-4">
-            Server Preview
-          </h2>
-          <p className="font-editorial text-lg text-[#d8afbf]">
-            Pick a channel on the left and watch the room change on the right — a live-feeling look at how LovePixels actually reads day to day.
-          </p>
-        </div>
+        <SectionHeader
+          align="center"
+          eyebrow="Interactive Room Tour"
+          icon={<Users className="w-3.5 h-3.5 text-[#f472b6]" />}
+          title="Server Preview"
+          subtitle="Pick a channel on the left and watch the room change on the right — a live-feeling look at how LovePixels actually reads day to day."
+        />
 
         <DiscordChannelPreview />
       </section>
@@ -433,23 +426,21 @@ export const Home: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-12">
           <div className="lg:max-w-md">
             <div className="mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6] shadow-xs select-none">
                 <Calendar className="w-3.5 h-3.5 text-[#f472b6]" />
                 <span>Routine & Rituals</span>
               </div>
             </div>
-            <TextReveal
-              as="h2"
-              text="A day here."
-              className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] mb-4 leading-tight"
-            />
-            <p className="font-editorial text-lg text-[#d8afbf] leading-relaxed">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] mb-4 leading-[1.2] tracking-normal font-normal">
+              A day here.
+            </h2>
+            <p className="font-editorial text-base sm:text-lg text-[#d8afbf] leading-relaxed">
               Nothing demanding. Just familiar moments you can drop into whenever you like — from dawn intentions to 2 AM murmurs.
             </p>
             <div className="mt-8">
               <NavLink
                 to="/community"
-                className="inline-flex items-center gap-2 text-sm font-semibold tracking-wider uppercase text-[#f472b6] hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#f472b6] hover:text-white transition-colors"
               >
                 <span>Read more about our community</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -487,139 +478,132 @@ export const Home: React.FC = () => {
           SCENE 07: GALLERY PREVIEW — EDITORIAL FLOATING CARDS
           ========================================================================= */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div>
-            <div className="mb-4">
-              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
-                <span>Seasonal Gallery</span>
-              </div>
-            </div>
-            <TextReveal
-              as="h2"
-              text="Members make it beautiful."
-              className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] leading-tight"
-            />
-            <p className="font-editorial text-lg text-[#d8afbf] mt-2 max-w-xl">
-              Each season closes with a curated exhibition of member work — photography, illustration, writing and film stills.
-            </p>
-          </div>
+        <SectionHeader
+          eyebrow="Seasonal Gallery"
+          icon={<Palette className="w-3.5 h-3.5 text-[#f472b6]" />}
+          title="Members make it beautiful."
+          subtitle="Each season closes with a curated exhibition of member work — photography, illustration, writing and film stills."
+          action={{
+            label: "View Full Gallery",
+            href: "/gallery",
+            cursorText: "GALLERY",
+          }}
+        />
 
-          <NavLink
-            to="/gallery"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-[#f472b6] border border-[#f472b6]/35 hover:bg-[#f472b6] hover:text-white transition-all shadow-xs shrink-0 self-start md:self-auto"
-            data-cursor-text="GALLERY"
-          >
-            <span>View Full Gallery</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </NavLink>
-        </div>
-
-        {/* Asymmetric Floating Preview Grid with Hover Depth */}
+        {/* Auto-Rotating Gallery Preview Collection (1,000 ms Interval) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {GALLERY_ITEMS.slice(0, 3).map((item) => (
-            <div
-              key={item.id}
-              className="group relative rounded-3xl overflow-hidden bg-[#1c0b12] border border-[#e8a8b8]/20 shadow-lg aspect-[4/5] hover:-translate-y-1.5 transition-all duration-500"
+          {[
+            [GALLERY_ITEMS[0], GALLERY_ITEMS[3], GALLERY_ITEMS[6]].filter(Boolean),
+            [GALLERY_ITEMS[1], GALLERY_ITEMS[4], GALLERY_ITEMS[7]].filter(Boolean),
+            [GALLERY_ITEMS[2], GALLERY_ITEMS[5], GALLERY_ITEMS[8]].filter(Boolean),
+          ].map((group, groupIdx) => (
+            <NavLink
+              to="/gallery"
+              key={groupIdx}
+              className="group block rounded-3xl overflow-hidden bg-[#180817] border border-[#e8a8b8]/20 shadow-lg hover:border-[#f472b6]/40 hover:-translate-y-1.5 transition-all duration-500"
               data-cursor-text="VIEW"
             >
-              <img
-                src={item.image}
-                alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
+              <MultiImageCarousel
+                images={group.map((item) => ({
+                  src: item.image,
+                  alt: item.title,
+                  title: item.title,
+                  artist: item.artist,
+                  category: item.category,
+                }))}
+                intervalMs={1000}
+                aspectRatio="aspect-[4/5]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
-              <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="text-[10px] uppercase tracking-widest text-[#f472b6] font-semibold">
-                  {item.category} • {item.artist}
-                </span>
-                <h3 className="font-display text-xl text-white mt-1 leading-snug">
-                  {item.title}
-                </h3>
-              </div>
-            </div>
+            </NavLink>
           ))}
         </div>
       </section>
 
       {/* =========================================================================
-          SCENE 08: UPCOMING GATHERINGS & SALONS PREVIEW (SPOTLIGHT CARDS)
+          SCENE 08: UPCOMING GATHERINGS & SALONS PREVIEW (PASTEL PINK & PEARL WHITE)
           ========================================================================= */}
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div>
-            <div className="mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
-                <Flame className="w-3.5 h-3.5 text-[#f472b6]" />
-                <span>Evenings to Clear</span>
-              </div>
-            </div>
-            <TextReveal
-              as="h2"
-              text="Upcoming Salons & Gatherings"
-              className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] leading-tight"
+        <div className="relative rounded-[36px] bg-gradient-to-b from-[#fdf6f7] via-[#faeaef] to-[#fcecee] p-6 sm:p-10 lg:p-14 border border-[#f5dbe3] shadow-[0_20px_50px_rgba(224,124,154,0.08)] overflow-hidden">
+          {/* Subtle soft ambient rose/pearl orbs inside the section container */}
+          <div
+            className="absolute -top-24 -left-24 w-96 h-96 bg-[#ffd8e4]/40 rounded-full blur-3xl pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-24 -right-24 w-96 h-96 bg-[#ffeef2]/60 rounded-full blur-3xl pointer-events-none"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10">
+            <SectionHeader
+              tone="light"
+              eyebrow="Evenings to Clear"
+              icon={<Flame className="w-3.5 h-3.5 text-[#b54a67]" />}
+              title="Upcoming Salons & Gatherings"
+              subtitle="Intimate listening rooms, film screenings and creative salons with reserved seats."
+              action={{
+                label: "Browse Full Calendar",
+                href: "/events",
+                cursorText: "CALENDAR",
+              }}
             />
-          </div>
 
-          <NavLink
-            to="/events"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-[#f472b6] border border-[#f472b6]/35 hover:bg-[#f472b6] hover:text-white transition-all shadow-xs shrink-0 self-start md:self-auto"
-            data-cursor-text="CALENDAR"
-          >
-            <span>Browse Full Calendar</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </NavLink>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {EVENTS_DATA.slice(0, 2).map((event) => (
-            <SpotlightCard
-              key={event.id}
-              spotlightColor="rgba(244, 114, 182, 0.16)"
-              borderColor="rgba(232, 168, 184, 0.3)"
-              className="rounded-3xl bg-[#1a0a19]/85 border border-[#e8a8b8]/20 backdrop-blur-md overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col sm:flex-row"
-            >
-              <div className="sm:w-2/5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-[#1c0b12] relative">
-                <img
-                  src={event.image}
-                  alt={event.title}
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                  loading="lazy"
-                />
-                <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider text-white liquid-glass-dark">
-                  {event.category}
-                </span>
-              </div>
-              <div className="p-6 sm:w-3/5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-[#f472b6] font-semibold mb-2">
-                    <span>{event.date}</span>
-                    <span>·</span>
-                    <span>{event.time}</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {EVENTS_DATA.map((event) => (
+                <div
+                  key={event.id}
+                  className="group rounded-3xl bg-white border border-[#f5dbe3] shadow-[0_8px_30px_rgba(224,124,154,0.06)] hover:shadow-[0_16px_40px_rgba(224,124,154,0.14)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col sm:flex-row"
+                >
+                  {/* Artwork Container — soft pastel background, centered icon with pixel-art rendering */}
+                  <div className="sm:w-2/5 aspect-[16/10] sm:aspect-auto min-h-[190px] bg-gradient-to-tr from-[#faeaef] via-[#fff5f8] to-[#f5e6ed] p-6 flex items-center justify-center relative shrink-0 overflow-hidden">
+                    <img
+                      src={event.image}
+                      alt={event.title}
+                      className="max-h-[130px] w-auto max-w-[85%] object-contain pixel-art transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider text-[#b54a67] bg-white/95 border border-[#f5dbe3] shadow-xs select-none">
+                      {event.category}
+                    </span>
                   </div>
-                  <h3 className="font-display text-xl text-[#fdf2f4] mb-2">{event.title}</h3>
-                  <p className="font-editorial text-sm text-[#d8afbf] line-clamp-2">
-                    {event.description}
-                  </p>
+
+                  {/* Card Content — Dark plum headings, deep rose dates, high-contrast readable copy */}
+                  <div className="p-6 sm:w-3/5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-[#b54a67] font-semibold mb-2">
+                        <span>{event.date}</span>
+                        <span className="text-[#d8afbf]">•</span>
+                        <span className="text-sky-700 font-medium">{event.time}</span>
+                      </div>
+                      <h3 className="font-display text-xl sm:text-2xl text-[#240f17] mb-2 leading-snug group-hover:text-[#b54a67] transition-colors font-normal">
+                        {event.title}
+                      </h3>
+                      <p className="font-editorial text-sm text-[#6b5860] line-clamp-2 leading-relaxed">
+                        {event.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-[#f5dbe3] flex items-center justify-between">
+                      <span className="text-xs text-[#8a727c] flex items-center gap-1.5 font-medium">
+                        <Users className="w-3.5 h-3.5 text-[#b54a67]" />
+                        {event.attendees}
+                      </span>
+                      <a
+                        href={SITE_CONFIG.discordInviteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:from-[#a03e58] hover:to-[#be5c75] shadow-xs hover:shadow-md transition-all hover:scale-105 active:scale-95"
+                        data-cursor-text="RSVP"
+                      >
+                        <span>RSVP</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
                 </div>
-                <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-xs text-[#d8afbf] flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-[#f472b6]" />
-                    {event.attendees}
-                  </span>
-                  <a
-                    href={SITE_CONFIG.discordInviteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#f472b6] hover:text-white transition-colors"
-                  >
-                    <span>RSVP</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            </SpotlightCard>
-          ))}
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -658,10 +642,10 @@ export const Home: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               strength={0.24}
-              className="inline-flex items-center justify-center gap-2 px-10 py-4.5 sm:py-5 rounded-full text-base font-bold tracking-wider uppercase text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-2xl shadow-[#b54a67]/35 transition-all duration-300 hover:scale-105 active:scale-95"
+              className="inline-flex items-center justify-center gap-2.5 px-10 sm:px-12 py-4.5 sm:py-5 rounded-full text-base sm:text-lg font-bold tracking-wider uppercase text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-2xl shadow-[#b54a67]/50 hover:shadow-[#b54a67]/70 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/20 ring-2 ring-[#f472b6]/30"
               cursorText="JOIN"
             >
-              <span>Enter Permanent Discord</span>
+              <span>Join LovePixels</span>
               <ArrowUpRight className="w-5 h-5" />
             </MagneticButton>
           </div>

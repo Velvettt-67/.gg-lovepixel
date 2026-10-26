@@ -59,7 +59,84 @@ db.exec(`
     timestamp INTEGER NOT NULL,
     count INTEGER NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS member_activity_24h (
+    user_id TEXT PRIMARY KEY,
+    username TEXT,
+    avatar TEXT,
+    last_active_at INTEGER NOT NULL,
+    activity_type TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_member_activity_last_active ON member_activity_24h(last_active_at);
 `);
+
+/**
+ * Record real observed member activity in SQLite.
+ * Prunes events older than 24 hours to maintain an accurate rolling 24h window.
+ * Excludes bots and webhooks. Does not store message content.
+ */
+export function recordMemberActivity(
+  userId: string,
+  username: string,
+  avatar: string | null,
+  activityType: 'presence' | 'message' | 'voice',
+  isBot = false
+): void {
+  if (!userId || isBot) return;
+
+  const now = Date.now();
+  const cutoff24h = now - 24 * 60 * 60 * 1000;
+
+  try {
+    // Upsert the member's activity timestamp
+    db.prepare(`
+      INSERT INTO member_activity_24h (user_id, username, avatar, last_active_at, activity_type)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        username = excluded.username,
+        avatar = COALESCE(excluded.avatar, member_activity_24h.avatar),
+        last_active_at = excluded.last_active_at,
+        activity_type = excluded.activity_type
+    `).run(userId, username || 'Anonymous Member', avatar, now, activityType);
+
+    // Auto-prune records older than 24h
+    db.prepare(`DELETE FROM member_activity_24h WHERE last_active_at < ?`).run(cutoff24h);
+  } catch (err) {
+    console.error('[DB] Failed to record member activity:', err);
+  }
+}
+
+/**
+ * Returns the count of distinct human members active within the rolling 24-hour window.
+ */
+export function getActive24hCount(): number {
+  const cutoff24h = Date.now() - 24 * 60 * 60 * 1000;
+  try {
+    const row = db.prepare(`
+      SELECT COUNT(DISTINCT user_id) as count
+      FROM member_activity_24h
+      WHERE last_active_at >= ?
+    `).get(cutoff24h) as { count: number } | undefined;
+
+    return row ? Number(row.count) : 0;
+  } catch (err) {
+    console.error('[DB] Failed to query 24h active count:', err);
+    return 0;
+  }
+}
+
+/**
+ * Seed initial real online members from widget into 24h activity log
+ */
+export function seed24hActivityFromMembers(
+  members: Array<{ id: string; username: string; avatar_url?: string }>
+): void {
+  for (const m of members) {
+    if (!m.id || m.id === '0' || m.username.toLowerCase().includes('bot')) continue;
+    recordMemberActivity(m.id, m.username, m.avatar_url || null, 'presence', false);
+  }
+}
 
 export interface SupportTicketRecord {
   id: string;

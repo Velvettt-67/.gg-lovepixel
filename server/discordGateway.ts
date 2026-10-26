@@ -4,7 +4,14 @@ import {
   normalizeDiscordMessage,
   upsertCachedMessage,
   removeCachedMessage,
+  fetchDiscordCommunityStats,
 } from './discordRest.js';
+import {
+  fetchLiveManagementTeam,
+  updateMemberPresenceFromGateway,
+  updateMemberProfileFromGateway,
+} from './managementService.js';
+import { recordMemberActivity } from './db.js';
 
 export type GatewayConnectionState = 'unconfigured' | 'disconnected' | 'connecting' | 'connected' | 'error';
 
@@ -28,6 +35,12 @@ export function getGatewayStatus(): GatewayStatus {
   return { ...status };
 }
 
+// Full intents for live presence, member profile events, voice & messages
+// GUILDS (1) | GUILD_MEMBERS (2) | GUILD_VOICE_STATES (128) | GUILD_PRESENCES (256) | GUILD_MESSAGES (512) | MESSAGE_CONTENT (32768)
+const FULL_GATEWAY_INTENTS = (1 << 0) | (1 << 1) | (1 << 7) | (1 << 8) | (1 << 9) | (1 << 15);
+const STANDARD_GATEWAY_INTENTS = (1 << 0) | (1 << 7) | (1 << 9);
+let useStandardIntentsOnly = false;
+
 // Set of connected Server-Sent Events (SSE) clients
 const sseClients = new Set<Response>();
 
@@ -35,6 +48,28 @@ export function addSseClient(res: Response): void {
   sseClients.add(res);
   // Send initial connection handshake
   res.write(`data: ${JSON.stringify({ type: 'status', data: status })}\n\n`);
+
+  // Deliver current community stats immediately upon SSE connection
+  fetchDiscordCommunityStats()
+    .then((stats) => {
+      try {
+        res.write(`data: ${JSON.stringify({ type: 'community:stats', data: stats })}\n\n`);
+      } catch {
+        // Client might have disconnected
+      }
+    })
+    .catch(() => {});
+
+  // Deliver current management team data immediately upon SSE connection
+  fetchLiveManagementTeam()
+    .then((data) => {
+      try {
+        res.write(`data: ${JSON.stringify({ type: 'management:team', data: data.team })}\n\n`);
+      } catch {
+        // Client might have disconnected
+      }
+    })
+    .catch(() => {});
 
   res.on('close', () => {
     sseClients.delete(res);
@@ -51,6 +86,24 @@ export function broadcastSse(event: { type: string; channelId?: string; [key: st
     }
   }
 }
+
+// Push live community stats & management updates every 30 seconds to all connected SSE clients
+setInterval(async () => {
+  if (sseClients.size === 0) return;
+  try {
+    const stats = await fetchDiscordCommunityStats();
+    broadcastSse({ type: 'community:stats', data: stats });
+  } catch {
+    // Ignore periodic stats error
+  }
+
+  try {
+    const data = await fetchLiveManagementTeam();
+    broadcastSse({ type: 'management:team', data: data.team });
+  } catch {
+    // Ignore periodic management error
+  }
+}, 30000);
 
 // SSE Keep-Alive Heartbeat every 20 seconds
 setInterval(() => {
@@ -108,6 +161,19 @@ export function startDiscordGateway(): void {
   }
 
   clearTimers();
+  if (ws) {
+    try {
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
+      ws.close();
+    } catch {
+      // Ignore cleanup error
+    }
+    ws = null;
+  }
+
   status.state = 'connecting';
   status.error = null;
   broadcastSse({ type: 'status', data: status });
@@ -159,8 +225,8 @@ export function startDiscordGateway(): void {
               },
             });
           } else {
-            // Identify: Guilds (1) | GuildMessages (512) | MessageContent (32768) | GuildVoiceStates (128)
-            const intents = (1 << 0) | (1 << 9) | (1 << 15) | (1 << 7);
+            // Identify: Include GUILD_PRESENCES (256) & GUILD_MEMBERS (2) for live Spotify & member updates
+            const intents = useStandardIntentsOnly ? STANDARD_GATEWAY_INTENTS : FULL_GATEWAY_INTENTS;
             sendJson({
               op: 2,
               d: {
@@ -188,11 +254,12 @@ export function startDiscordGateway(): void {
           sessionId = null;
           lastSequence = null;
           setTimeout(() => {
+            const intents = useStandardIntentsOnly ? STANDARD_GATEWAY_INTENTS : FULL_GATEWAY_INTENTS;
             sendJson({
               op: 2,
               d: {
                 token: SERVER_CONFIG.botToken,
-                intents: (1 << 0) | (1 << 9) | (1 << 15) | (1 << 7),
+                intents,
                 properties: {
                   os: process.platform,
                   browser: 'lovepixels-sanctuary',
@@ -231,6 +298,17 @@ export function startDiscordGateway(): void {
         broadcastSse({ type: 'status', data: status });
         return; // Don't infinite loop reconnect with bad token
       }
+      // If disallowed intents (4014) - Privileged intents not enabled in Developer Portal
+      if (event.code === 4014) {
+        console.warn(
+          '[DiscordGateway] Privileged intents (GuildPresences/GuildMembers) not enabled in Discord Developer Portal. Falling back to standard intents.'
+        );
+        status.error =
+          'Privileged intents (GuildPresences) not enabled in Discord Developer Portal. Enable them at discord.com/developers/applications.';
+        useStandardIntentsOnly = true;
+        scheduleReconnect(5000);
+        return;
+      }
       scheduleReconnect(5000);
     }
   };
@@ -255,6 +333,26 @@ function handleDispatchEvent(eventType: string, data: any) {
       status.connectedSince = Date.now();
       status.error = null;
       broadcastSse({ type: 'status', data: status });
+
+      // Trigger initial management profile & presence refresh
+      fetchLiveManagementTeam(true)
+        .then((m) => broadcastSse({ type: 'management:team', data: m.team }))
+        .catch(() => {});
+      break;
+    }
+
+    case 'GUILD_CREATE': {
+      // Ingest live presences dispatched on initial guild connection
+      if (Array.isArray(data.presences)) {
+        for (const p of data.presences) {
+          if (p.user?.id) {
+            const updated = updateMemberPresenceFromGateway(p.user.id, p);
+            if (updated) {
+              broadcastSse({ type: 'management:update', member: updated });
+            }
+          }
+        }
+      }
       break;
     }
 
@@ -265,6 +363,19 @@ function handleDispatchEvent(eventType: string, data: any) {
     }
 
     case 'MESSAGE_CREATE': {
+      // Record 24h activity for active human chatters (no message content stored)
+      if (data.author && !data.author.bot) {
+        recordMemberActivity(
+          data.author.id,
+          data.author.global_name || data.author.username,
+          data.author.avatar
+            ? `https://cdn.discordapp.com/avatars/${data.author.id}/${data.author.avatar}.png`
+            : null,
+          'message',
+          false
+        );
+      }
+
       const channelId = data.channel_id;
       if (SUPPORTED_CHANNEL_IDS.includes(channelId)) {
         const normalized = normalizeDiscordMessage(data);
@@ -274,6 +385,74 @@ function handleDispatchEvent(eventType: string, data: any) {
           channelId,
           message: normalized,
         });
+      }
+      break;
+    }
+
+    case 'VOICE_STATE_UPDATE': {
+      // Record 24h activity for voice salon participants
+      if (data.user_id && data.member?.user && !data.member.user.bot) {
+        recordMemberActivity(
+          data.user_id,
+          data.member.user.global_name || data.member.user.username,
+          data.member.user.avatar
+            ? `https://cdn.discordapp.com/avatars/${data.user_id}/${data.member.user.avatar}.png`
+            : null,
+          'voice',
+          false
+        );
+      }
+      break;
+    }
+
+    case 'PRESENCE_UPDATE': {
+      if (data.user?.id) {
+        const updated = updateMemberPresenceFromGateway(data.user.id, data);
+        if (updated) {
+          broadcastSse({
+            type: 'management:update',
+            member: updated,
+          });
+        }
+      }
+      break;
+    }
+
+    case 'GUILD_MEMBER_UPDATE': {
+      if (data.user?.id) {
+        const updated = updateMemberProfileFromGateway(data.user.id, {
+          avatar: data.avatar || data.user.avatar,
+          isGuildAvatar: Boolean(data.avatar),
+          guildId: data.guild_id || SERVER_CONFIG.guildId,
+          banner: data.banner || data.user.banner,
+          isGuildBanner: Boolean(data.banner),
+          avatar_decoration_data: data.avatar_decoration_data || data.user.avatar_decoration_data,
+        });
+        if (updated) {
+          broadcastSse({
+            type: 'management:update',
+            member: updated,
+          });
+        }
+      }
+      break;
+    }
+
+    case 'USER_UPDATE': {
+      if (data.id) {
+        const updated = updateMemberProfileFromGateway(data.id, {
+          avatar: data.avatar,
+          banner: data.banner,
+          avatar_decoration_data: data.avatar_decoration_data,
+          banner_color: data.banner_color,
+          accent_color: data.accent_color,
+        });
+        if (updated) {
+          broadcastSse({
+            type: 'management:update',
+            member: updated,
+          });
+        }
       }
       break;
     }

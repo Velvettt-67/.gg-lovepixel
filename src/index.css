@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   :root {
     --color-cream: #0e050f;
@@ -62,10 +69,12 @@
 /* Typography Utility Classes */
 .font-editorial {
   font-family: 'Cormorant Garamond', Georgia, serif;
+  font-feature-settings: "liga" 1, "kern" 1;
 }
 
 .font-display {
-  font-family: 'Italiana', 'Cormorant Garamond', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-feature-settings: "liga" 1, "kern" 1;
 }
 
 .font-script {
@@ -73,7 +82,15 @@
 }
 
 .font-sans-clean {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Pixel art rendering utility — crisp on high-DPI retina displays */
+.pixel-art {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 /* =========================================================================

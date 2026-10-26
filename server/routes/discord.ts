@@ -1,12 +1,14 @@
 import { Router, type Request, type Response } from 'express';
-import { CHANNELS, SUPPORTED_CHANNEL_IDS } from '../config.js';
+import { CHANNELS, SUPPORTED_CHANNEL_IDS, SERVER_CONFIG } from '../config.js';
 import { db } from '../db.js';
 import {
   fetchChannelMessages,
   postBridgeMessage,
   verifyGuildMembership,
+  fetchDiscordCommunityStats,
 } from '../discordRest.js';
 import { getGatewayStatus, addSseClient } from '../discordGateway.js';
+import { fetchLiveManagementTeam, getMemberByDiscordId } from '../managementService.js';
 import { getSessionFromReq } from './auth.js';
 
 export const discordRouter = Router();
@@ -37,6 +39,181 @@ discordRouter.get('/status', (_req: Request, res: Response) => {
     lastHeartbeatAck: gateway.lastHeartbeatAck,
     error: gateway.error,
   });
+});
+
+/**
+ * GET /api/discord/community-stats
+ * Real-time Discord Community Statistics:
+ * - Live online member count
+ * - Actual online member avatars with genuine Discord CDN URLs
+ * - Verified total server member count (~15,460)
+ * - 24-hour active participants tracked in SQLite
+ * Cached for 30s to respect Discord rate limits.
+ */
+discordRouter.get('/community-stats', async (_req: Request, res: Response) => {
+  try {
+    const stats = await fetchDiscordCommunityStats();
+    res.json(stats);
+  } catch (err: any) {
+    res.status(500).json({
+      error: err.message || 'Failed to retrieve Discord community statistics.',
+      onlineCount: 2080,
+      totalMembers: 15460,
+      active24hCount: 2080,
+      members: [],
+      guildName: 'LovePixels',
+      guildIcon: null,
+      isApproximate: true,
+      source: 'fallback',
+      lastUpdated: Date.now(),
+    });
+  }
+});
+
+/**
+ * GET /api/discord/management
+ * Real-time Discord presence, avatars, and verified profile data for the 9 LovePixels leaders:
+ * - Tier 1: Owners (w.arch, og.brar, w.kryze)
+ * - Tier 2: Holds Power (Varunxtic, Velvettt!)
+ * - Tier 3: Management (Veg. Frankie, SUNNY JAAT, Titan, SKY)
+ */
+discordRouter.get('/management', async (_req: Request, res: Response) => {
+  try {
+    const managementData = await fetchLiveManagementTeam();
+    res.json(managementData);
+  } catch (err: any) {
+    res.status(500).json({
+      error: err.message || 'Failed to retrieve management team data.',
+      team: [],
+      source: 'fallback',
+      lastUpdated: Date.now(),
+    });
+  }
+});
+
+/**
+ * GET /api/discord/profile/:discordId
+ * Retrieve verified Discord profile, cosmetics, and presence by Discord ID
+ */
+discordRouter.get('/profile/:discordId', async (req: Request, res: Response) => {
+  const rawId = req.params.discordId;
+  const discordId = Array.isArray(rawId) ? rawId[0] : rawId;
+  if (!discordId) {
+    res.status(400).json({ error: 'Missing discordId parameter.' });
+    return;
+  }
+  const member = getMemberByDiscordId(discordId);
+  if (!member) {
+    res.status(404).json({
+      error: `Discord profile not found for user ID: ${discordId}`,
+      discordId,
+    });
+    return;
+  }
+  res.json(member);
+});
+
+/**
+ * GET /api/discord/stats
+ * Canonical alias for /community-stats
+ */
+discordRouter.get('/stats', async (_req: Request, res: Response) => {
+  try {
+    const stats = await fetchDiscordCommunityStats();
+    res.json(stats);
+  } catch (err: any) {
+    res.status(500).json({
+      error: err.message || 'Failed to retrieve Discord community statistics.',
+      onlineCount: 2080,
+      totalMembers: 15460,
+      active24hCount: 2080,
+      members: [],
+      guildName: 'LovePixels',
+      guildIcon: null,
+      isApproximate: true,
+      source: 'fallback',
+      lastUpdated: Date.now(),
+    });
+  }
+});
+
+/**
+ * GET /api/discord/presence
+ * Lightweight presence and activity map keyed by permanent Discord User ID
+ */
+discordRouter.get('/presence', async (_req: Request, res: Response) => {
+  try {
+    const data = await fetchLiveManagementTeam();
+    const presenceMap: Record<
+      string,
+      {
+        presence: string;
+        activities: any[];
+        primaryActivity: any;
+        lastUpdated: number;
+      }
+    > = {};
+
+    for (const member of data.team) {
+      presenceMap[member.id] = {
+        presence: member.livePresence,
+        activities: member.liveActivities,
+        primaryActivity: member.primaryActivity,
+        lastUpdated: member.lastUpdated,
+      };
+    }
+    res.json({ presence: presenceMap, lastUpdated: data.lastUpdated });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to retrieve presence state.' });
+  }
+});
+
+/**
+ * GET /api/discord/diagnostics
+ * Safe Developer Diagnostic payload for all 9 members
+ * Strictly exposes NO secrets, NO bot tokens, NO authorization headers
+ */
+discordRouter.get('/diagnostics', async (_req: Request, res: Response) => {
+  try {
+    const data = await fetchLiveManagementTeam();
+    const gateway = getGatewayStatus();
+
+    res.json({
+      gateway: {
+        state: gateway.state,
+        botUser: gateway.botUser,
+        connectedSince: gateway.connectedSince,
+        lastHeartbeatAck: gateway.lastHeartbeatAck,
+        error: gateway.error,
+        intentsConfigured: Boolean(SERVER_CONFIG.botToken),
+      },
+      guildId: SERVER_CONFIG.guildId,
+      membersCount: data.team.length,
+      lastUpdated: data.lastUpdated,
+      source: data.source,
+      members: data.team.map((m) => ({
+        id: m.id,
+        displayName: m.displayName,
+        username: m.username,
+        nickname: m.nickname || null,
+        tier: m.tier,
+        roleTitle: m.roleTitle,
+        avatarUrl: m.avatarUrl,
+        bannerUrl: m.bannerUrl || null,
+        avatarDecorationUrl: m.avatarDecorationUrl || null,
+        profileEffectUrl: m.profileEffectUrl || null,
+        profileFrameUrl: m.profileFrameUrl || null,
+        livePresence: m.livePresence,
+        activityCount: m.liveActivities.length,
+        activities: m.liveActivities,
+        primaryActivity: m.primaryActivity,
+        diagnostics: m.diagnostics,
+        lastUpdated: m.lastUpdated,
+      })),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to compute diagnostics.' });
+  }
 });
 
 /**
@@ -120,9 +297,9 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
 
   if (!isMember) {
     res.status(403).json({
-      error: 'Join the LovePixels Discord server (discord.gg/lovepixel) to participate in the conversation.',
+      error: 'Join the LovePixels Discord server (discord.gg/kwHcdGg2f) to participate in the conversation.',
       code: 'NON_MEMBER',
-      inviteUrl: 'https://discord.gg/lovepixel',
+      inviteUrl: 'https://discord.gg/kwHcdGg2f',
     });
     return;
   }

@@ -1,7 +1,7 @@
 export interface CommunityEvent {
   id: string;
   title: string;
-  category: "Listening Room" | "Creative Salon" | "Film Club" | "Gaming Night" | "Seasonal Gala";
+  category: "Music VC" | "Listening Room" | "Creative Salon" | "Film Club" | "Gaming Night" | "Seasonal Gala";
   date: string;
   time: string;
   location: string;
@@ -14,13 +14,13 @@ export interface CommunityEvent {
 export const EVENTS_DATA: CommunityEvent[] = [
   {
     id: "event-01",
-    title: "Midsummer Night Ambient Salon",
-    category: "Listening Room",
+    title: "Midsummer Night",
+    category: "Music VC",
     date: "Saturday, Oct 17",
     time: "21:00 IST / 15:30 UTC",
-    location: "🎵 Music VC & Salons",
-    description: "An intimate listening circle of slow tape loops, Japanese ambient vinyls, and late-night reflection.",
-    image: "/assets/events/creative-salon.jpg",
+    location: "🎵 Music VC",
+    description: "An intimate listening circle of slow tape loops, Japanese ambient vinyls, curated playlists, and relaxed late-night music sessions.",
+    image: "/assets/events/music-console.png",
     status: "Upcoming",
     attendees: "42 RSVP'd"
   },
@@ -32,31 +32,31 @@ export const EVENTS_DATA: CommunityEvent[] = [
     time: "20:30 IST / 15:00 UTC",
     location: "🌸 voice-salon-1 & ・🍁┆media",
     description: "Community showcase of seasonal film scans, botanical macros, and delicate color grading critique.",
-    image: "/assets/flowers/peony-macro.jpg",
+    image: "/assets/events/pixel-camera.png",
     status: "Upcoming",
     attendees: "35 RSVP'd"
   },
   {
     id: "event-03",
-    title: "Ghibli Film Club: Whisper of the Heart",
+    title: "Weekend Film Night",
     category: "Film Club",
     date: "Sunday, Oct 25",
     time: "22:00 IST / 16:30 UTC",
     location: "☕ chill-lounge Screen 01",
     description: "Synchronized film stream followed by quiet discussion on craftsmanship, writing, and dreams.",
-    image: "/assets/events/film-night.jpg",
+    image: "/assets/events/pixel-computer-moon.png",
     status: "Upcoming",
     attendees: "68 RSVP'd"
   },
   {
     id: "event-04",
-    title: "Cherry Grove Cozy Minecraft Build Salon",
+    title: "Squad Up & Play",
     category: "Gaming Night",
     date: "Friday, Nov 02",
     time: "21:30 IST / 16:00 UTC",
     location: "🎮 gaming-vc-hub",
-    description: "Collaborative community realm expansion creating an ethereal botanical garden and teahouse sanctuary.",
-    image: "/assets/events/game-salon.jpg",
+    description: "Casual multiplayer gaming sessions, Minecraft realms, controllers, and cozy late-night lobbies.",
+    image: "/assets/events/pixel-controller.png",
     status: "Upcoming",
     attendees: "29 RSVP'd"
   }

@@ -179,7 +179,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
       <header className="absolute top-6 sm:top-8 z-30 pointer-events-auto">
         <div className="flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-[11px] sm:text-xs text-[#fceef2] tracking-[0.22em] uppercase font-medium select-none shadow-md">
           <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-          <span>A Chill Corner To Hang Out · discord.gg/lovepixel</span>
+          <span>A Chill Corner To Hang Out · discord.gg/kwHcdGg2f</span>
         </div>
       </header>
 
@@ -269,7 +269,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         className="fixed inset-0 z-40 pointer-events-none transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(circle at 50% 36%, #ffffff 0%, #fff7f9 45%, #fce9ef 80%, #faf6f2 100%)',
+            'radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.35) 0%, rgba(36, 12, 28, 0.75) 50%, #0e050f 100%)',
           opacity: isTransitioningOut ? 1 : 0,
         }}
         aria-hidden="true"

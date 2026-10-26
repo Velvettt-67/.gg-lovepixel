@@ -23,10 +23,10 @@ export const LiquidGlassButton: React.FC<LiquidGlassButtonProps> = ({
   };
 
   const variantMap = {
-    rose: 'liquid-glass-rose text-[#2c0e18] hover:border-[#d3738b]/50 shadow-sm hover:shadow-lg',
-    sky: 'liquid-glass-sky text-[#081824] hover:border-sky-400/50 shadow-sm hover:shadow-lg',
+    rose: 'liquid-glass-rose text-[#fdf2f4] hover:text-white hover:border-[#f472b6]/50 shadow-sm hover:shadow-lg',
+    sky: 'liquid-glass-sky text-[#e0f2fe] hover:text-white hover:border-sky-400/50 shadow-sm hover:shadow-lg',
     dark: 'liquid-glass-dark text-white hover:border-white/40 shadow-md hover:shadow-xl',
-    light: 'liquid-glass text-[#2c0e18] hover:border-white/90 shadow-sm hover:shadow-md',
+    light: 'liquid-glass text-[#fdf2f4] hover:text-white hover:border-white/40 shadow-sm hover:shadow-md',
   };
 
   return (

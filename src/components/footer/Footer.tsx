@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
             <span>The Door Is Open, Quietly</span>
           </div>
 
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#ffffff] font-normal tracking-tight mb-6">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#ffffff] font-normal tracking-normal mb-6">
             Where strangers become memories.
           </h2>
 
@@ -76,7 +76,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 className="text-[#bae6fd] hover:text-[#f7cad5] hover:underline underline-offset-4 transition-colors"
               >
-                discord.gg/lovepixel
+                discord.gg/kwHcdGg2f
               </a>
             </div>
           </div>

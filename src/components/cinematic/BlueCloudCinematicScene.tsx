@@ -169,7 +169,7 @@ export const BlueCloudCinematicScene: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-dark text-[#bae6fd] font-medium tracking-[0.2em] text-[11px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#f472b6]" />
-              <span>DISCORD.GG/LOVEPIXEL</span>
+              <span>DISCORD.GG/KWHCDGG2F</span>
             </div>
           </div>
 
@@ -180,7 +180,7 @@ export const BlueCloudCinematicScene: React.FC = () => {
               <span>A Nocturnal Sanctuary Suspended In Aurora Light</span>
             </div>
 
-            <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-tight text-white font-normal leading-[0.96] mb-6 drop-shadow-[0_4px_24px_rgba(2,10,18,0.7)]">
+            <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-normal text-white font-normal leading-[0.96] mb-6 drop-shadow-[0_4px_24px_rgba(2,10,18,0.7)]">
               Where strangers
               <span className="font-script text-5xl sm:text-7xl lg:text-8xl text-[#d0e8f7] block sm:inline sm:ml-4 font-normal">
                 become memories.

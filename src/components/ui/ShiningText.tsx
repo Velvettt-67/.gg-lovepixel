@@ -12,8 +12,8 @@ export const ShiningText: React.FC<ShiningTextProps> = ({
   variant = 'rose',
 }) => {
   const gradientMap = {
-    rose: 'from-[#2c0e18] via-[#e8a8b8] to-[#2c0e18]',
-    sky: 'from-[#0b1824] via-[#7dd3fc] to-[#0b1824]',
+    rose: 'from-[#ffffff] via-[#f472b6] to-[#fda4af]',
+    sky: 'from-[#ffffff] via-[#38bdf8] to-[#bae6fd]',
     pearl: 'from-white via-[#fce7ee] to-white',
   };
 

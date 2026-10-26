@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Handshake, ShieldCheck, Send, CheckCircle2 } from 'lucide-react';
 import { PARTNER_PHILOSOPHY, PARTNER_COMMUNITIES } from '../data/partnerData';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
+import { SectionHeader } from '../components/ui/SectionHeader';
 import { ShiningText } from '../components/ui/ShiningText';
 
 export const Partners: React.FC = () => {
@@ -23,7 +24,7 @@ export const Partners: React.FC = () => {
           <span>Alliances & Kinship</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-tight mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-normal mb-6">
           <ShiningText variant="rose">{PARTNER_PHILOSOPHY.headline}</ShiningText>
         </h1>
 
@@ -34,17 +35,13 @@ export const Partners: React.FC = () => {
 
       {/* Featured Partner Communities with Spotlight Interaction */}
       <section className="mb-24">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
-            CROSS-SALON CO-HOSTS
-          </span>
-          <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-2 mb-3">
-            Shared Rooms & Salons
-          </h2>
-          <p className="font-editorial text-base text-[#d8afbf]">
-            Creative circles that join our late-night listening rooms and seasonal exhibitions.
-          </p>
-        </div>
+        <SectionHeader
+          align="center"
+          eyebrow="Cross-Salon Co-Hosts"
+          icon={<Handshake className="w-3.5 h-3.5 text-[#f472b6]" />}
+          title="Shared Rooms & Salons"
+          subtitle="Creative circles that join our late-night listening rooms and seasonal exhibitions."
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {PARTNER_COMMUNITIES.map((partner) => (

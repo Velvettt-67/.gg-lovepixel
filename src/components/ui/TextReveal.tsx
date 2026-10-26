@@ -84,7 +84,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
     // @ts-expect-error dynamic component type
     <Component ref={containerRef} className={`block w-full ${className}`}>
       {words.map((word, index) => (
-        <span key={index} className="inline-block overflow-hidden mr-[0.25em] align-baseline">
+        <span key={index} className="inline-block overflow-hidden mr-[0.28em] py-0.5 align-top">
           <span className="reveal-word inline-block will-change-transform">{word}</span>
         </span>
       ))}

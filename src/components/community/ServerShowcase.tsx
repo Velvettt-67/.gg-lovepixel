@@ -12,7 +12,7 @@ export const ServerShowcase: React.FC = () => {
   // Touch swipe support
   const touchStartXRef = useRef<number | null>(null);
 
-  const AUTOPLAY_DURATION = 4500; // 4.5 seconds
+  const AUTOPLAY_DURATION = 1000; // 1,000 ms (1 second) interval
 
   // Preload all 7 showcase images into browser cache
   useEffect(() => {
@@ -40,7 +40,7 @@ export const ServerShowcase: React.FC = () => {
     setProgress(0);
   }, []);
 
-  // Continuous Autoplay & Synchronized Progress Bar (pauses on hover/interaction)
+  // Continuous rotation & synchronized progress bar (pauses on hover/interaction)
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -56,7 +56,7 @@ export const ServerShowcase: React.FC = () => {
       const elapsed = Date.now() - progressStartTimeRef.current;
       const pct = Math.min(100, (elapsed / AUTOPLAY_DURATION) * 100);
       setProgress(pct);
-    }, 40);
+    }, 25);
 
     timerRef.current = setTimeout(() => {
       handleNext();
@@ -225,7 +225,7 @@ export const ServerShowcase: React.FC = () => {
                   transform: `translate3d(${translateX}%, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
                   zIndex,
                   opacity,
-                  transition: 'transform 0.65s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.65s ease, z-index 0.65s ease',
+                  transition: 'transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.5s ease, z-index 0.5s ease',
                 }}
                 className={`absolute w-[86%] sm:w-[72%] lg:w-[62%] h-full rounded-[28px] overflow-hidden cursor-pointer shadow-2xl border border-white/20 will-change-transform ${
                   isCurrent ? 'ring-2 ring-[#e8a8b8]/50 shadow-[0_25px_60px_-15px_rgba(44,14,24,0.6)]' : 'hover:opacity-90'
@@ -270,7 +270,7 @@ export const ServerShowcase: React.FC = () => {
                   >
                     {item.category}
                   </div>
-                  <h4 className="font-display text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-white mb-2 leading-tight">
+                  <h4 className="font-display text-2xl sm:text-4xl lg:text-5xl font-normal tracking-normal text-white mb-2 leading-tight">
                     {item.title}
                   </h4>
                   {isCurrent && (

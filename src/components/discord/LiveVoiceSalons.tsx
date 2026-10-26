@@ -287,16 +287,40 @@ export const LiveVoiceSalons: React.FC = () => {
         )}
 
         {syncState === 'empty' && (
-          <div className="text-center py-10 px-4 max-w-lg mx-auto bg-[#1c0a1a]/90 rounded-2xl border border-[#e8a8b8]/20 shadow-md">
+          <div className="text-center py-10 px-4 max-w-xl mx-auto bg-[#1c0a1a]/90 rounded-2xl border border-[#e8a8b8]/20 shadow-md">
             <div className="w-12 h-12 rounded-full bg-[#2f122c] text-[#f472b6] flex items-center justify-center mx-auto mb-4 border border-[#e8a8b8]/20">
               <Volume2 className="w-6 h-6 opacity-80" />
             </div>
             <h4 className="font-display text-xl text-[#fdf2f4] mb-2 font-medium">
               The voice lounges are currently quiet
             </h4>
-            <p className="font-editorial text-base text-[#d8afbf] leading-relaxed mb-6">
-              Our late-night music and salon hours typically bloom in the evenings. Step in first and put on some soft ambient vinyls.
+            <p className="font-editorial text-base text-[#d8afbf] leading-relaxed mb-4">
+              {data?.presence_count
+                ? `${data.presence_count.toLocaleString()} members are currently active in our text sanctuaries and salons.`
+                : 'Our late-night music and salon hours typically bloom in the evenings.'}{' '}
+              Step in first and put on some soft ambient vinyls.
             </p>
+            {data?.members && data.members.length > 0 && (
+              <div className="flex items-center justify-center -space-x-2 mb-6">
+                {data.members.slice(0, 8).map((m, idx) => (
+                  <img
+                    key={idx}
+                    src={m.avatar_url}
+                    alt={m.username}
+                    title={m.username}
+                    className="w-8 h-8 rounded-full ring-2 ring-[#1c0a1a] object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = `https://cdn.discordapp.com/embed/avatars/${idx % 5}.png`;
+                    }}
+                  />
+                ))}
+                {data.presence_count > 8 && (
+                  <span className="inline-flex items-center justify-center h-8 px-2.5 rounded-full bg-white/10 text-[10px] font-bold text-white border border-white/20">
+                    +{data.presence_count - 8}
+                  </span>
+                )}
+              </div>
+            )}
             <a
               href={SITE_CONFIG.discordInviteUrl}
               target="_blank"

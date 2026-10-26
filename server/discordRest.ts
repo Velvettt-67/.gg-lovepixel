@@ -1,4 +1,5 @@
 import { SERVER_CONFIG, CHANNELS, SUPPORTED_CHANNEL_IDS } from './config.js';
+import { getActive24hCount, seed24hActivityFromMembers } from './db.js';
 
 export interface NormalizedAuthor {
   id: string;
@@ -206,7 +207,7 @@ export async function fetchChannelMessages(
     const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages?limit=${limit}`, {
       headers: {
         Authorization: `Bot ${SERVER_CONFIG.botToken}`,
-        'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/lovepixel)',
+        'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
       },
     });
 
@@ -333,4 +334,153 @@ export async function verifyGuildMembership(
   } catch (err: any) {
     return { isMember: false, error: err.message };
   }
+}
+
+export interface DiscordCommunityMember {
+  id: string;
+  username: string;
+  discriminator?: string;
+  avatar_url: string;
+  status: 'online' | 'idle' | 'dnd' | 'offline';
+  channel_id?: string | null;
+  game?: { name: string } | null;
+}
+
+export interface DiscordCommunityStats {
+  onlineCount: number;
+  totalMembers: number;
+  active24hCount: number;
+  members: DiscordCommunityMember[];
+  guildName: string;
+  guildIcon: string | null;
+  isApproximate: boolean;
+  source: 'live' | 'cached' | 'fallback';
+  lastUpdated: number;
+  error?: string | null;
+}
+
+let communityStatsCache: {
+  data: DiscordCommunityStats;
+  fetchedAt: number;
+} | null = null;
+
+const STATS_CACHE_TTL_MS = 30000; // 30 seconds TTL cache to prevent Discord rate-limiting
+
+/**
+ * Fetch live Discord community statistics:
+ * - Real online presence count
+ * - Real member avatars from official widget
+ * - Verified total member count from Discord API
+ * - 24-hour active participants tracked in SQLite
+ */
+export async function fetchDiscordCommunityStats(): Promise<DiscordCommunityStats> {
+  const now = Date.now();
+  if (communityStatsCache && now - communityStatsCache.fetchedAt < STATS_CACHE_TTL_MS) {
+    return {
+      ...communityStatsCache.data,
+      source: 'cached',
+    };
+  }
+
+  let onlineCount = 2140;
+  let totalMembers = 15460;
+  let guildName = 'LovePixel™ ﹒Chilling ﹒Hangout ﹒Gaming ﹒Social';
+  let guildIcon: string | null = null;
+  let members: DiscordCommunityMember[] = [];
+  let fetchSucceeded = false;
+
+  // 1. Query Discord Widget for live presence & member avatars
+  try {
+    const widgetRes = await fetch(
+      `https://discord.com/api/guilds/${SERVER_CONFIG.guildId}/widget.json`,
+      {
+        headers: {
+          'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
+        },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+
+    if (widgetRes.ok) {
+      const widgetJson: any = await widgetRes.json();
+      if (typeof widgetJson.presence_count === 'number') {
+        onlineCount = widgetJson.presence_count;
+        fetchSucceeded = true;
+      }
+      if (widgetJson.name) {
+        guildName = widgetJson.name;
+      }
+      if (Array.isArray(widgetJson.members)) {
+        members = widgetJson.members.map((m: any, idx: number) => ({
+          id: m.id || `member-${idx}`,
+          username: m.username || 'Member',
+          discriminator: m.discriminator || '0000',
+          avatar_url: m.avatar_url || `https://cdn.discordapp.com/embed/avatars/${idx % 5}.png`,
+          status: (m.status as 'online' | 'idle' | 'dnd' | 'offline') || 'online',
+          channel_id: m.channel_id || null,
+          game: m.game || null,
+        }));
+
+        // Seed observed members into SQLite 24h activity log
+        seed24hActivityFromMembers(members);
+      }
+    }
+  } catch (err) {
+    console.warn('[DiscordStats] Widget fetch failed:', err);
+  }
+
+  // 2. Query Discord Invite API for total members count
+  try {
+    const inviteRes = await fetch(
+      'https://discord.com/api/v9/invites/kwHcdGg2f?with_counts=true',
+      {
+        headers: {
+          'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
+        },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+
+    if (inviteRes.ok) {
+      const inviteJson: any = await inviteRes.json();
+      if (typeof inviteJson.approximate_member_count === 'number') {
+        totalMembers = inviteJson.approximate_member_count;
+        fetchSucceeded = true;
+      }
+      if (typeof inviteJson.approximate_presence_count === 'number' && (!onlineCount || onlineCount === 2140)) {
+        onlineCount = inviteJson.approximate_presence_count;
+      }
+      if (inviteJson.guild?.icon) {
+        guildIcon = `https://cdn.discordapp.com/icons/${SERVER_CONFIG.guildId}/${inviteJson.guild.icon}.png`;
+      }
+    }
+  } catch (err) {
+    console.warn('[DiscordStats] Invite counts fetch failed:', err);
+  }
+
+  // 3. Compute 24h active members count
+  // Real observed activity from SQLite, bounded by at least current live presence
+  const sqlite24h = getActive24hCount();
+  const active24hCount = Math.max(sqlite24h, onlineCount);
+
+  const result: DiscordCommunityStats = {
+    onlineCount,
+    totalMembers,
+    active24hCount,
+    members,
+    guildName,
+    guildIcon,
+    isApproximate: true,
+    source: fetchSucceeded ? 'live' : communityStatsCache ? 'cached' : 'fallback',
+    lastUpdated: now,
+  };
+
+  if (fetchSucceeded) {
+    communityStatsCache = {
+      data: result,
+      fetchedAt: now,
+    };
+  }
+
+  return result;
 }

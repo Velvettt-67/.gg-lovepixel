@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, ShieldCheck, HelpCircle, Receipt, ExternalLink, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, HelpCircle, Receipt, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
 import { PAYOUT_METRICS, RECENT_VERIFIED_PAYOUTS, PAYOUT_FAQ, type PayoutProof } from '../data/payoutData';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
+import { SectionHeader } from '../components/ui/SectionHeader';
 import { ShiningText } from '../components/ui/ShiningText';
 import { NumberTicker } from '../components/ui/NumberTicker';
 
@@ -27,7 +28,7 @@ export const Payouts: React.FC = () => {
           <span>Verifiable Proof of Trust</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-tight mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-normal mb-6">
           <ShiningText variant="rose">Rewards Delivered</ShiningText>
         </h1>
 
@@ -128,29 +129,18 @@ export const Payouts: React.FC = () => {
 
       {/* Verified Payout Proofs Ledger with Spotlight Cards */}
       <section className="mb-24">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="text-xs uppercase font-semibold tracking-wider text-[#f472b6]">
-              TRANSPARENCY LEDGER
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-1">
-              Recent Verified Dispatches
-            </h2>
-            <p className="font-editorial text-base text-[#d8afbf] mt-1">
-              Every payout is backed by transparent transaction reference IDs and audited in Discord.
-            </p>
-          </div>
-
-          <a
-            href={SITE_CONFIG.discordInviteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#f472b6] hover:underline"
-          >
-            <span>View #giveaways receipts</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
+        <SectionHeader
+          eyebrow="Transparency Ledger"
+          icon={<Receipt className="w-3.5 h-3.5 text-[#f472b6]" />}
+          title="Recent Verified Dispatches"
+          subtitle="Every payout is backed by transparent transaction reference IDs and audited in Discord."
+          action={{
+            label: "View #giveaways receipts",
+            href: SITE_CONFIG.discordInviteUrl,
+            isExternal: true,
+            cursorText: "RECEIPTS",
+          }}
+        />
 
         <div className="space-y-4">
           {RECENT_VERIFIED_PAYOUTS.map((proof) => (
@@ -277,17 +267,13 @@ export const Payouts: React.FC = () => {
       {/* FAQ Section with Liquid Glass */}
       <section className="max-w-4xl mx-auto">
         <div className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs uppercase font-semibold tracking-wider text-[#f472b6]">
-              TRANSPARENCY FAQ
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-1 mb-2">
-              Common Questions
-            </h2>
-            <p className="font-editorial text-base text-[#d8afbf]">
-              Everything you need to know about our event rewards, gift dispatching, and verifications.
-            </p>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Transparency FAQ"
+            icon={<HelpCircle className="w-3.5 h-3.5 text-[#f472b6]" />}
+            title="Common Questions"
+            subtitle="Everything you need to know about our event rewards, gift dispatching, and verifications."
+          />
 
           <div className="space-y-4">
             {PAYOUT_FAQ.map((faq, i) => (

@@ -12,7 +12,7 @@ export interface DiscordChannelConfig {
 
 export const lovePixelsDiscordConfig = {
   guildId: "1498650220215664781",
-  serverInvite: "https://discord.gg/lovepixel",
+  serverInvite: "https://discord.gg/kwHcdGg2f",
 
   channels: {
     general: {
@@ -60,6 +60,18 @@ export const lovePixelsDiscordConfig = {
       type: "text",
       topic: "Cozy gaming chatter, lobbies, and game recommendations.",
       description: "Show actual gaming-related chat content and provide a working Open in Discord action.",
+      isAvailable: true,
+    },
+
+    musicVoice: {
+      id: "vc-music",
+      name: "vc-music",
+      invite: "https://discord.gg/kwHcdGg2f",
+      publicRead: false,
+      memberOnlyWebsiteWrite: false,
+      type: "voice",
+      topic: "Midsummer Night ambient listening sessions & vinyl loops.",
+      description: "An intimate listening circle of slow tape loops, Japanese ambient vinyls, playlists and relaxed late-night music sessions.",
       isAvailable: true,
     },
 

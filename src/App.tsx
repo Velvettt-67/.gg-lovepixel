@@ -12,12 +12,13 @@ import { initSmoothScroll, destroySmoothScroll } from './animations/smoothScroll
 // Code-split pages for high performance and fast initial load
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
 const Community = lazy(() => import('./pages/Community').then(m => ({ default: m.Community })));
-const Staff = lazy(() => import('./pages/Staff').then(m => ({ default: m.Staff })));
+const Management = lazy(() => import('./pages/Management').then(m => ({ default: m.Management })));
 const Events = lazy(() => import('./pages/Events').then(m => ({ default: m.Events })));
 const Partners = lazy(() => import('./pages/Partners').then(m => ({ default: m.Partners })));
 const Payouts = lazy(() => import('./pages/Payouts').then(m => ({ default: m.Payouts })));
 const Gallery = lazy(() => import('./pages/Gallery').then(m => ({ default: m.Gallery })));
 const AdminInbox = lazy(() => import('./pages/AdminInbox').then(m => ({ default: m.AdminInbox })));
+const DevDiscordDebug = lazy(() => import('./pages/DevDiscordDebug').then(m => ({ default: m.DevDiscordDebug })));
 
 // In-memory document lifecycle state:
 // Resets to false on every full document load / browser refresh.
@@ -54,12 +55,14 @@ function AnimatedRoutes() {
       <Routes location={location}>
         <Route path="/" element={<Home />} />
         <Route path="/community" element={<Community />} />
-        <Route path="/staff" element={<Staff />} />
+        <Route path="/management" element={<Management />} />
+        <Route path="/staff" element={<Management />} />
         <Route path="/events" element={<Events />} />
         <Route path="/partners" element={<Partners />} />
         <Route path="/payouts" element={<Payouts />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/admin/inbox" element={<AdminInbox />} />
+        <Route path="/dev/discord-debug" element={<DevDiscordDebug />} />
         {/* Catch-all fallback */}
         <Route path="*" element={<Home />} />
       </Routes>
@@ -113,7 +116,7 @@ export function App() {
         {/* Cinematic Heavenly Blossom Entrance */}
         {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
 
-        <div className="relative min-h-screen flex flex-col bg-[#0e050f] text-[#fdf2f4] selection:bg-[#d3738b]/30 selection:text-white">
+        <div className="relative min-h-screen flex flex-col bg-[#0e050f] text-[#fdf2f4] selection:bg-[#d3738b]/30 selection:text-white overflow-x-hidden">
           {/* Soft Organic Atmospheric Petals Layer */}
           <PetalAtmosphere />
 

@@ -4,6 +4,7 @@ import { SITE_CONFIG } from '../data/siteData';
 import { GALLERY_ITEMS } from '../data/galleryData';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { ShiningText } from '../components/ui/ShiningText';
+import { MultiImageCarousel } from '../components/ui/MultiImageCarousel';
 
 export const Gallery: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -60,7 +61,7 @@ export const Gallery: React.FC = () => {
           <span>Curated Visual Archive</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-tight mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-normal mb-6">
           <ShiningText variant="rose">Made by members.</ShiningText>
         </h1>
 
@@ -89,6 +90,24 @@ export const Gallery: React.FC = () => {
           </button>
         ))}
       </div>
+
+      {/* Featured Seasonal Exhibition Auto-Rotating Showcase (1,000 ms Interval) */}
+      <section className="mb-14">
+        <div className="rounded-[28px] overflow-hidden bg-[#180817] border border-[#e8a8b8]/25 shadow-2xl">
+          <MultiImageCarousel
+            images={GALLERY_ITEMS.map((item) => ({
+              src: item.image,
+              alt: item.title,
+              title: item.title,
+              artist: item.artist,
+              category: item.category,
+            }))}
+            intervalMs={1000}
+            aspectRatio="aspect-[16/9] sm:aspect-[2.4/1]"
+            className="w-full"
+          />
+        </div>
+      </section>
 
       {/* Asymmetric Editorial Gallery Grid */}
       <section className="mb-24">

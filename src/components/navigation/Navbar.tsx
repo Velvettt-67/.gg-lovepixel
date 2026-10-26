@@ -46,7 +46,7 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* 1. Navigation Container / Pill — Compact, clean capsule holding brand & nav links */}
           <nav
-            className="flex items-center gap-4 sm:gap-6 lg:gap-8 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full liquid-glass shadow-lg border border-white/10"
+            className="flex items-center gap-4 sm:gap-6 xl:gap-8 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full liquid-glass shadow-lg border border-white/10"
             aria-label="Main Navigation"
           >
             {/* Left Brand: Original Circular LovePixel Server Icon Emblem & LOVEPIXELS Wordmark */}
@@ -60,13 +60,13 @@ export const Navbar: React.FC = () => {
             </NavLink>
 
             {/* Desktop Navigation Links — Organised cleanly inside the navigation area */}
-            <div className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+            <div className="hidden xl:flex items-center gap-0.5 xl:gap-1.5">
               {SITE_CONFIG.navLinks.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}
                   className={({ isActive }) =>
-                    `relative px-3.5 py-1.5 text-[12px] xl:text-[12.5px] tracking-[0.14em] uppercase font-medium rounded-full transition-all duration-300 ${
+                    `relative px-2.5 xl:px-3.5 py-1.5 text-[11px] xl:text-[12.5px] tracking-[0.12em] xl:tracking-[0.14em] uppercase font-medium rounded-full transition-all duration-300 ${
                       isActive
                         ? 'text-white font-semibold bg-white/15 border border-white/20 shadow-xs'
                         : 'text-[#d8afbf] hover:text-white hover:bg-white/10'
@@ -87,8 +87,8 @@ export const Navbar: React.FC = () => {
             </div>
           </nav>
 
-          {/* 2. OUTSIDE the navigation container: Discord controls separately aligned on the right */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          {/* 2. OUTSIDE the navigation container: Discord controls separately aligned on the right with ample clearance */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 ml-auto">
             {/* Real verified Discord server presence indicator */}
             <div
               className="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-rose text-[11px] text-[#fceef2] font-medium tracking-wide shadow-xs select-none"
@@ -243,7 +243,7 @@ export const Navbar: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               strength={0.2}
-              className="group relative inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-md shadow-[#b54a67]/25 hover:shadow-lg hover:shadow-[#b54a67]/35 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
+              className="group relative hidden sm:inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-md shadow-[#b54a67]/25 hover:shadow-lg hover:shadow-[#b54a67]/35 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
               cursorText="DISCORD"
             >
               <span>Join Discord</span>
@@ -254,7 +254,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full text-[#d8afbf] hover:text-white hover:bg-white/10 transition-colors"
+              className="xl:hidden p-2 rounded-full text-[#d8afbf] hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -265,7 +265,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-[#0e050f]/60 backdrop-blur-md transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-[#0e050f]/60 backdrop-blur-md transition-opacity duration-300 xl:hidden ${
           mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setMobileMenuOpen(false)}
@@ -274,7 +274,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Content */}
       <aside
-        className={`fixed top-0 right-0 bottom-0 z-50 w-4/5 max-w-sm bg-[#160718] shadow-2xl p-6 flex flex-col justify-between transition-transform duration-500 ease-out lg:hidden border-l border-white/10 ${
+        className={`fixed top-0 right-0 bottom-0 z-50 w-4/5 max-w-sm bg-[#160718] shadow-2xl p-6 flex flex-col justify-between transition-transform duration-500 ease-out xl:hidden border-l border-white/10 ${
           mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
         aria-label="Mobile Navigation Menu"
