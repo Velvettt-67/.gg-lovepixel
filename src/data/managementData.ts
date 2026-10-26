@@ -392,7 +392,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       { name: 'Lead Architect', color: '#c084fc' },
       { name: 'Design Stewardship', color: '#e879f9' },
     ],
-    livePresence: 'dnd',
+    livePresence: 'offline',
     liveActivities: [
       {
         id: 'act-velvet-code',
@@ -423,7 +423,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
           trackTitle: 'Mask Off',
           artist: 'Future',
           album: 'FUTURE',
-          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b273299a9b40026e63ebccb65405',
+          albumArtUrl: '/assets/events/mask-off.jpg',
           trackId: '0P6Aiq80F9gK079xTfZAA7',
           trackUrl: 'https://open.spotify.com/track/0P6Aiq80F9gK079xTfZAA7',
           start: Date.now() - 130000,

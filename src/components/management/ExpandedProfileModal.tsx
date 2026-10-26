@@ -10,7 +10,6 @@ import {
   MessageSquare,
   MoreHorizontal,
   Gamepad2,
-  Disc,
   Flame,
   ChevronDown,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
   const [copied, setCopied] = useState(false);
   const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(6741); // 1:52:21 base
-  const [failedAlbumArt, setFailedAlbumArt] = useState(false);
 
   const bannerError = failedBannerUrl === member?.bannerUrl;
 
@@ -631,16 +629,14 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                     <div className="flex items-center gap-3.5">
                       {/* Album Art with fallback */}
                       <div className="relative w-16 h-16 rounded-[12px] overflow-hidden shrink-0 shadow-xs border border-black/10 bg-[#121212] flex items-center justify-center">
-                        {!failedAlbumArt && spotifyActivity.spotifyData?.albumArtUrl ? (
-                          <img
-                            src={spotifyActivity.spotifyData.albumArtUrl}
-                            alt="Album Art"
-                            onError={() => setFailedAlbumArt(true)}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <Disc className="w-8 h-8 text-emerald-500" />
-                        )}
+                        <img
+                          src={spotifyActivity.spotifyData?.albumArtUrl || '/assets/events/mask-off.jpg'}
+                          alt="Album Art"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = '/assets/events/mask-off.jpg';
+                          }}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1.5">
