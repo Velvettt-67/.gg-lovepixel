@@ -183,7 +183,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     },
   },
   {
-    id: '1154017832254836849',
+    id: '1507719749981831168',
     displayName: 'KARMAN',
     username: 'og.brar',
     tier: 'owner',

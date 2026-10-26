@@ -140,6 +140,13 @@ export const DiscordAvatar: React.FC<DiscordAvatarProps> = ({
           {presence === 'dnd' && size !== 'sm' && (
             <span className="w-[50%] h-[2px] bg-white rounded-full" />
           )}
+          {/* Authentic Discord Hollow Offline Circle */}
+          {presence === 'offline' && size !== 'sm' && (
+            <span
+              className="w-[44%] h-[44%] rounded-full"
+              style={{ backgroundColor: notchColor }}
+            />
+          )}
         </div>
       )}
     </div>

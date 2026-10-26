@@ -87,7 +87,7 @@ export function broadcastSse(event: { type: string; channelId?: string; [key: st
   }
 }
 
-// Push live community stats & management updates every 30 seconds to all connected SSE clients
+// Push live community stats & management updates every 4 seconds to all connected SSE clients
 setInterval(async () => {
   if (sseClients.size === 0) return;
   try {
@@ -103,7 +103,7 @@ setInterval(async () => {
   } catch {
     // Ignore periodic management error
   }
-}, 30000);
+}, 4000);
 
 // SSE Keep-Alive Heartbeat every 20 seconds
 setInterval(() => {

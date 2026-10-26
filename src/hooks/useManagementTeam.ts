@@ -63,7 +63,7 @@ export function useManagementTeam() {
     void load();
     const interval = setInterval(() => {
       void fetchTeam();
-    }, 20000);
+    }, 4000);
 
     return () => {
       isMounted = false;

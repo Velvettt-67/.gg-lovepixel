@@ -351,7 +351,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     },
   },
   {
-    id: '1154017832254836849',
+    id: '1507719749981831168',
     displayName: 'KARMAN',
     username: 'og.brar',
     tier: 'owner',
@@ -795,13 +795,59 @@ let cachedManagementTeam: ManagementMember[] = BASELINE_MANAGEMENT_MEMBERS.map((
   diagnostics: { ...m.diagnostics },
 }));
 let lastFetchTimestamp = 0;
-const MANAGEMENT_CACHE_TTL_MS = 15000;
+const MANAGEMENT_CACHE_TTL_MS = 4000;
 
-function cleanStringForMatching(str: string): string {
-  return (str || '')
+export function robustNormalize(str: string): string {
+  if (!str) return '';
+  return str
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\s._\-!?]+/g, '');
+    .replace(/\u0442/g, 't')
+    .replace(/\u0430/g, 'a')
+    .replace(/\u043e/g, 'o')
+    .replace(/\u0435/g, 'e')
+    .replace(/\u0440/g, 'p')
+    .replace(/\u0441/g, 'c')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+export function wordsNormalize(str: string): string[] {
+  if (!str) return [];
+  return str
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\u0442/g, 't')
+    .replace(/\u0430/g, 'a')
+    .replace(/\u043e/g, 'o')
+    .replace(/\u0435/g, 'e')
+    .replace(/\u0440/g, 'p')
+    .replace(/\u0441/g, 'c')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+export function matchesMember(rawUsername: string, tokens: string[]): boolean {
+  const cleanUser = robustNormalize(rawUsername);
+  if (!cleanUser) return false;
+  const userWords = wordsNormalize(rawUsername);
+
+  for (const t of tokens) {
+    const cleanT = robustNormalize(t);
+    if (!cleanT || cleanT.length < 3) continue;
+
+    // 1. Exact full cleaned match (e.g. '⚡ V e l v e t ⇣' -> 'velvet' === 'velvet')
+    if (cleanUser === cleanT) return true;
+
+    // 2. Word token match (e.g. '! Veg. Frankie' has word 'frankie', matching token 'frankie')
+    const tokenWords = wordsNormalize(t);
+    for (const tw of tokenWords) {
+      if (tw.length >= 3 && userWords.includes(tw)) return true;
+    }
+
+    // 3. Exact handle substring for usernames like 'nyx_velvet' matching 'velvet'
+    if (cleanUser.includes(cleanT) && cleanT.length >= 6) return true;
+  }
+  return false;
 }
 
 /**
@@ -930,18 +976,8 @@ export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
 
       for (const member of updatedTeam) {
         const matched = widgetMembers.find((wm) => {
-          const rawName = (wm.username || '').toLowerCase().trim();
-          const cleanedName = cleanStringForMatching(rawName);
-
-          return member.matchingTokens.some((tok) => {
-            const cleanTok = cleanStringForMatching(tok);
-            if (cleanTok.length < 3) return false;
-            return (
-              cleanedName === cleanTok ||
-              rawName === tok.toLowerCase() ||
-              rawName.split(/\s+/).includes(tok.toLowerCase())
-            );
-          });
+          const rawName = wm.username || '';
+          return matchesMember(rawName, member.matchingTokens);
         });
 
         if (matched) {
@@ -954,12 +990,24 @@ export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
             const widgetAct = normalizeDiscordActivity(matched.game);
             member.liveActivities = [widgetAct];
             member.primaryActivity = widgetAct;
+          } else {
+            // Member is online but has no active game
+            member.liveActivities = [];
+            member.primaryActivity = null;
           }
+
+          if (matched.avatar_url) {
+            member.avatarUrl = matched.avatar_url;
+            member.diagnostics.avatarState = 'available';
+          }
+
           member.source = 'live_discord';
           member.lastUpdated = now;
         } else {
           // Member is NOT active in the Discord guild widget (e.g. Invisible or Offline)
           member.livePresence = 'offline';
+          member.liveActivities = [];
+          member.primaryActivity = null;
         }
       }
     }
