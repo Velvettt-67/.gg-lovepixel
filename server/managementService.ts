@@ -82,6 +82,20 @@ export interface DiscordRoleItem {
   color: string;
 }
 
+export interface DiscordConnectedAccount {
+  type: 'github' | 'spotify' | 'roblox' | 'epic' | 'steam' | 'custom';
+  name: string;
+  url?: string;
+}
+
+export interface DiscordBadgeItem {
+  id: string;
+  name: string;
+  iconType: 'dev' | 'nitro' | 'booster' | 'hypesquad' | 'blender' | 'verified' | 'count';
+  label?: string;
+  color?: string;
+}
+
 export interface ManagementMember {
   id: string; // Permanent Discord User ID (stable key)
   displayName: string;
@@ -92,6 +106,12 @@ export interface ManagementMember {
   badge: string;
   badgeSymbol: string;
   suppliedStatusText?: string;
+  statusEmoji?: string;
+  themeMode?: 'light' | 'dark';
+  clanTagEmoji?: string;
+  memberSince?: string;
+  connections?: DiscordConnectedAccount[];
+  badges?: DiscordBadgeItem[];
   suppliedBio?: string | string[];
   externalLinks?: ManagementExternalLink[];
   rolesList?: DiscordRoleItem[];
@@ -291,15 +311,23 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     roleTitle: 'Server Owner',
     badge: 'Founding Owner',
     badgeSymbol: '👑',
+    themeMode: 'light',
+    statusEmoji: '👑',
     suppliedStatusText: 'I Carry Legacies!',
     suppliedBio: 'LovePixels Founder & Sovereign Leader.',
     matchingTokens: ['arch', 'a r c h', 'w.arch', '! a r c h'],
     avatarUrl: 'https://cdn.discordapp.com/avatars/855386052726620170/f36704affbd5211a38ccce7a18e58642.png?size=512',
     avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_c48b135704ecb5c88f2f71f6c8bcce2f.png?size=240&passthrough=true',
     bannerUrl: null,
-    bannerColor: '#250730',
-    accentColor: '#f472b6',
+    bannerColor: '#ffffff',
+    accentColor: '#111214',
     clanTag: 'LP',
+    memberSince: 'Dec 14, 2021',
+    badges: [
+      { id: 'b1', name: 'Server Owner', iconType: 'nitro', color: '#f472b6' },
+      { id: 'b2', name: 'Active Developer', iconType: 'dev', color: '#5865f2' },
+      { id: 'b3', name: 'Early Supporter', iconType: 'booster', color: '#f59e0b' },
+    ],
     rolesList: [
       { name: 'Server Owner', color: '#f472b6' },
       { name: 'Founding Father', color: '#e879f9' },
@@ -544,21 +572,52 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
   },
   {
     id: '1415695449670815928',
-    displayName: 'Velvettt!',
+    displayName: '⚡ V e l v e t ⇣',
     username: 'nyx_velvet',
     tier: 'holds_power',
     roleTitle: 'Holds Power',
     badge: 'Executive Council',
     badgeSymbol: '✨',
-    suppliedStatusText: 'tonight I stayed quiet...',
-    suppliedBio: [
-      'https://velvet-portfolio.vercel.app/',
-      '.gg/lovepixel',
-      '.gg/shiddat',
+    themeMode: 'light',
+    statusEmoji: '🌎',
+    suppliedStatusText: "When someone ask what's make you happy?...",
+    clanTag: 'MEEK',
+    clanTagEmoji: '💜',
+    memberSince: 'Sep 11, 2025',
+    suppliedBio:
+      '今夜 I stayed quiet because explaining never changed anything </>\nhttps://velvet-portfolio.vercel.app/\n! ✌️ Ownz\n   .gg/lovepixel\n   .gg/shiddat',
+    connections: [
+      {
+        type: 'epic',
+        name: 'nyx_Velvet',
+      },
+      {
+        type: 'github',
+        name: 'Velvettt-67',
+        url: 'https://github.com/Velvettt-67',
+      },
+      {
+        type: 'roblox',
+        name: 'sincsheleft',
+        url: 'https://www.roblox.com/search/users?keyword=sincsheleft',
+      },
+      {
+        type: 'spotify',
+        name: 'obitooo !!',
+        url: 'https://open.spotify.com',
+      },
+    ],
+    badges: [
+      { id: 'b1', name: 'Active Developer', iconType: 'dev', color: '#5865f2' },
+      { id: 'b2', name: 'Blender 3D', iconType: 'blender', color: '#ea7600' },
+      { id: 'b3', name: 'HypeSquad Bravery', iconType: 'hypesquad', color: '#9b59b6' },
+      { id: 'b4', name: 'Nitro Booster', iconType: 'booster', color: '#f472b6' },
+      { id: 'b5', name: 'Discord Nitro', iconType: 'nitro', color: '#5865f2' },
+      { id: 'b6', name: 'More Badges', iconType: 'count', label: '+2' },
     ],
     externalLinks: [
       {
-        label: 'Portfolio',
+        label: 'https://velvet-portfolio.vercel.app/',
         url: 'https://velvet-portfolio.vercel.app/',
         type: 'portfolio',
       },
@@ -573,35 +632,57 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
         type: 'discord',
       },
     ],
-    matchingTokens: ['velvettt', 'velvet', 'nyx_velvet', 'nyx velvet'],
+    matchingTokens: ['velvettt', 'velvet', 'nyx_velvet', 'nyx velvet', '⚡ v e l v e t ⇣'],
     avatarUrl: 'https://cdn.discordapp.com/avatars/1415695449670815928/039002ca5dbc7692ee86398368d97c6c.png?size=512',
     bannerUrl: 'https://cdn.discordapp.com/banners/1415695449670815928/afb02b02448cd11d269b5befff47f182.png?size=1024',
     avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_c48b135704ecb5c88f2f71f6c8bcce2f.png?size=240&passthrough=true',
-    bannerColor: '#230b2c',
-    accentColor: '#c084fc',
-    clanTag: 'LP',
+    bannerColor: '#f2f3f5',
+    accentColor: '#111214',
     rolesList: [
-      { name: 'Holds Power', color: '#c084fc' },
-      { name: 'Lead Architect', color: '#a855f7' },
+      { name: 'Holds Power', color: '#f472b6' },
+      { name: 'Lead Architect', color: '#c084fc' },
       { name: 'Design Stewardship', color: '#e879f9' },
     ],
-    livePresence: 'online',
+    livePresence: 'dnd',
     liveActivities: [
       {
         id: 'act-velvet-code',
         name: 'Visual Studio Code',
         type: 'PLAYING',
         typeNumber: 0,
-        details: 'Architecting LovePixels Core',
-        state: 'Workspace: production',
+        details: 'Visual Studio Code',
+        state: 'Idling',
         isSpotify: false,
         timestamps: {
-          start: Date.now() - 3600000 * 3.8,
+          start: Date.now() - (1 * 3600 + 27 * 60 + 19) * 1000,
         },
         assets: {
           largeImage: 'vscode',
           largeImageUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg',
           largeText: 'Visual Studio Code',
+        },
+      },
+      {
+        id: 'act-velvet-spotify',
+        name: 'Spotify',
+        type: 'LISTENING',
+        typeNumber: 2,
+        details: 'The Box',
+        state: 'Roddy Ricch',
+        isSpotify: true,
+        spotifyData: {
+          trackTitle: 'The Box',
+          artist: 'Roddy Ricch',
+          album: 'Please Excuse Me For Being Antisocial',
+          albumArtUrl: 'https://i.scdn.co/image/ab67616d0000b273295c25c345381fcc8f110c73',
+          trackId: '0nbXyq5T9PgmStj259Y0z0',
+          trackUrl: 'https://open.spotify.com/track/0nbXyq5T9PgmStj259Y0z0',
+          start: Date.now() - 118000,
+          end: Date.now() + 78000,
+        },
+        timestamps: {
+          start: Date.now() - 118000,
+          end: Date.now() + 78000,
         },
       },
     ],
