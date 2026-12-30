@@ -201,7 +201,7 @@ export const DiscordActivityCard: React.FC<DiscordActivityCardProps> = ({
     if (compact) {
       return (
         <div
-          className={`flex items-center gap-2 p-2 rounded-xl bg-[#1b1730]/70 border border-sky-400/25 text-xs text-white/90 truncate ${className}`}
+          className={`flex items-center gap-2 p-2 rounded-xl bg-[#2d1f26]/85 border border-[#e3c2ca]/30 text-xs text-white/90 truncate ${className}`}
         >
           {largeImage && !gameArtError ? (
             <img
@@ -211,10 +211,10 @@ export const DiscordActivityCard: React.FC<DiscordActivityCardProps> = ({
               className="w-6 h-6 rounded-md object-cover shrink-0 aspect-square"
             />
           ) : (
-            <Gamepad2 className="w-4 h-4 text-sky-400 shrink-0" />
+            <Gamepad2 className="w-4 h-4 text-[#f3d7a4] shrink-0" />
           )}
           <span className="truncate text-[11px]">
-            Playing <span className="font-semibold text-sky-300">{activity.name}</span>
+            Playing <span className="font-semibold text-[#f3d7a4]">{activity.name}</span>
           </span>
         </div>
       );
@@ -222,15 +222,15 @@ export const DiscordActivityCard: React.FC<DiscordActivityCardProps> = ({
 
     return (
       <div
-        className={`p-4 rounded-2xl bg-[#131326]/85 border border-sky-400/25 shadow-lg text-left select-none overflow-hidden max-w-full ${className}`}
+        className={`p-4 rounded-2xl bg-[#2b1e25]/90 border border-[#e3c2ca]/30 shadow-lg text-left select-none overflow-hidden max-w-full ${className}`}
       >
         <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#f3d7a4]">
             <Gamepad2 className="w-3.5 h-3.5" />
             <span>Playing a Game</span>
           </div>
           {elapsedText && (
-            <div className="flex items-center gap-1 text-[10px] text-sky-300/80 font-mono">
+            <div className="flex items-center gap-1 text-[10px] text-[#e8d5b5]/85 font-mono">
               <Clock className="w-3 h-3" />
               <span>{elapsedText}</span>
             </div>
@@ -252,10 +252,10 @@ export const DiscordActivityCard: React.FC<DiscordActivityCardProps> = ({
               {activity.name}
             </h4>
             {activity.details && (
-              <div className="text-xs text-sky-200 truncate mt-0.5">{activity.details}</div>
+              <div className="text-xs text-[#f2dfe3] truncate mt-0.5">{activity.details}</div>
             )}
             {activity.state && (
-              <div className="text-[11px] text-[#9bb3d3] truncate mt-0.5">{activity.state}</div>
+              <div className="text-[11px] text-[#c9b7be] truncate mt-0.5">{activity.state}</div>
             )}
           </div>
         </div>
@@ -268,9 +268,9 @@ export const DiscordActivityCard: React.FC<DiscordActivityCardProps> = ({
   // =========================================================================
   return (
     <div
-      className={`p-3 rounded-xl bg-[#200c22]/70 border border-white/10 text-xs text-white/90 text-left select-none overflow-hidden max-w-full ${className}`}
+      className={`p-3 rounded-xl bg-[#2b1e25]/85 border border-white/10 text-xs text-white/90 text-left select-none overflow-hidden max-w-full ${className}`}
     >
-      <div className="flex items-center gap-2 text-[10px] uppercase font-semibold text-[#f472b6] mb-1">
+      <div className="flex items-center gap-2 text-[10px] uppercase font-semibold text-[#e8b4be] mb-1">
         {activity.type === 'STREAMING' && <Radio className="w-3 h-3" />}
         {activity.type === 'WATCHING' && <Tv className="w-3 h-3" />}
         {activity.type === 'COMPETING' && <Trophy className="w-3 h-3" />}

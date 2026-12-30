@@ -57,20 +57,20 @@ export const Gallery: React.FC = () => {
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-4">
+        <div className="inline-flex items-center px-4 py-1.5 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9c3f57] mb-4">
           <span>Curated Visual Archive</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-normal mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#2d1b22] font-normal tracking-normal mb-6">
           <ShiningText variant="rose">Made by members.</ShiningText>
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#d8afbf] leading-relaxed">
-          A rolling exhibition of botanical photography, celestial skyscapes, 35mm film stills, and quiet moments curated across LovePixels.
+        <p className="font-editorial text-xl sm:text-2xl text-[#5c434d] leading-relaxed">
+          A rolling exhibition of botanical photography, twilight skyscapes, 35mm film stills, and quiet moments curated across LovePixels.
         </p>
       </section>
 
-      {/* Category Filter Pills with Liquid Glass */}
+      {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center justify-center gap-2 mb-16">
         {categories.map((cat) => (
           <button
@@ -79,11 +79,11 @@ export const Gallery: React.FC = () => {
             className={`px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
               selectedCategory === cat
                 ? cat === 'Celestial Skies'
-                  ? 'bg-gradient-to-r from-[#0284c7] via-[#0d9488] to-[#818cf8] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#8d6b38] via-[#c49a5c] to-[#b8566d] text-white shadow-md'
                   : cat === 'Atmosphere'
-                  ? 'bg-gradient-to-r from-sky-600 via-[#b54a67] to-[#d3738b] text-white shadow-md'
-                  : 'bg-gradient-to-r from-[#b54a67] to-[#d3738b] text-white shadow-md'
-                : 'bg-[#1a0a19]/80 border border-[#e8a8b8]/20 text-[#d8afbf] hover:text-[#fdf2f4] hover:border-[#f472b6]/40'
+                  ? 'bg-gradient-to-r from-[#2f5d4b] via-[#9c3f57] to-[#b8566d] text-white shadow-md'
+                  : 'bg-gradient-to-r from-[#9c3f57] to-[#b8566d] text-white shadow-md'
+                : 'bg-white/85 border border-[#e3c3c9] text-[#5c434d] hover:text-[#2d1b22] hover:border-[#b8566d]/60'
             }`}
           >
             {cat}
@@ -93,7 +93,7 @@ export const Gallery: React.FC = () => {
 
       {/* Featured Seasonal Exhibition Auto-Rotating Showcase (1,000 ms Interval) */}
       <section className="mb-14">
-        <div className="rounded-[28px] overflow-hidden bg-[#180817] border border-[#e8a8b8]/25 shadow-2xl">
+        <div className="rounded-[28px] overflow-hidden bg-white border border-[#e3c3c9] shadow-[0_18px_50px_-18px_rgba(92,54,66,0.2)]">
           <MultiImageCarousel
             images={GALLERY_ITEMS.map((item) => ({
               src: item.image,
@@ -114,16 +114,7 @@ export const Gallery: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
           {filteredItems.map((item, idx) => {
             // Create asymmetric layout column spans
-            const colSpan =
-              idx % 5 === 0
-                ? 'lg:col-span-8'
-                : idx % 5 === 1
-                ? 'lg:col-span-4'
-                : idx % 5 === 2
-                ? 'lg:col-span-4'
-                : idx % 5 === 3
-                ? 'lg:col-span-4'
-                : 'lg:col-span-4';
+            const colSpan = idx % 5 === 0 ? 'lg:col-span-8' : 'lg:col-span-4';
 
             const isCelestial = item.category === 'Celestial Skies';
 
@@ -131,10 +122,10 @@ export const Gallery: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => openLightbox(idx)}
-                className={`group relative rounded-[28px] overflow-hidden bg-[#1c0b12] border shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 cursor-pointer ${
+                className={`group relative rounded-[28px] overflow-hidden bg-[#2b1d24] border shadow-[0_12px_32px_-12px_rgba(92,54,66,0.22)] hover:shadow-[0_20px_44px_-12px_rgba(92,54,66,0.3)] hover:-translate-y-1 transition-all duration-500 cursor-pointer ${
                   isCelestial
-                    ? 'border-sky-300/40 hover:border-sky-300/70 shadow-sky-950/30'
-                    : 'border-[#e8a8b8]/30 hover:border-[#e8a8b8]/60'
+                    ? 'border-[#e0cda9]/70 hover:border-[#c49a5c]'
+                    : 'border-white/80 hover:border-[#d696a4]'
                 } ${colSpan} ${
                   idx % 5 === 0 ? 'aspect-[16/10]' : 'aspect-[4/5]'
                 }`}
@@ -161,7 +152,7 @@ export const Gallery: React.FC = () => {
                 <div className="absolute bottom-6 left-6 right-6 text-white">
                   <div
                     className={`text-[10px] uppercase tracking-widest font-semibold mb-1 ${
-                      isCelestial ? 'text-[#7dd3fc]' : 'text-[#f7cad5]'
+                      isCelestial ? 'text-[#f3d7a4]' : 'text-[#f7cad5]'
                     }`}
                   >
                     {item.category} • by {item.artist}
@@ -180,9 +171,9 @@ export const Gallery: React.FC = () => {
       </section>
 
       {/* Fullscreen Lightbox Modal with Keyboard Navigation */}
-      {lightboxIndex !== null && (
+      {lightboxIndex !== null && filteredItems[lightboxIndex] && (
         <div
-          className="fixed inset-0 z-50 bg-[#16070e]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#23181e]/92 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 animate-fade-in"
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
@@ -231,7 +222,7 @@ export const Gallery: React.FC = () => {
               <span
                 className={`text-xs uppercase tracking-widest font-semibold ${
                   filteredItems[lightboxIndex].category === 'Celestial Skies'
-                    ? 'text-[#7dd3fc]'
+                    ? 'text-[#f3d7a4]'
                     : 'text-[#f7cad5]'
                 }`}
               >
@@ -244,7 +235,7 @@ export const Gallery: React.FC = () => {
                 {filteredItems[lightboxIndex].curatorNotes}
               </p>
               <span className="text-xs text-[#e8a8b8] italic">
-                Submitted by {filteredItems[lightboxIndex].artist} via ・🍁┆media
+                Submitted by {filteredItems[lightboxIndex].artist} via #media
               </span>
             </div>
           </div>
@@ -254,27 +245,27 @@ export const Gallery: React.FC = () => {
       {/* Submissions Section with Spotlight Card & Liquid Glass */}
       <section className="max-w-4xl mx-auto">
         <SpotlightCard
-          spotlightColor="rgba(244, 114, 182, 0.14)"
-          borderColor="rgba(232, 168, 184, 0.45)"
-          className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl text-center"
+          spotlightColor="rgba(184, 86, 109, 0.10)"
+          borderColor="rgba(184, 86, 109, 0.28)"
+          className="p-8 sm:p-12 rounded-[32px] bg-white/85 border border-[#ead4d7] backdrop-blur-md shadow-[0_14px_38px_-14px_rgba(92,54,66,0.14)] text-center"
         >
-          <div className="w-12 h-12 rounded-full bg-[#2f122c] text-[#f472b6] flex items-center justify-center mx-auto mb-4 border border-[#e8a8b8]/20">
+          <div className="w-12 h-12 rounded-full bg-[#fae9ed] text-[#9c3f57] flex items-center justify-center mx-auto mb-4 border border-[#e6c5cc]">
             <UploadCloud className="w-6 h-6" />
           </div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#f472b6]">
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#9c3f57]">
             SEASONAL EXHIBITION OPENINGS
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl text-[#fdf2f4] mt-2 mb-3">
+          <h2 className="font-display text-3xl sm:text-4xl text-[#2d1b22] mt-2 mb-3">
             Submissions Open Every Season
           </h2>
-          <p className="font-editorial text-lg text-[#d8afbf] max-w-xl mx-auto mb-6 leading-relaxed">
-            Share your photography, botanical macros, writing excerpts, or game screenshots in <code className="bg-[#2f122c] border border-[#e8a8b8]/20 px-2 py-0.5 rounded text-[#f472b6] font-semibold">・🍁┆media</code> on Discord to be featured in the permanent archive.
+          <p className="font-editorial text-lg text-[#5c434d] max-w-xl mx-auto mb-6 leading-relaxed">
+            Share your photography, botanical macros, writing excerpts, or game screenshots in <code className="bg-[#fae9ed] border border-[#e6c5cc] px-2 py-0.5 rounded text-[#9c3f57] font-semibold">#media</code> on Discord to be featured in the permanent archive.
           </p>
           <a
             href={SITE_CONFIG.discordInviteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] hover:shadow-lg hover:shadow-[#b54a67]/30 transition-all hover:scale-105 active:scale-95 shadow-md"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#9c3f57] via-[#b8566d] to-[#9c3f57] hover:shadow-lg hover:shadow-[#b8566d]/25 transition-all hover:scale-105 active:scale-95 shadow-md"
           >
             <span>Share Work in Discord Media</span>
             <ArrowUpRight className="w-4 h-4" />

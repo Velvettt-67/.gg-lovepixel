@@ -23,85 +23,85 @@ export const Payouts: React.FC = () => {
     <div className="w-full pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
       <section className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2a1024]/80 border border-[#e8a8b8]/20 text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-4">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#f472b6]" />
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fae9ed] border border-[#e6c5cc] text-xs font-semibold uppercase tracking-widest text-[#9c3f57] mb-4">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#9c3f57]" />
           <span>Verifiable Proof of Trust</span>
         </div>
 
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#fdf2f4] font-normal tracking-normal mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#2d1b22] font-normal tracking-normal mb-6">
           <ShiningText variant="rose">Rewards Delivered</ShiningText>
         </h1>
 
-        <p className="font-editorial text-xl sm:text-2xl text-[#d8afbf] leading-relaxed">
+        <p className="font-editorial text-xl sm:text-2xl text-[#5c434d] leading-relaxed">
           LovePixels believes true community recognition means prompt, transparent reward payouts. Explore verified transaction proofs, recent event champions, and recipient reviews.
         </p>
       </section>
 
-      {/* Unified Key Statistics Matrix (100% consistent with siteData) */}
+      {/* Unified Key Statistics Matrix */}
       <section className="mb-20">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-8 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-8 rounded-[32px] bg-white/75 border border-[#ead4d7] backdrop-blur-md shadow-[0_14px_38px_-14px_rgba(92,54,66,0.12)]">
           <SpotlightCard
-            spotlightColor="rgba(244, 114, 182, 0.12)"
-            borderColor="rgba(232, 168, 184, 0.4)"
-            className="text-center p-6 rounded-2xl bg-[#220d20]/80 border border-[#e8a8b8]/20 shadow-xs"
+            spotlightColor="rgba(184, 86, 109, 0.09)"
+            borderColor="rgba(184, 86, 109, 0.25)"
+            className="text-center p-6 rounded-2xl bg-[#fcf6f4] border border-[#ead4d7] shadow-2xs"
           >
             <NumberTicker
               value={PAYOUT_METRICS.totalRewardsNumeric}
               prefix="₹"
               suffix="+"
               formatIndian={true}
-              className="font-editorial text-4xl sm:text-5xl font-bold text-[#f472b6]"
+              className="font-editorial text-4xl sm:text-5xl font-bold text-[#9c3f57]"
             />
-            <div className="text-xs uppercase font-semibold tracking-wider text-[#fdf2f4] mt-2">
+            <div className="text-xs uppercase font-semibold tracking-wider text-[#2d1b22] mt-2">
               Verified Payouts
             </div>
-            <div className="text-[11px] text-[#d8afbf] font-semibold mt-0.5">Prompt UPI & direct awards</div>
+            <div className="text-[11px] text-[#6e515c] font-semibold mt-0.5">Prompt UPI & direct awards</div>
           </SpotlightCard>
 
           <SpotlightCard
-            spotlightColor="rgba(244, 114, 182, 0.12)"
-            borderColor="rgba(232, 168, 184, 0.4)"
-            className="text-center p-6 rounded-2xl bg-[#220d20]/80 border border-[#e8a8b8]/20 shadow-xs"
+            spotlightColor="rgba(196, 154, 92, 0.12)"
+            borderColor="rgba(196, 154, 92, 0.30)"
+            className="text-center p-6 rounded-2xl bg-[#fbf7f0] border border-[#ebdfc9] shadow-2xs"
           >
             <NumberTicker
               value={PAYOUT_METRICS.verifiedWinnersNumeric}
               suffix="+"
-              className="font-editorial text-4xl sm:text-5xl font-bold text-[#f472b6]"
+              className="font-editorial text-4xl sm:text-5xl font-bold text-[#946f38]"
             />
-            <div className="text-xs uppercase font-semibold tracking-wider text-[#fdf2f4] mt-2">
+            <div className="text-xs uppercase font-semibold tracking-wider text-[#2d1b22] mt-2">
               Champions
             </div>
-            <div className="text-[11px] text-[#d8afbf] font-semibold mt-0.5">Across all creative salons</div>
+            <div className="text-[11px] text-[#6e515c] font-semibold mt-0.5">Across all creative salons</div>
           </SpotlightCard>
 
           <SpotlightCard
-            spotlightColor="rgba(56, 189, 248, 0.12)"
-            borderColor="rgba(125, 211, 252, 0.4)"
-            className="text-center p-6 rounded-2xl bg-[#0c1824]/80 border border-sky-400/25 shadow-xs"
+            spotlightColor="rgba(47, 93, 75, 0.10)"
+            borderColor="rgba(47, 93, 75, 0.28)"
+            className="text-center p-6 rounded-2xl bg-[#f4f9f6] border border-[#d6e5dd] shadow-2xs"
           >
-            <span className="font-editorial text-4xl sm:text-5xl font-bold text-sky-400">
+            <span className="font-editorial text-4xl sm:text-5xl font-bold text-[#2f5d4b]">
               {PAYOUT_METRICS.successRate}
             </span>
-            <div className="text-xs uppercase font-semibold tracking-wider text-[#fdf2f4] mt-2">
+            <div className="text-xs uppercase font-semibold tracking-wider text-[#2d1b22] mt-2">
               Fulfillment Rate
             </div>
-            <div className="text-[11px] text-[#d8afbf] font-semibold mt-0.5">Zero unfulfilled prize claims</div>
+            <div className="text-[11px] text-[#6e515c] font-semibold mt-0.5">Zero unfulfilled prize claims</div>
           </SpotlightCard>
 
           <SpotlightCard
-            spotlightColor="rgba(244, 114, 182, 0.12)"
-            borderColor="rgba(232, 168, 184, 0.4)"
-            className="text-center p-6 rounded-2xl bg-[#220d20]/80 border border-[#e8a8b8]/20 shadow-xs"
+            spotlightColor="rgba(184, 86, 109, 0.09)"
+            borderColor="rgba(184, 86, 109, 0.25)"
+            className="text-center p-6 rounded-2xl bg-[#fcf6f4] border border-[#ead4d7] shadow-2xs"
           >
             <NumberTicker
               value={PAYOUT_METRICS.eventsRewardedNumeric}
               suffix="+"
-              className="font-editorial text-4xl sm:text-5xl font-bold text-[#f472b6]"
+              className="font-editorial text-4xl sm:text-5xl font-bold text-[#9c3f57]"
             />
-            <div className="text-xs uppercase font-semibold tracking-wider text-[#fdf2f4] mt-2">
+            <div className="text-xs uppercase font-semibold tracking-wider text-[#2d1b22] mt-2">
               Event Reports
             </div>
-            <div className="text-[11px] text-[#d8afbf] font-semibold mt-0.5">Verified event disbursements</div>
+            <div className="text-[11px] text-[#6e515c] font-semibold mt-0.5">Verified event disbursements</div>
           </SpotlightCard>
         </div>
       </section>
@@ -109,29 +109,29 @@ export const Payouts: React.FC = () => {
       {/* Admin Statement Card */}
       <section className="mb-20">
         <SpotlightCard
-          spotlightColor="rgba(244, 114, 182, 0.14)"
-          borderColor="rgba(232, 168, 184, 0.45)"
-          className="p-8 sm:p-10 rounded-3xl bg-[#180817]/90 border border-[#e8a8b8]/25 shadow-xl relative overflow-hidden"
+          spotlightColor="rgba(184, 86, 109, 0.09)"
+          borderColor="rgba(184, 86, 109, 0.28)"
+          className="p-8 sm:p-10 rounded-3xl bg-white/85 border border-[#ead4d7] shadow-[0_12px_34px_-14px_rgba(92,54,66,0.12)] relative overflow-hidden"
         >
           <div className="relative z-10 max-w-3xl">
-            <span className="text-xs uppercase font-semibold tracking-widest text-[#f472b6]">
+            <span className="text-xs uppercase font-semibold tracking-widest text-[#9c3f57]">
               STATEMENT FROM SERVER LEADERSHIP
             </span>
-            <blockquote className="font-editorial text-xl sm:text-2xl text-[#fdf2f4] italic mt-3 mb-4 leading-relaxed">
+            <blockquote className="font-editorial text-xl sm:text-2xl text-[#2d1b22] italic mt-3 mb-4 leading-relaxed">
               {PAYOUT_METRICS.adminMessage}
             </blockquote>
-            <p className="font-sans-clean text-xs font-semibold uppercase tracking-wider text-[#d8afbf]">
+            <p className="font-sans-clean text-xs font-semibold uppercase tracking-wider text-[#6e515c]">
               {PAYOUT_METRICS.adminSignoff}
             </p>
           </div>
         </SpotlightCard>
       </section>
 
-      {/* Verified Payout Proofs Ledger with Spotlight Cards */}
+      {/* Verified Payout Proofs Ledger */}
       <section className="mb-24">
         <SectionHeader
           eyebrow="Transparency Ledger"
-          icon={<Receipt className="w-3.5 h-3.5 text-[#f472b6]" />}
+          icon={<Receipt className="w-3.5 h-3.5 text-[#9c3f57]" />}
           title="Recent Verified Dispatches"
           subtitle="Every payout is backed by transparent transaction reference IDs and audited in Discord."
           action={{
@@ -147,47 +147,47 @@ export const Payouts: React.FC = () => {
             <SpotlightCard
               key={proof.id}
               onClick={() => setSelectedProof(proof)}
-              spotlightColor="rgba(244, 114, 182, 0.14)"
-              borderColor="rgba(232, 168, 184, 0.45)"
-              className="p-6 rounded-2xl bg-[#180817]/90 border border-[#e8a8b8]/20 hover:border-[#f472b6]/45 shadow-md hover:shadow-xl transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
+              spotlightColor="rgba(184, 86, 109, 0.09)"
+              borderColor="rgba(184, 86, 109, 0.28)"
+              className="p-6 rounded-2xl bg-white/88 border border-[#ead4d7] hover:border-[#d696a4] shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
               data-cursor-text="INSPECT"
             >
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#2f122c] text-[#f472b6] flex items-center justify-center shrink-0 border border-[#e8a8b8]/20">
+                <div className="w-10 h-10 rounded-xl bg-[#fae9ed] text-[#9c3f57] flex items-center justify-center shrink-0 border border-[#e6c5cc]">
                   <Receipt className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-sans-clean font-semibold text-base text-[#fdf2f4]">
+                    <h3 className="font-sans-clean font-semibold text-base text-[#2d1b22]">
                       {proof.eventTitle}
                     </h3>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#eaf2ee] text-[#2f5d4b] border border-[#c3d9ce]">
                       {proof.status}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#d8afbf] mt-1 font-medium">
-                    <span>Winner: <strong className="text-[#fdf2f4]">{proof.recipientHandle}</strong></span>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#6e515c] mt-1 font-medium">
+                    <span>Winner: <strong className="text-[#2d1b22]">{proof.recipientHandle}</strong></span>
                     <span>•</span>
-                    <span>Ref: <code className="bg-[#2f122c] px-1.5 py-0.5 rounded text-[#f472b6] border border-[#e8a8b8]/20">{proof.transactionRef}</code></span>
+                    <span>Ref: <code className="bg-[#fae9ed] px-1.5 py-0.5 rounded text-[#9c3f57] border border-[#e6c5cc]">{proof.transactionRef}</code></span>
                     <span>•</span>
                     <span>{proof.date}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#e8a8b8]/20">
+              <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#eee0e2]">
                 <div className="text-right">
-                  <div className="font-editorial text-2xl font-bold text-[#f472b6]">
+                  <div className="font-editorial text-2xl font-bold text-[#9c3f57]">
                     {proof.amount}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#d8afbf] font-semibold">
+                  <div className="text-[10px] uppercase tracking-wider text-[#6e515c] font-semibold">
                     via {proof.paymentMethod}
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-md transition-all hover:scale-105 active:scale-95"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#9c3f57] to-[#b8566d] hover:shadow-md transition-all hover:scale-105 active:scale-95"
                 >
                   View Proof
                 </button>
@@ -197,24 +197,24 @@ export const Payouts: React.FC = () => {
         </div>
       </section>
 
-      {/* Transaction Inspection Modal with Liquid Glass Backdrop */}
+      {/* Transaction Inspection Modal */}
       {selectedProof && (
         <div
-          className="fixed inset-0 z-50 bg-[#0e050f]/85 backdrop-blur-xl flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#2d1b22]/55 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setSelectedProof(null)}
         >
           <div
-            className="w-full max-w-md bg-[#160718] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#e8a8b8]/30"
+            className="w-full max-w-md bg-[#fcf6f4] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#e3c3c9]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-[#e8a8b8]/20 mb-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#f472b6]">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="flex items-center justify-between pb-4 border-b border-[#ead4d7] mb-6">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9c3f57]">
+                <ShieldCheck className="w-4 h-4 text-[#2f5d4b]" />
                 <span>Verified Payout Ledger Record</span>
               </div>
               <button
                 onClick={() => setSelectedProof(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#d8afbf] hover:text-white hover:bg-white/10 transition-colors"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#6e515c] hover:text-[#2d1b22] hover:bg-[#f5e3e6] transition-colors"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -222,41 +222,41 @@ export const Payouts: React.FC = () => {
             </div>
 
             <div className="text-center py-4 mb-6">
-              <span className="text-xs uppercase tracking-wider text-[#d8afbf] font-semibold">Disbursed Amount</span>
-              <div className="font-editorial text-4xl font-bold text-[#f472b6] mt-1">
+              <span className="text-xs uppercase tracking-wider text-[#6e515c] font-semibold">Disbursed Amount</span>
+              <div className="font-editorial text-4xl font-bold text-[#9c3f57] mt-1">
                 {selectedProof.amount}
               </div>
-              <span className="text-xs text-emerald-300 font-medium flex items-center justify-center gap-1 mt-1">
+              <span className="text-xs text-[#2f5d4b] font-medium flex items-center justify-center gap-1 mt-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Direct {selectedProof.paymentMethod} Transfer
               </span>
             </div>
 
-            <div className="space-y-3 text-xs bg-[#220d20] p-4 rounded-2xl border border-[#e8a8b8]/20 mb-6">
+            <div className="space-y-3 text-xs bg-white p-4 rounded-2xl border border-[#ead4d7] mb-6">
               <div className="flex justify-between">
-                <span className="text-[#d8afbf] font-medium">Event:</span>
-                <span className="font-semibold text-[#fdf2f4]">{selectedProof.eventTitle}</span>
+                <span className="text-[#6e515c] font-medium">Event:</span>
+                <span className="font-semibold text-[#2d1b22]">{selectedProof.eventTitle}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#d8afbf] font-medium">Winner Handle:</span>
-                <span className="font-semibold text-[#fdf2f4]">{selectedProof.recipientHandle}</span>
+                <span className="text-[#6e515c] font-medium">Winner Handle:</span>
+                <span className="font-semibold text-[#2d1b22]">{selectedProof.recipientHandle}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#d8afbf] font-medium">Transaction Hash:</span>
-                <code className="text-[#f472b6]">{selectedProof.transactionRef}</code>
+                <span className="text-[#6e515c] font-medium">Transaction Hash:</span>
+                <code className="text-[#9c3f57]">{selectedProof.transactionRef}</code>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#d8afbf] font-medium">Dispatch Date:</span>
-                <span className="text-[#fdf2f4]">{selectedProof.date}</span>
+                <span className="text-[#6e515c] font-medium">Dispatch Date:</span>
+                <span className="text-[#2d1b22]">{selectedProof.date}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#d8afbf] font-medium">Notes:</span>
-                <span className="text-[#fdf2f4] italic">{selectedProof.verificationNote}</span>
+                <span className="text-[#6e515c] font-medium">Notes:</span>
+                <span className="text-[#2d1b22] italic">{selectedProof.verificationNote}</span>
               </div>
             </div>
 
             <button
               onClick={() => setSelectedProof(null)}
-              className="w-full py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] hover:shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#9c3f57] via-[#b8566d] to-[#9c3f57] hover:shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               Close Receipt
             </button>
@@ -264,13 +264,13 @@ export const Payouts: React.FC = () => {
         </div>
       )}
 
-      {/* FAQ Section with Liquid Glass */}
+      {/* FAQ Section */}
       <section className="max-w-4xl mx-auto">
-        <div className="p-8 sm:p-12 rounded-[32px] bg-[#160718]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl">
+        <div className="p-8 sm:p-12 rounded-[32px] bg-white/75 border border-[#ead4d7] backdrop-blur-md shadow-[0_14px_38px_-14px_rgba(92,54,66,0.12)]">
           <SectionHeader
             align="center"
             eyebrow="Transparency FAQ"
-            icon={<HelpCircle className="w-3.5 h-3.5 text-[#f472b6]" />}
+            icon={<HelpCircle className="w-3.5 h-3.5 text-[#9c3f57]" />}
             title="Common Questions"
             subtitle="Everything you need to know about our event rewards, gift dispatching, and verifications."
           />
@@ -279,15 +279,15 @@ export const Payouts: React.FC = () => {
             {PAYOUT_FAQ.map((faq, i) => (
               <SpotlightCard
                 key={i}
-                spotlightColor="rgba(244, 114, 182, 0.1)"
-                borderColor="rgba(232, 168, 184, 0.35)"
-                className="p-6 rounded-2xl bg-[#220d20]/80 border border-[#e8a8b8]/20 shadow-xs"
+                spotlightColor="rgba(184, 86, 109, 0.08)"
+                borderColor="rgba(184, 86, 109, 0.25)"
+                className="p-6 rounded-2xl bg-[#fcf6f4] border border-[#ead4d7] shadow-2xs"
               >
-                <h3 className="font-sans-clean font-semibold text-base text-[#fdf2f4] mb-2 flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#f472b6] shrink-0" />
+                <h3 className="font-sans-clean font-semibold text-base text-[#2d1b22] mb-2 flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#9c3f57] shrink-0" />
                   <span>{faq.q}</span>
                 </h3>
-                <p className="font-editorial text-sm sm:text-base text-[#d8afbf] leading-relaxed pl-6">
+                <p className="font-editorial text-sm sm:text-base text-[#5c434d] leading-relaxed pl-6">
                   {faq.a}
                 </p>
               </SpotlightCard>

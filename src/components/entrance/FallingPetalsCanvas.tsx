@@ -54,7 +54,7 @@ export const FallingPetalsCanvas: React.FC<FallingPetalsCanvasProps> = ({
 
     const colors = [
       { fill: '#fde8ef', shadow: '#f8b4c8' }, // Soft blush
-      { fill: '#fbcfe8', shadow: '#f472b6' }, // Petal rose
+      { fill: '#f7d8df', shadow: '#c97b8f' }, // Soft blush petal
       { fill: '#ffffff', shadow: '#fce7ee' }, // Pearl ivory white
       { fill: '#ffd1dc', shadow: '#e87999' }, // Sakura candy pink
     ];
@@ -62,11 +62,11 @@ export const FallingPetalsCanvas: React.FC<FallingPetalsCanvasProps> = ({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const createPetal = (startY?: number): Petal => {
@@ -142,11 +142,10 @@ export const FallingPetalsCanvas: React.FC<FallingPetalsCanvasProps> = ({
           petals[i] = createPetal(-40);
         }
 
-        // Render petal with 3D projection
+        // Render petal with 3D projection (compositor-friendly fill, no per-frame shadowBlur/gradient allocation)
         ctx.save();
         ctx.translate(p.x, p.y);
 
-        // 3D rotation transform
         const scaleX = Math.cos(p.rotationY);
         const scaleY = Math.sin(p.rotationX);
         ctx.rotate(p.rotationZ);
@@ -154,34 +153,44 @@ export const FallingPetalsCanvas: React.FC<FallingPetalsCanvasProps> = ({
 
         ctx.globalAlpha = p.opacity;
 
-        // Depth blur emulation for foreground/background
-        if (p.z === 2) {
-          ctx.shadowColor = colors[p.colorType].shadow;
-          ctx.shadowBlur = 6;
-        } else if (p.z === 0) {
-          ctx.shadowBlur = 0;
-        }
-
-        // Radial/linear gradient fill for soft translucent petal
-        const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
-        grad.addColorStop(0, colors[p.colorType].fill);
-        grad.addColorStop(1, colors[p.colorType].shadow);
-
-        ctx.fillStyle = grad;
+        ctx.fillStyle = colors[p.colorType].fill;
         drawPetalShape(p.size);
         ctx.fill();
+        if (p.z === 2) {
+          ctx.strokeStyle = colors[p.colorType].shadow;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
 
         ctx.restore();
       }
 
-      animId = requestAnimationFrame(render);
+      if (!document.hidden) {
+        animId = requestAnimationFrame(render);
+      } else {
+        animId = 0;
+      }
     };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
+      } else if (!animId) {
+        lastTime = performance.now();
+        animId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     animId = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

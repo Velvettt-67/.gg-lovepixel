@@ -20,8 +20,9 @@ export const SoftShaderAtmosphere: React.FC<SoftShaderAtmosphereProps> = ({
     const gl = canvas.getContext('webgl', { powerPreference: 'low-power', alpha: true });
     if (!gl) return;
 
-    let animId: number;
-    let isVisible = true;
+    let animId: number | null = null;
+    let isVisible = false;
+    let isContextLost = false;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Vertex Shader
@@ -48,28 +49,27 @@ export const SoftShaderAtmosphere: React.FC<SoftShaderAtmosphereProps> = ({
         float wave2 = cos(uv.y * 3.0 - t * 0.7) * sin(uv.x * 1.8 + t * 0.5);
         float fluid = (wave1 + wave2) * 0.5 + 0.5;
 
-        // LovePixels Color Spectrum
-        vec3 blushRose = vec3(0.97, 0.82, 0.87);    // #f7d1de
-        vec3 deepBlush = vec3(0.85, 0.45, 0.58);     // #d97394
-        vec3 celestialCyan = vec3(0.56, 0.82, 0.98); // #8fd1fa
-        vec3 pearlWhite = vec3(0.99, 0.98, 0.97);    // #fdfaf7
+        // LovePixels Warm Winter Parlor Spectrum (zero harsh neon cyan)
+        vec3 blushRose = vec3(0.98, 0.89, 0.91);     // soft porcelain blush
+        vec3 deepBlush = vec3(0.86, 0.62, 0.69);     // muted dusty rose
+        vec3 champagne = vec3(0.95, 0.87, 0.72);     // warm candlelit champagne
+        vec3 twilightMauve = vec3(0.32, 0.25, 0.36); // serene winter dusk mauve
+        vec3 pearlWhite = vec3(0.99, 0.97, 0.96);    // warm ivory pearl
 
         vec3 color = pearlWhite;
 
         if (u_variant == 0) {
-          // Rose sanctuary variant
-          color = mix(blushRose, deepBlush, fluid * 0.6);
+          color = mix(blushRose, deepBlush, fluid * 0.55);
         } else if (u_variant == 1) {
-          // Celestial blue variant
-          color = mix(celestialCyan, vec3(0.12, 0.24, 0.36), fluid * 0.7);
+          // Warm winter twilight variant (harmonized mauve + soft champagne glow)
+          color = mix(twilightMauve, champagne, fluid * 0.42);
         } else {
-          // Dual chromatic bridge
+          // Soft blush & champagne bridge for hero
           vec3 pinkTone = mix(pearlWhite, blushRose, fluid);
-          vec3 blueTone = mix(pearlWhite, celestialCyan, 1.0 - fluid);
-          color = mix(pinkTone, blueTone, uv.x * 0.7 + sin(t * 0.4) * 0.3);
+          vec3 warmTone = mix(pearlWhite, champagne, 1.0 - fluid);
+          color = mix(pinkTone, warmTone, uv.x * 0.6 + sin(t * 0.4) * 0.25);
         }
 
-        // Soft radial vignette to keep edges soft
         float dist = distance(uv, vec2(0.5));
         float alpha = smoothstep(0.85, 0.2, dist) * 0.65;
 
@@ -77,13 +77,13 @@ export const SoftShaderAtmosphere: React.FC<SoftShaderAtmosphereProps> = ({
       }
     `;
 
-    const createShader = (gl: WebGLRenderingContext, type: number, source: string) => {
-      const shader = gl.createShader(type);
+    const createShader = (glCtx: WebGLRenderingContext, type: number, source: string) => {
+      const shader = glCtx.createShader(type);
       if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        gl.deleteShader(shader);
+      glCtx.shaderSource(shader, source);
+      glCtx.compileShader(shader);
+      if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
+        glCtx.deleteShader(shader);
         return null;
       }
       return shader;
@@ -91,18 +91,30 @@ export const SoftShaderAtmosphere: React.FC<SoftShaderAtmosphereProps> = ({
 
     const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
     const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
-    if (!vs || !fs) return;
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      return;
+    }
 
     const program = gl.createProgram();
-    if (!program) return;
+    if (!program) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return;
+    }
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return;
+    }
 
     gl.useProgram(program);
 
-    // Full screen quad buffer
     const positionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(
@@ -122,58 +134,109 @@ export const SoftShaderAtmosphere: React.FC<SoftShaderAtmosphereProps> = ({
     const variantVal = variant === 'rose' ? 0 : variant === 'celestial' ? 1 : 2;
     gl.uniform1i(variantLoc, variantVal);
 
-    // Resize handling with half-res scaling for maximum efficiency
+    // Quarter-res smooth atmospheric shader: GPU-bilinear upscaling looks naturally soft
+    // with zero expensive CSS blur filter pass over the live WebGL canvas.
     const resize = () => {
-      if (!canvas.parentElement) return;
+      if (!canvas.parentElement || isContextLost) return;
       const rect = canvas.parentElement.getBoundingClientRect();
-      const scale = 0.5; // High performance atmospheric blur does not need 1:1 pixel density
-      canvas.width = Math.max(256, Math.floor(rect.width * scale));
-      canvas.height = Math.max(256, Math.floor(rect.height * scale));
+      const scale = 0.25;
+      canvas.width = Math.max(128, Math.floor(rect.width * scale));
+      canvas.height = Math.max(128, Math.floor(rect.height * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(resolutionLoc, canvas.width, canvas.height);
     };
 
     resize();
-    window.addEventListener('resize', resize);
+    const resizeObserver = new ResizeObserver(resize);
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
 
-    // IntersectionObserver to pause render loop when offscreen
+    const startTime = performance.now();
+
+    const drawFrame = (time: number) => {
+      if (isContextLost) {
+        animId = null;
+        return;
+      }
+      const elapsed = prefersReducedMotion ? 0 : (time - startTime) * 0.001;
+      gl.uniform1f(timeLoc, elapsed);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      if (!prefersReducedMotion && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(drawFrame);
+      } else {
+        animId = null;
+      }
+    };
+
+    const stopLoop = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (isContextLost) return;
+      if (prefersReducedMotion) {
+        drawFrame(startTime);
+        return;
+      }
+      if (animId === null && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(drawFrame);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        isVisible = entry ? entry.isIntersecting : false;
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
       },
       { threshold: 0.05 }
     );
     if (canvas.parentElement) observer.observe(canvas.parentElement);
 
-    let startTime = performance.now();
-
-    const render = (time: number) => {
-      if (!isVisible || document.hidden) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-
-      const elapsed = prefersReducedMotion ? 0 : (time - startTime) * 0.001;
-      gl.uniform1f(timeLoc, elapsed);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      animId = requestAnimationFrame(render);
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else if (isVisible) startLoop();
+    };
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      isContextLost = true;
+      stopLoop();
+    };
+    const onContextRestored = () => {
+      isContextLost = false;
+      resize();
+      startLoop();
     };
 
-    animId = requestAnimationFrame(render);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+
+    if (prefersReducedMotion) {
+      drawFrame(startTime);
+    }
 
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
+      stopLoop();
+      resizeObserver.disconnect();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      if (positionBuffer) gl.deleteBuffer(positionBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
   }, [variant]);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`pointer-events-none absolute inset-0 w-full h-full filter blur-2xl transition-opacity duration-1000 ${className}`}
+      className={`pointer-events-none absolute inset-0 w-full h-full transition-opacity duration-1000 ${className}`}
       style={{ opacity }}
       aria-hidden="true"
     />

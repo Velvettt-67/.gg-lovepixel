@@ -39,9 +39,10 @@ export const BlossomCursor: React.FC = () => {
     let lastSpawnY = -100;
     let currentAngle = -10;
     let targetAngle = -10;
+    let lastHoverState = false;
     let isHoveringInteractive = false;
     let isVisible = false;
-    let animId: number;
+    let animId: number | null = null;
 
     // 3. Bounded Micro-Trail Pool (Max 5 tiny particles)
     const MAX_TRAIL = 5;
@@ -69,7 +70,67 @@ export const BlossomCursor: React.FC = () => {
       trailElements.push(el);
     }
 
-    // 4. Mouse Event Listeners
+    const applyFilterIfChanged = () => {
+      if (isHoveringInteractive !== lastHoverState) {
+        lastHoverState = isHoveringInteractive;
+        cursor.style.filter = isHoveringInteractive
+          ? 'drop-shadow(0 0 7px rgba(244, 114, 182, 0.65))'
+          : 'drop-shadow(0 2px 4px rgba(181, 74, 103, 0.25))';
+      }
+    };
+    cursor.style.filter = 'drop-shadow(0 2px 4px rgba(181, 74, 103, 0.25))';
+
+    // 4. On-demand Render Loop (sleeps at 0% CPU when pointer is idle & trail has faded)
+    const tick = () => {
+      mouseX += (targetX - mouseX) * 0.72;
+      mouseY += (targetY - mouseY) * 0.72;
+      currentAngle += (targetAngle - currentAngle) * 0.18;
+
+      const scale = isHoveringInteractive ? 1.2 : 1.0;
+      applyFilterIfChanged();
+
+      cursor.style.transform = `translate3d(${mouseX - 2}px, ${mouseY - 2}px, 0) rotate(${currentAngle.toFixed(2)}deg) scale(${scale})`;
+
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const p = trailParticles[i];
+        p.life--;
+        p.y += 0.4;
+        p.opacity = (p.life / p.maxLife) * 0.65;
+        p.scale = (p.life / p.maxLife) * 0.85;
+
+        const el = trailElements[i];
+        if (el) {
+          el.style.opacity = `${p.opacity.toFixed(3)}`;
+          el.style.transform = `translate3d(${p.x - 3}px, ${p.y - 4}px, 0) rotate(${p.rotation.toFixed(1)}deg) scale(${p.scale.toFixed(2)})`;
+        }
+
+        if (p.life <= 0) {
+          trailParticles.splice(i, 1);
+          if (el) el.style.opacity = '0';
+        }
+      }
+
+      const settled =
+        Math.abs(targetX - mouseX) < 0.08 &&
+        Math.abs(targetY - mouseY) < 0.08 &&
+        Math.abs(targetAngle - currentAngle) < 0.08 &&
+        trailParticles.length === 0;
+
+      if (settled) {
+        animId = null;
+        return;
+      }
+
+      animId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (animId === null) {
+        animId = requestAnimationFrame(tick);
+      }
+    };
+
+    // 5. Mouse Event Listeners
     const onMouseMove = (e: MouseEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
@@ -80,18 +141,14 @@ export const BlossomCursor: React.FC = () => {
         cursor.style.opacity = '1';
       }
 
-      // Check velocity for natural subtle rotation
       const dx = targetX - mouseX;
       const dy = targetY - mouseY;
       const speed = Math.sqrt(dx * dx + dy * dy);
 
       if (speed > 1.5) {
-        // Subtle tilt based on movement direction (clamped)
         const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-        // Dampen and bias toward gentle organic angle
         targetAngle = Math.max(-35, Math.min(35, angle * 0.25 - 10));
 
-        // Spawn restrained trail particle only after moving > 22px
         const distFromLast = Math.hypot(targetX - lastSpawnX, targetY - lastSpawnY);
         if (distFromLast > 22 && trailParticles.length < MAX_TRAIL) {
           lastSpawnX = targetX;
@@ -107,14 +164,14 @@ export const BlossomCursor: React.FC = () => {
           });
         }
       } else {
-        targetAngle = -10; // Return to gentle resting tilt
+        targetAngle = -10;
       }
 
-      // Check interactive hover
-      const target = (e.target as HTMLElement).closest(
-        'a, button, [role="button"], input, select, [data-cursor-interactive]'
+      const targetEl = e.target as HTMLElement | null;
+      isHoveringInteractive = Boolean(
+        targetEl?.closest('a, button, [role="button"], input, select, textarea, [data-cursor-interactive]')
       );
-      isHoveringInteractive = !!target;
+      startLoop();
     };
 
     const onMouseLeave = () => {
@@ -131,50 +188,8 @@ export const BlossomCursor: React.FC = () => {
     document.addEventListener('mouseleave', onMouseLeave);
     document.addEventListener('mouseenter', onMouseEnter);
 
-    // 5. High-Frequency Render Loop (Smooth Lerp Physics)
-    const tick = () => {
-      // Smooth position interpolation (lerp: 0.72 for crisp, instant response with zero lag)
-      mouseX += (targetX - mouseX) * 0.72;
-      mouseY += (targetY - mouseY) * 0.72;
-      currentAngle += (targetAngle - currentAngle) * 0.18;
-
-      const scale = isHoveringInteractive ? 1.2 : 1.0;
-      const glow = isHoveringInteractive
-        ? 'drop-shadow(0 0 7px rgba(244, 114, 182, 0.65))'
-        : 'drop-shadow(0 2px 4px rgba(181, 74, 103, 0.25))';
-
-      // Update main petal cursor
-      // Pointer hotspot is precisely at the tip/stem (top-left offset: -2px, -2px)
-      cursor.style.transform = `translate3d(${mouseX - 2}px, ${mouseY - 2}px, 0) rotate(${currentAngle}deg) scale(${scale})`;
-      cursor.style.filter = glow;
-
-      // Update trailing micro-particles
-      for (let i = trailParticles.length - 1; i >= 0; i--) {
-        const p = trailParticles[i];
-        p.life--;
-        p.y += 0.4; // Gentle downward drift
-        p.opacity = (p.life / p.maxLife) * 0.65;
-        p.scale = (p.life / p.maxLife) * 0.85;
-
-        const el = trailElements[i];
-        if (el) {
-          el.style.opacity = `${p.opacity}`;
-          el.style.transform = `translate3d(${p.x - 3}px, ${p.y - 4}px, 0) rotate(${p.rotation}deg) scale(${p.scale})`;
-        }
-
-        if (p.life <= 0) {
-          trailParticles.splice(i, 1);
-          if (el) el.style.opacity = '0';
-        }
-      }
-
-      animId = requestAnimationFrame(tick);
-    };
-
-    animId = requestAnimationFrame(tick);
-
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
       window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);

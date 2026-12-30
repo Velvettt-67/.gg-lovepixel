@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { ArrowUpRight, Palette, Heart, Users, Calendar, Compass, Music, Flame } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
@@ -12,29 +12,28 @@ import { OnlineMembersStrip } from '../components/discord/OnlineMembersStrip';
 import { MultiImageCarousel } from '../components/ui/MultiImageCarousel';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { SectionHeader } from '../components/ui/SectionHeader';
-import { ShiningText } from '../components/ui/ShiningText';
 import { MagneticButton } from '../components/ui/MagneticButton';
 import { SoftShaderAtmosphere } from '../components/cinematic/SoftShaderAtmosphere';
 import { NumberTicker } from '../components/ui/NumberTicker';
+import { HollySprig, MiniSnowman } from '../components/holiday/HolidayAccents';
+import { isHolidaySeason } from '../components/holiday/holidayUtils';
+import { useDiscordCommunityStats } from '../hooks/useDiscordCommunityStats';
 import { useGsapContext } from '../animations/useGsapContext';
 import gsap from 'gsap';
 
 export const Home: React.FC = () => {
+  const holidayActive = isHolidaySeason();
+  const communityStats = useDiscordCommunityStats();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroCardRef = useRef<HTMLDivElement | null>(null);
+  const heroGlareRef = useRef<HTMLDivElement | null>(null);
   const heroImageRef = useRef<HTMLImageElement | null>(null);
   const heroTextRef = useRef<HTMLDivElement | null>(null);
   const philosophyRef = useRef<HTMLDivElement | null>(null);
 
-  // Subtle cursor glint coordinates for hero card
-  const [heroPointer, setHeroPointer] = useState<{ x: number; y: number; opacity: number }>({
-    x: 0,
-    y: 0,
-    opacity: 0,
-  });
-
-  // Subtle restrained pointer-based parallax / 3D tilt on desktop (no React state updates in tick loop)
+  // Subtle restrained pointer-based parallax / 3D tilt on desktop
+  // Zero React re-renders & rAF automatically sleeps when settled or off-screen
   useEffect(() => {
     const isTouch =
       window.matchMedia('(pointer: coarse)').matches ||
@@ -46,50 +45,79 @@ export const Home: React.FC = () => {
 
     const card = heroCardRef.current;
     const section = heroSectionRef.current;
+    const glare = heroGlareRef.current;
     if (!card || !section) return;
 
-    const target = { rx: 0, ry: 0, tx: 0, ty: 0, bgX: 0, bgY: 0 };
-    const current = { rx: 0, ry: 0, tx: 0, ty: 0, bgX: 0, bgY: 0 };
-    let rafId: number;
+    const target = { rx: 0, ry: 0, tx: 0, ty: 0 };
+    const current = { rx: 0, ry: 0, tx: 0, ty: 0 };
+    let rafId: number | null = null;
+    let isVisible = true;
 
     const lerp = (a: number, b: number, factor: number) => a + (b - a) * factor;
 
     const tick = () => {
-      current.rx = lerp(current.rx, target.rx, 0.07);
-      current.ry = lerp(current.ry, target.ry, 0.07);
-      current.tx = lerp(current.tx, target.tx, 0.07);
-      current.ty = lerp(current.ty, target.ty, 0.07);
-      current.bgX = lerp(current.bgX, target.bgX, 0.07);
-      current.bgY = lerp(current.bgY, target.bgY, 0.07);
+      if (!isVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
 
-      if (card) {
-        card.style.transform = `perspective(1200px) rotateX(${current.rx}deg) rotateY(${current.ry}deg) translate3d(${current.tx}px, ${current.ty}px, 0)`;
+      current.rx = lerp(current.rx, target.rx, 0.08);
+      current.ry = lerp(current.ry, target.ry, 0.08);
+      current.tx = lerp(current.tx, target.tx, 0.08);
+      current.ty = lerp(current.ty, target.ty, 0.08);
+
+      card.style.transform = `perspective(1200px) rotateX(${current.rx.toFixed(3)}deg) rotateY(${current.ry.toFixed(3)}deg) translate3d(${current.tx.toFixed(2)}px, ${current.ty.toFixed(2)}px, 0)`;
+
+      const settled =
+        Math.abs(target.rx - current.rx) < 0.004 &&
+        Math.abs(target.ry - current.ry) < 0.004 &&
+        Math.abs(target.tx - current.tx) < 0.01 &&
+        Math.abs(target.ty - current.ty) < 0.01;
+
+      if (settled) {
+        rafId = null;
+        return;
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (rafId === null && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (!isVisible && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(section);
 
     const onPointerMove = (e: PointerEvent) => {
       const rect = card.getBoundingClientRect();
-      // Normalized coordinates from center (-0.5 to 0.5)
       const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
       const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
 
-      // Bounded values: subtle rotation ~0.6°–0.7°, micro-shift ~2–3px
       target.rx = -ny * 1.3;
       target.ry = nx * 1.5;
       target.tx = nx * 5;
       target.ty = ny * 3.5;
-      target.bgX = nx * -8;
-      target.bgY = ny * -6;
 
-      setHeroPointer({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        opacity: 1,
-      });
+      if (glare) {
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(700px circle at ${px}px ${py}px, rgba(255, 255, 255, 0.08), transparent 70%)`;
+      }
+
+      startLoop();
     };
 
     const onPointerLeave = () => {
@@ -97,16 +125,18 @@ export const Home: React.FC = () => {
       target.ry = 0;
       target.tx = 0;
       target.ty = 0;
-      target.bgX = 0;
-      target.bgY = 0;
-      setHeroPointer((prev) => ({ ...prev, opacity: 0 }));
+      if (glare) {
+        glare.style.opacity = '0';
+      }
+      startLoop();
     };
 
     section.addEventListener('pointermove', onPointerMove, { passive: true });
     section.addEventListener('pointerleave', onPointerLeave);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerleave', onPointerLeave);
     };
@@ -185,15 +215,13 @@ export const Home: React.FC = () => {
       >
         <div
           ref={heroCardRef}
-          className="relative w-full max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] overflow-hidden bg-[#240e18] shadow-2xl border border-[#e8a8b8]/30 min-h-[78vh] sm:min-h-[85vh] flex flex-col justify-between p-6 sm:p-12 lg:p-16 will-change-transform"
+          className="relative w-full max-w-7xl mx-auto rounded-[32px] sm:rounded-[40px] overflow-hidden bg-[#f8e6ea] shadow-[0_24px_60px_-20px_rgba(128,74,90,0.22)] border border-white/80 min-h-[78vh] sm:min-h-[85vh] flex flex-col justify-between p-6 sm:p-12 lg:p-16 will-change-transform"
         >
           {/* Subtle cursor-tracking specular light reflection across hero card */}
           <div
-            className="pointer-events-none absolute -inset-px z-20 transition-opacity duration-700 ease-out"
-            style={{
-              opacity: heroPointer.opacity,
-              background: `radial-gradient(700px circle at ${heroPointer.x}px ${heroPointer.y}px, rgba(255, 255, 255, 0.08), transparent 70%)`,
-            }}
+            ref={heroGlareRef}
+            className="pointer-events-none absolute -inset-px z-20 transition-opacity duration-500 ease-out"
+            style={{ opacity: 0 }}
             aria-hidden="true"
           />
 
@@ -201,23 +229,10 @@ export const Home: React.FC = () => {
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <img
               ref={heroImageRef}
-              src="/assets/hero/pink-twilight.jpg"
+              src="/assets/hero/pink-clouds.jpg"
               alt="LovePixels ethereal twilight background"
-              className="w-full h-full object-cover object-center scale-105 filter brightness-90"
+              className="w-full h-full object-cover object-center"
               fetchPriority="high"
-            />
-            {/* Ambient Editorial Vignette Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#240e18] via-[#240e18]/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#240e18]/70 via-transparent to-[#240e18]/70" />
-            <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#240e18]/80 to-transparent" />
-
-            {/* Complementary Celestial Aurora Sky Glow in Upper Heavens */}
-            <div
-              className="absolute top-0 right-0 w-2/3 h-96 pointer-events-none opacity-30 mix-blend-screen"
-              style={{
-                background:
-                  'radial-gradient(ellipse at 80% 20%, rgba(186, 230, 253, 0.4) 0%, rgba(125, 211, 252, 0.15) 35%, transparent 70%)',
-              }}
             />
           </div>
 
@@ -228,13 +243,27 @@ export const Home: React.FC = () => {
             className="z-[2] pointer-events-none"
           />
 
-          {/* Top Editorial Badges: Upper-Right Discord Invite Preserved with Liquid Glass & Celestial Cyan Accent */}
-          <div className="relative z-10 flex items-center justify-end text-xs tracking-widest uppercase text-[#f7cad5]">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-dark text-[#fceef2] font-medium tracking-[0.22em] text-[11px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
+          {/* Top Editorial Badges */}
+          <div className="relative z-10 flex items-center justify-between gap-2 text-xs tracking-widest uppercase">
+            {holidayActive ? (
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/82 backdrop-blur-md border border-[#e3c3c9]/80 text-[#2d1b22] font-semibold tracking-[0.14em] text-[10px] sm:text-[11px] shadow-xs">
+                <HollySprig size={15} />
+                <span>Holiday Season · Dec 24–31</span>
+              </div>
+            ) : <div />}
+
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-dark text-[#fdf6f4] font-medium tracking-[0.2em] text-[11px]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e6c486]" />
               <span>DISCORD.GG/KWHCDGG2F</span>
             </div>
           </div>
+
+          {/* Cute little snowman peeking gently in bottom-right corner of the hero card */}
+          {holidayActive && (
+            <div className="hidden sm:block absolute bottom-4 right-5 z-10 pointer-events-none opacity-95" aria-hidden="true">
+              <MiniSnowman size={46} variant="beanie" scarfColor="#b8566d" />
+            </div>
+          )}
 
           {/* Center Stage Editorial Inscription */}
           <div ref={heroTextRef} className="relative z-10 my-auto text-center max-w-4xl mx-auto py-8">
@@ -242,15 +271,15 @@ export const Home: React.FC = () => {
               <span>Your Little Corner to Chill</span>
             </div>
 
-            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-normal text-white font-normal leading-[0.95] mb-6">
-              <ShiningText variant="pearl">LOVEPIXELS</ShiningText>
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-normal text-[#240e18] font-normal leading-[0.95] mb-6">
+              LOVEPIXELS
             </h1>
 
-            <p className="font-script text-3xl sm:text-4xl lg:text-5xl text-[#f7cad5] mb-6 font-normal">
+            <p className="font-script text-3xl sm:text-4xl lg:text-5xl text-[#4a182d] mb-6 font-normal">
               Where strangers become memories.
             </p>
 
-            <p className="font-editorial text-lg sm:text-2xl text-[#fcd9e2] max-w-2xl mx-auto leading-relaxed mb-8">
+            <p className="font-editorial text-lg sm:text-2xl text-[#3d1426] max-w-2xl mx-auto leading-relaxed mb-8">
               A chill, welcoming Discord community where strangers become memories. Drop in, hang out, share moments, and find your people.
             </p>
 
@@ -281,43 +310,44 @@ export const Home: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Metagrid Inside Viewport */}
-          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/15 text-white/90">
+          {/* Bottom Metagrid Inside Viewport — Exact Real-Time Discord Counts */}
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[#2d1b22]/30 text-[#2d1b22] text-center">
             <div>
-              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
-                {SITE_CONFIG.stats.membersCount}
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-[#2d1b22]">
+                {communityStats.totalFull}
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
-                {SITE_CONFIG.stats.membersSubtext}
+              <div className="text-[11px] uppercase tracking-wider text-[#4a2634]">
+                Total Members
               </div>
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
-                {SITE_CONFIG.stats.onlineDailyAverage}
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-[#2d1b22] inline-flex items-center justify-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#2f5d4b] inline-block" aria-hidden="true" />
+                <span>{communityStats.onlineFull}</span>
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
-                Online daily average
-              </div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
-                {SITE_CONFIG.stats.eventsHosted}
-              </div>
-              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
-                {SITE_CONFIG.stats.eventsSubtext}
+              <div className="text-[11px] uppercase tracking-wider text-[#4a2634]">
+                Online Right Now
               </div>
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-bold font-editorial text-white">
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-[#2d1b22]">
+                {communityStats.voiceFull}
+              </div>
+              <div className="text-[11px] uppercase tracking-wider text-[#4a2634]">
+                In Voice Right Now
+              </div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold font-editorial text-[#2d1b22]">
                 <NumberTicker
                   value={SITE_CONFIG.stats.totalRewardsNumeric}
                   prefix="₹"
                   suffix="+"
                   formatIndian={true}
-                  className="font-editorial text-white"
+                  className="font-editorial text-[#2d1b22]"
                 />
               </div>
-              <div className="text-[11px] uppercase tracking-wider text-[#f7cad5]">
+              <div className="text-[11px] uppercase tracking-wider text-[#4a2634]">
                 Verified Payouts
               </div>
             </div>
@@ -345,51 +375,51 @@ export const Home: React.FC = () => {
           <SectionHeader
             align="center"
             eyebrow="Why People Stay"
-            icon={<Compass className="w-3.5 h-3.5 text-[#f472b6]" />}
+            icon={<Compass className="w-3.5 h-3.5 text-[#b8566d]" />}
             title="Built like a lounge, not a lobby."
             subtitle="Every room is designed, moderated and cared for. No noise, no clout, no chaos — just a beautiful place to spend an evening."
           />
 
-          {/* 3 Core Philosophical Pillars with Spotlight Card Refraction */}
+          {/* 3 Core Philosophical Pillars — Airy Frosted Porcelain Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <SpotlightCard
-              spotlightColor="rgba(244, 114, 182, 0.16)"
-              borderColor="rgba(232, 168, 184, 0.3)"
-              className="p-8 rounded-3xl bg-[#1a0a19]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-lg hover:shadow-xl hover:border-[#f472b6]/40 hover:-translate-y-1 transition-all duration-300 group"
+              spotlightColor="rgba(184, 86, 109, 0.10)"
+              borderColor="rgba(184, 86, 109, 0.30)"
+              className="p-8 rounded-3xl bg-white/82 border border-[#ead4d7] backdrop-blur-md shadow-[0_12px_32px_-14px_rgba(92,54,66,0.14)] hover:shadow-[0_18px_40px_-14px_rgba(92,54,66,0.18)] hover:border-[#d696a4] hover:-translate-y-1 transition-all duration-300 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#2a1024] text-[#f472b6] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#fae9ed] text-[#9c3f57] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Heart className="w-6 h-6" />
               </div>
-              <h3 className="font-display text-2xl text-[#fdf2f4] mb-3">Soft by design</h3>
-              <p className="font-editorial text-base text-[#d8afbf] leading-relaxed">
+              <h3 className="font-display text-2xl text-[#2d1b22] mb-3">Soft by design</h3>
+              <p className="font-editorial text-base text-[#5c434d] leading-relaxed">
                 A calm, moderated space with warm rules and zero tolerance for noise. Come as you are, stay as long as you like.
               </p>
             </SpotlightCard>
 
             <SpotlightCard
-              spotlightColor="rgba(56, 189, 248, 0.16)"
-              borderColor="rgba(125, 211, 252, 0.3)"
-              className="p-8 rounded-3xl bg-[#1a0a19]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-lg hover:shadow-xl hover:border-sky-400/40 hover:-translate-y-1 transition-all duration-300 group"
+              spotlightColor="rgba(196, 154, 92, 0.12)"
+              borderColor="rgba(196, 154, 92, 0.34)"
+              className="p-8 rounded-3xl bg-white/82 border border-[#ece1d0] backdrop-blur-md shadow-[0_12px_32px_-14px_rgba(120,92,54,0.12)] hover:shadow-[0_18px_40px_-14px_rgba(120,92,54,0.16)] hover:border-[#d4b686] hover:-translate-y-1 transition-all duration-300 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#0f2235] text-sky-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#faf2e3] text-[#946f38] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Palette className="w-6 h-6" />
               </div>
-              <h3 className="font-display text-2xl text-[#fdf2f4] mb-3">Creative circles</h3>
-              <p className="font-editorial text-base text-[#d8afbf] leading-relaxed">
+              <h3 className="font-display text-2xl text-[#2d1b22] mb-3">Creative circles</h3>
+              <p className="font-editorial text-base text-[#5c434d] leading-relaxed">
                 Weekly salons for artists, photographers and writers — critique that feels like a compliment with directions.
               </p>
             </SpotlightCard>
 
             <SpotlightCard
-              spotlightColor="rgba(244, 114, 182, 0.16)"
-              borderColor="rgba(232, 168, 184, 0.3)"
-              className="p-8 rounded-3xl bg-[#1a0a19]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-lg hover:shadow-xl hover:border-[#f472b6]/40 hover:-translate-y-1 transition-all duration-300 group"
+              spotlightColor="rgba(47, 93, 75, 0.10)"
+              borderColor="rgba(47, 93, 75, 0.28)"
+              className="p-8 rounded-3xl bg-white/82 border border-[#d6e3dc] backdrop-blur-md shadow-[0_12px_32px_-14px_rgba(47,93,75,0.11)] hover:shadow-[0_18px_40px_-14px_rgba(47,93,75,0.15)] hover:border-[#9ebcb0] hover:-translate-y-1 transition-all duration-300 group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#2a1024] text-[#f472b6] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#ebf3ef] text-[#2f5d4b] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Music className="w-6 h-6" />
               </div>
-              <h3 className="font-display text-2xl text-[#fdf2f4] mb-3">Slow nights</h3>
-              <p className="font-editorial text-base text-[#d8afbf] leading-relaxed">
+              <h3 className="font-display text-2xl text-[#2d1b22] mb-3">Slow nights</h3>
+              <p className="font-editorial text-base text-[#5c434d] leading-relaxed">
                 Listening rooms, film clubs and 2 AM conversations. The kind of company that makes a quiet evening feel curated.
               </p>
             </SpotlightCard>
@@ -411,7 +441,7 @@ export const Home: React.FC = () => {
         <SectionHeader
           align="center"
           eyebrow="Interactive Room Tour"
-          icon={<Users className="w-3.5 h-3.5 text-[#f472b6]" />}
+          icon={<Users className="w-3.5 h-3.5 text-[#b8566d]" />}
           title="Server Preview"
           subtitle="Pick a channel on the left and watch the room change on the right — a live-feeling look at how LovePixels actually reads day to day."
         />
@@ -426,21 +456,21 @@ export const Home: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-12">
           <div className="lg:max-w-md">
             <div className="mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#220a22]/90 border border-[#f472b6]/25 text-xs font-semibold uppercase tracking-widest text-[#f472b6] shadow-xs select-none">
-                <Calendar className="w-3.5 h-3.5 text-[#f472b6]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#faebed] border border-[#e3c3c9] text-xs font-semibold uppercase tracking-widest text-[#9c3f57] shadow-2xs select-none">
+                <Calendar className="w-3.5 h-3.5 text-[#9c3f57]" />
                 <span>Routine & Rituals</span>
               </div>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#fdf2f4] mb-4 leading-[1.2] tracking-normal font-normal">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#2d1b22] mb-4 leading-[1.2] tracking-normal font-normal">
               A day here.
             </h2>
-            <p className="font-editorial text-base sm:text-lg text-[#d8afbf] leading-relaxed">
+            <p className="font-editorial text-base sm:text-lg text-[#5c434d] leading-relaxed">
               Nothing demanding. Just familiar moments you can drop into whenever you like — from dawn intentions to 2 AM murmurs.
             </p>
             <div className="mt-8">
               <NavLink
                 to="/community"
-                className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#f472b6] hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#9c3f57] hover:text-[#2d1b22] transition-colors"
               >
                 <span>Read more about our community</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -452,20 +482,20 @@ export const Home: React.FC = () => {
             {DAILY_RHYTHM.map((rhythm) => (
               <SpotlightCard
                 key={rhythm.time}
-                spotlightColor="rgba(244, 114, 182, 0.14)"
-                borderColor="rgba(232, 168, 184, 0.3)"
-                className="p-6 rounded-2xl bg-[#1a0a19]/80 border border-[#e8a8b8]/20 backdrop-blur-md shadow-lg hover:border-[#f472b6]/40 transition-all hover:-translate-y-1"
+                spotlightColor="rgba(184, 86, 109, 0.09)"
+                borderColor="rgba(184, 86, 109, 0.28)"
+                className="p-6 rounded-2xl bg-white/82 border border-[#ead4d7] backdrop-blur-md shadow-[0_10px_28px_-12px_rgba(92,54,66,0.12)] hover:border-[#d696a4] transition-all hover:-translate-y-1"
               >
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="font-editorial text-2xl font-bold text-[#f472b6]">
+                  <span className="font-editorial text-2xl font-bold text-[#9c3f57]">
                     {rhythm.time}
                   </span>
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[#fceef2] bg-[#2a1024] px-2.5 py-0.5 rounded-full border border-white/10">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-[#6e515c] bg-[#f7eceb] px-2.5 py-0.5 rounded-full border border-[#ead4d7]">
                     {rhythm.period}
                   </span>
                 </div>
-                <h3 className="font-display text-xl text-[#fdf2f4] mb-1">{rhythm.title}</h3>
-                <p className="font-editorial text-sm text-[#d8afbf] leading-relaxed">
+                <h3 className="font-display text-xl text-[#2d1b22] mb-1">{rhythm.title}</h3>
+                <p className="font-editorial text-sm text-[#5c434d] leading-relaxed">
                   {rhythm.description}
                 </p>
               </SpotlightCard>
@@ -480,7 +510,7 @@ export const Home: React.FC = () => {
       <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <SectionHeader
           eyebrow="Seasonal Gallery"
-          icon={<Palette className="w-3.5 h-3.5 text-[#f472b6]" />}
+          icon={<Palette className="w-3.5 h-3.5 text-[#b8566d]" />}
           title="Members make it beautiful."
           subtitle="Each season closes with a curated exhibition of member work — photography, illustration, writing and film stills."
           action={{
@@ -500,7 +530,7 @@ export const Home: React.FC = () => {
             <NavLink
               to="/gallery"
               key={groupIdx}
-              className="group block rounded-3xl overflow-hidden bg-[#180817] border border-[#e8a8b8]/20 shadow-lg hover:border-[#f472b6]/40 hover:-translate-y-1.5 transition-all duration-500"
+              className="group block rounded-3xl overflow-hidden bg-white border border-[#ead4d7] shadow-[0_12px_32px_-14px_rgba(92,54,66,0.16)] hover:border-[#d696a4] hover:-translate-y-1.5 transition-all duration-500"
               data-cursor-text="VIEW"
             >
               <MultiImageCarousel
@@ -535,6 +565,11 @@ export const Home: React.FC = () => {
           />
 
           <div className="relative z-10">
+            {holidayActive && (
+              <div className="hidden md:block absolute -top-2 right-0 pointer-events-none" aria-hidden="true">
+                <MiniSnowman size={40} variant="tophat" scarfColor="#2f5d4b" />
+              </div>
+            )}
             <SectionHeader
               tone="light"
               eyebrow="Evenings to Clear"
@@ -573,7 +608,7 @@ export const Home: React.FC = () => {
                       <div className="flex items-center gap-2 text-xs text-[#b54a67] font-semibold mb-2">
                         <span>{event.date}</span>
                         <span className="text-[#d8afbf]">•</span>
-                        <span className="text-sky-700 font-medium">{event.time}</span>
+                        <span className="text-[#2f5d4b] font-medium">{event.time}</span>
                       </div>
                       <h3 className="font-display text-xl sm:text-2xl text-[#240f17] mb-2 leading-snug group-hover:text-[#b54a67] transition-colors font-normal">
                         {event.title}
@@ -611,38 +646,42 @@ export const Home: React.FC = () => {
           SCENE 09: FINAL CINEMATIC CALL TO ACTION
           ========================================================================= */}
       <section className="py-24 sm:py-36 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-br from-[#2a101d] via-[#1a081a] to-[#0d0410] p-8 sm:p-16 lg:p-20 text-center text-white border border-[#e8a8b8]/25 shadow-2xl">
-          {/* Dual Celestial Sky & Rose Glow Halos */}
+        <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-br from-[#3b252e] via-[#2e1e27] to-[#261a22] p-8 sm:p-16 lg:p-20 text-center text-white border border-[#e3c3c9]/30 shadow-[0_28px_70px_-20px_rgba(68,40,50,0.3)]">
+          {/* Warm Champagne & Soft Rose Candlelit Halos */}
           <div
-            className="absolute -top-32 left-1/4 -translate-x-1/2 w-[500px] h-[300px] bg-[#d3738b]/20 blur-3xl rounded-full pointer-events-none"
+            className="absolute -top-32 left-1/4 -translate-x-1/2 w-[500px] h-[300px] bg-[#d68295]/22 blur-3xl rounded-full pointer-events-none"
             aria-hidden="true"
           />
           <div
-            className="absolute -top-32 right-1/4 translate-x-1/2 w-[500px] h-[300px] bg-sky-500/18 blur-3xl rounded-full pointer-events-none"
+            className="absolute -top-32 right-1/4 translate-x-1/2 w-[500px] h-[300px] bg-[#e6c486]/18 blur-3xl rounded-full pointer-events-none"
             aria-hidden="true"
           />
+          {holidayActive && (
+            <div className="hidden sm:block absolute bottom-5 left-8 pointer-events-none" aria-hidden="true">
+              <MiniSnowman size={46} variant="tophat" scarfColor="#c49a5c" />
+            </div>
+          )}
 
           <div className="relative z-10 max-w-2xl mx-auto">
-            <span className="font-script text-3xl sm:text-4xl text-[#f7cad5] inline-block mb-3">
-              The door is open, quietly
+            <span className="font-script text-3xl sm:text-4xl text-[#f5dec1] inline-block mb-3">
+              {holidayActive ? 'Warm holidays & quiet company' : 'The door is open, quietly'}
             </span>
 
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-white font-normal mb-6">
               Join LovePixels
             </h2>
 
-            <p className="font-editorial text-lg sm:text-xl text-[#fcd9e2] leading-relaxed mb-10">
+            <p className="font-editorial text-lg sm:text-xl text-[#f0dde2] leading-relaxed mb-10">
               Invitations are reviewed by hand so the room stays the way it feels today. Step into quiet conversations and creative salons.
             </p>
 
-            {/* Clearly Readable Button with 100% High Contrast Glowing Gradient */}
             <MagneticButton
               as="a"
               href={SITE_CONFIG.discordInviteUrl}
               target="_blank"
               rel="noopener noreferrer"
               strength={0.24}
-              className="inline-flex items-center justify-center gap-2.5 px-10 sm:px-12 py-4.5 sm:py-5 rounded-full text-base sm:text-lg font-bold tracking-wider uppercase text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-2xl shadow-[#b54a67]/50 hover:shadow-[#b54a67]/70 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/20 ring-2 ring-[#f472b6]/30"
+              className="inline-flex items-center justify-center gap-2.5 px-10 sm:px-12 py-4.5 sm:py-5 rounded-full text-base sm:text-lg font-bold tracking-wider uppercase text-white bg-gradient-to-r from-[#9c3f57] via-[#b8566d] to-[#9c3f57] bg-[length:200%_auto] hover:bg-right shadow-xl shadow-[#9c3f57]/35 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/25"
               cursorText="JOIN"
             >
               <span>Join LovePixels</span>

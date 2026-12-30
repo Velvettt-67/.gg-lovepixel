@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { SITE_CONFIG } from '../data/siteData';
+import { discordEventStream } from '../services/discordEventStream';
 
 export interface DiscordServerData {
   onlineCount: number | null;
@@ -53,15 +54,15 @@ export function useDiscordServerData(pollIntervalMs = 35000): DiscordServerData 
       };
     }
     return {
-      onlineCount: 2080,
-      memberCount: 15460,
-      onlineFormatted: '2.1k',
-      memberFormatted: '15.4k',
-      onlineFull: '2,080',
-      memberFull: '15,460',
+      onlineCount: null,
+      memberCount: null,
+      onlineFormatted: '—',
+      memberFormatted: '—',
+      onlineFull: '—',
+      memberFull: '—',
       status: 'loading',
       lastUpdated: null,
-      lastUpdatedText: 'Connecting...',
+      lastUpdatedText: 'Syncing...',
       isApproximate: true,
       guildName: 'LovePixels',
       error: null,
@@ -90,26 +91,7 @@ export function useDiscordServerData(pollIntervalMs = 35000): DiscordServerData 
       // Backend request failed; fall through to direct Discord APIs
     }
 
-    // Source 2: Direct Discord Invite API (fallback)
-    if (fetchedOnline === null) {
-      try {
-        const inviteRes = await fetch(
-          'https://discord.com/api/v9/invites/kwHcdGg2f?with_counts=true',
-          { cache: 'no-store' }
-        );
-
-        if (inviteRes.ok) {
-          const inviteJson = await inviteRes.json();
-          fetchedOnline = inviteJson.approximate_presence_count ?? null;
-          fetchedMembers = inviteJson.approximate_member_count ?? null;
-          fetchedName = inviteJson.guild?.name ?? 'LovePixels';
-        }
-      } catch {
-        // Invite fetch failed
-      }
-    }
-
-    // Source 3: Direct Discord Guild Widget endpoint (fallback)
+    // Source 2: Direct Discord Guild Widget endpoint (fallback when backend unreachable)
     if (fetchedOnline === null) {
       try {
         const widgetRes = await fetch(
@@ -167,17 +149,50 @@ export function useDiscordServerData(pollIntervalMs = 35000): DiscordServerData 
 
     // Defer initial fetch to avoid synchronous cascading renders
     const initialTimer = setTimeout(() => {
-      fetchDiscordData();
+      if (!cachedData) {
+        void fetchDiscordData();
+      }
     }, 0);
 
+    const unsubscribe = discordEventStream.subscribe((parsed) => {
+      if (parsed.type === 'community:stats' && parsed.data && typeof parsed.data.onlineCount === 'number') {
+        if (!isMounted.current) return;
+        const stats = parsed.data;
+        const now = new Date();
+        cachedData = {
+          onlineCount: stats.onlineCount,
+          memberCount: stats.totalMembers ?? null,
+          lastUpdated: now,
+          guildName: stats.guildName || 'LovePixels',
+        };
+        setData({
+          onlineCount: stats.onlineCount,
+          memberCount: stats.totalMembers ?? null,
+          onlineFormatted: formatCompact(stats.onlineCount),
+          memberFormatted: stats.totalMembers ? formatCompact(stats.totalMembers) : '',
+          onlineFull: stats.onlineCount.toLocaleString(),
+          memberFull: stats.totalMembers ? stats.totalMembers.toLocaleString() : '',
+          status: stats.source === 'live' ? 'live' : 'cached',
+          lastUpdated: now,
+          lastUpdatedText: stats.source === 'live' ? 'Live' : 'Cached',
+          isApproximate: true,
+          guildName: stats.guildName || 'LovePixels',
+          error: null,
+        });
+      }
+    });
+
     const interval = setInterval(() => {
-      fetchDiscordData();
+      if (!document.hidden) {
+        void fetchDiscordData();
+      }
     }, pollIntervalMs);
 
     return () => {
       isMounted.current = false;
       clearTimeout(initialTimer);
       clearInterval(interval);
+      unsubscribe();
     };
   }, [fetchDiscordData, pollIntervalMs]);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Copy,
@@ -6,12 +7,16 @@ import {
   ExternalLink,
   Shield,
   Crown,
-  Sparkles,
   MessageSquare,
   MoreHorizontal,
   Gamepad2,
   Flame,
   ChevronDown,
+  Code2,
+  Palette,
+  Award,
+  Globe,
+  Music,
 } from 'lucide-react';
 import { type ManagementMember } from '../../data/managementData';
 import { DiscordAvatar } from '../discord/DiscordAvatar';
@@ -25,20 +30,26 @@ interface ExpandedProfileModalProps {
 export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ member, onClose }) => {
   const [copied, setCopied] = useState(false);
   const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(6741); // 1:52:21 base
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const bannerError = failedBannerUrl === member?.bannerUrl;
 
-  // Live timer tick for game & Spotify activity
+  const hasTimedActivity = Boolean(
+    member?.liveActivities?.some((a) => a.timestamps?.start || a.timestamps?.end)
+  );
+
+  // Live timer tick only while modal is open and an activity has real timestamps
   useEffect(() => {
+    if (!member || !hasTimedActivity) return;
     const timer = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setNowMs(Date.now());
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [member, hasTimedActivity]);
 
-  // Close on Escape key press
+  // Close on Escape key press (only attached when modal is open)
   useEffect(() => {
+    if (!member) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -46,15 +57,15 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [member, onClose]);
 
-  // Lock body scroll while modal is active
+  // Lock body scroll while modal is active and restore previous value cleanly
   useEffect(() => {
-    if (member) {
-      document.body.style.overflow = 'hidden';
-    }
+    if (!member) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = prevOverflow;
     };
   }, [member]);
 
@@ -90,7 +101,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
   // Pure solid white for Arch & light mode users without banner
   const defaultBannerBg = isLight ? '#ffffff' : (member.bannerColor || member.accentColor || '#18071e');
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -171,11 +182,11 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                 }`}
               >
                 {member.tier === 'owner' ? (
-                  <Crown className="w-3.5 h-3.5 text-amber-500" />
+                  <Crown className="w-3.5 h-3.5 text-[#c49a5c]" />
                 ) : member.tier === 'holds_power' ? (
-                  <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+                  <Award className="w-3.5 h-3.5 text-[#b8566d]" />
                 ) : (
-                  <Shield className="w-3.5 h-3.5 text-sky-500" />
+                  <Shield className="w-3.5 h-3.5 text-[#9c3f57]" />
                 )}
                 <span>{member.roleTitle}</span>
               </span>
@@ -276,12 +287,11 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                 </h2>
               </div>
 
-              {/* Username + Potato/Emoji + Clan Badge */}
+              {/* Username + Clan Badge */}
               <div className="flex items-center gap-2 text-xs flex-wrap">
                 <span className={`font-mono ${isLight ? 'text-[#4e5058]' : 'text-[#b5bac1]'}`}>
-                  {member.username}
+                  @{member.username}
                 </span>
-                <span className="text-xs">🥔</span>
                 {member.clanTag && (
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
@@ -290,7 +300,6 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                         : 'bg-[#2b2d31] text-white border-[#383a40]'
                     }`}
                   >
-                    <span>{member.clanTagEmoji || '💜'}</span>
                     <span>{member.clanTag}</span>
                     <ChevronDown className="w-3 h-3 opacity-60" />
                   </span>
@@ -310,11 +319,11 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                       }`}
                       title={b.name}
                     >
-                      {b.iconType === 'dev' && <span className="text-sm">💻</span>}
-                      {b.iconType === 'blender' && <span className="text-sm">🎨</span>}
-                      {b.iconType === 'hypesquad' && <span className="text-sm">🔺</span>}
-                      {b.iconType === 'booster' && <Flame className="w-3.5 h-3.5 text-pink-500 fill-pink-500" />}
-                      {b.iconType === 'nitro' && <Sparkles className="w-3.5 h-3.5 text-indigo-500" />}
+                      {b.iconType === 'dev' && <Code2 className="w-3.5 h-3.5 text-[#5865f2]" />}
+                      {b.iconType === 'blender' && <Palette className="w-3.5 h-3.5 text-[#c49a5c]" />}
+                      {b.iconType === 'hypesquad' && <Award className="w-3.5 h-3.5 text-[#b8566d]" />}
+                      {b.iconType === 'booster' && <Flame className="w-3.5 h-3.5 text-[#b8566d] fill-[#b8566d]" />}
+                      {b.iconType === 'nitro' && <Award className="w-3.5 h-3.5 text-[#c49a5c]" />}
                       {b.iconType === 'count' && <span className="text-[10px] font-bold px-0.5">{b.label}</span>}
                     </span>
                   ))}
@@ -353,15 +362,15 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
             <div className={`h-[1px] w-full ${isLight ? 'bg-[#e3e5e8]' : 'bg-[#2b2d31]'}`} />
 
             {/* Bio Section */}
-            {member.suppliedBio && (
-              <div className="space-y-1">
-                <div
-                  className={`text-[11px] uppercase font-bold tracking-wider ${
-                    isLight ? 'text-[#4e5058]' : 'text-[#b5bac1]'
-                  }`}
-                >
-                  Bio
-                </div>
+            <div className="space-y-1">
+              <div
+                className={`text-[11px] uppercase font-bold tracking-wider ${
+                  isLight ? 'text-[#4e5058]' : 'text-[#b5bac1]'
+                }`}
+              >
+                Bio
+              </div>
+              {member.suppliedBio ? (
                 <div
                   className={`text-xs leading-relaxed font-sans whitespace-pre-wrap ${
                     isLight ? 'text-[#313338]' : 'text-[#dbdee1]'
@@ -370,12 +379,12 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                   {typeof member.suppliedBio === 'string' ? (
                     member.suppliedBio.split('\n').map((line, i) => (
                       <div key={i}>
-                        {line.startsWith('http') ? (
+                        {line.startsWith('http://') || line.startsWith('https://') ? (
                           <a
                             href={line}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sky-600 hover:underline break-all font-medium"
+                            className="text-[#9c3f57] hover:underline break-all font-medium"
                           >
                             {line}
                           </a>
@@ -387,12 +396,12 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                   ) : (
                     member.suppliedBio.map((item, i) => (
                       <div key={i}>
-                        {item.startsWith('http') ? (
+                        {item.startsWith('http://') || item.startsWith('https://') ? (
                           <a
                             href={item}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sky-600 hover:underline break-all font-medium"
+                            className="text-[#9c3f57] hover:underline break-all font-medium"
                           >
                             {item}
                           </a>
@@ -403,8 +412,16 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                     ))
                   )}
                 </div>
-              </div>
-            )}
+              ) : (
+                <p
+                  className={`text-xs italic font-sans ${
+                    isLight ? 'text-[#7a7d85]' : 'text-[#8e9297]'
+                  }`}
+                >
+                  About Me bio is not shared by Discord&apos;s Bot API.
+                </p>
+              )}
+            </div>
 
             {/* Member Since Section */}
             {member.memberSince && (
@@ -443,10 +460,10 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        {conn.type === 'epic' && <span className="text-sm">🎮</span>}
-                        {conn.type === 'github' && <span className="text-sm">🐙</span>}
-                        {conn.type === 'roblox' && <span className="text-sm">🟥</span>}
-                        {conn.type === 'spotify' && <span className="text-sm">🟢</span>}
+                        {conn.type === 'epic' && <Gamepad2 className="w-3.5 h-3.5 text-[#c49a5c]" />}
+                        {conn.type === 'github' && <Code2 className="w-3.5 h-3.5 text-[#9c3f57]" />}
+                        {conn.type === 'roblox' && <Globe className="w-3.5 h-3.5 text-[#b8566d]" />}
+                        {conn.type === 'spotify' && <Music className="w-3.5 h-3.5 text-[#2f5d4b]" />}
                         <span className="font-semibold">{conn.name}</span>
                       </div>
                       {conn.url && (
@@ -454,7 +471,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                           href={conn.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sky-500 hover:text-sky-600"
+                          className="text-[#9c3f57] hover:text-[#2d1b22]"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
@@ -559,7 +576,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                       {/* Keyboard icon tile with mini pinned VS Code logo on bottom right */}
                       <div className="relative w-16 h-16 rounded-[12px] bg-[#1e293b] flex items-center justify-center shrink-0 border border-white/10 shadow-xs">
                         <svg
-                          className="w-9 h-9 text-cyan-400"
+                          className="w-9 h-9 text-[#b8566d]"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -596,10 +613,12 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                         >
                           {gameActivity.state || 'Idling'}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-[#23a55a] font-semibold pt-0.5">
-                          <Gamepad2 className="w-3.5 h-3.5" />
-                          <span>{formatDuration(elapsedSeconds)}</span>
-                        </div>
+                        {gameActivity.timestamps?.start && (
+                          <div className="flex items-center gap-1.5 text-xs text-[#23a55a] font-semibold pt-0.5">
+                            <Gamepad2 className="w-3.5 h-3.5" />
+                            <span>{formatDuration(Math.max(0, Math.floor((nowMs - gameActivity.timestamps.start) / 1000)))}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -633,7 +652,8 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                           src={spotifyActivity.spotifyData?.albumArtUrl || '/assets/events/mask-off.jpg'}
                           alt="Album Art"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = '/assets/events/mask-off.jpg';
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/assets/events/mask-off.jpg';
                           }}
                           className="w-full h-full object-cover"
                         />
@@ -657,21 +677,30 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
                           </div>
                         </div>
 
-                        {/* Spotify Time Scrubber Bar (Exact Discord proportion) */}
-                        <div className="flex items-center gap-2 pt-0.5 text-[11px] font-mono text-[#5c5e66]">
-                          <span>02:10</span>
-                          <div
-                            className={`relative flex-1 h-1 rounded-full overflow-hidden ${
-                              isLight ? 'bg-[#e3e5e8]' : 'bg-[#1e1f22]'
-                            }`}
-                          >
-                            <div
-                              className="absolute top-0 bottom-0 left-0 bg-[#111214] rounded-full"
-                              style={{ width: '64%' }}
-                            />
-                          </div>
-                          <span>03:24</span>
-                        </div>
+                        {/* Spotify Time Scrubber Bar (rendered only with real timestamps) */}
+                        {spotifyActivity.spotifyData?.start && spotifyActivity.spotifyData?.end && spotifyActivity.spotifyData.end > spotifyActivity.spotifyData.start && (() => {
+                          const start = spotifyActivity.spotifyData.start!;
+                          const end = spotifyActivity.spotifyData.end!;
+                          const totalMs = end - start;
+                          const elapsedMs = Math.max(0, Math.min(nowMs - start, totalMs));
+                          const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+                          return (
+                            <div className="flex items-center gap-2 pt-0.5 text-[11px] font-mono text-[#5c5e66]">
+                              <span>{formatDuration(Math.floor(elapsedMs / 1000))}</span>
+                              <div
+                                className={`relative flex-1 h-1 rounded-full overflow-hidden ${
+                                  isLight ? 'bg-[#e3e5e8]' : 'bg-[#1e1f22]'
+                                }`}
+                              >
+                                <div
+                                  className={`absolute top-0 bottom-0 left-0 rounded-full ${isLight ? 'bg-[#111214]' : 'bg-[#1db954]'}`}
+                                  style={{ width: `${pct.toFixed(1)}%` }}
+                                />
+                              </div>
+                              <span>{formatDuration(Math.floor(totalMs / 1000))}</span>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -699,6 +728,7 @@ export const ExpandedProfileModal: React.FC<ExpandedProfileModalProps> = ({ memb
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

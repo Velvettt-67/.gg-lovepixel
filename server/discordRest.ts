@@ -209,14 +209,16 @@ export async function fetchChannelMessages(
         Authorization: `Bot ${SERVER_CONFIG.botToken}`,
         'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
       },
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
-      const errText = await res.text();
+      const errText = await res.text().catch(() => '');
+      console.warn(`[DiscordREST] Channel ${channelId} fetch failed (${res.status}): ${errText.slice(0, 200)}`);
       return {
         messages: cached?.messages || [],
         source: 'api',
-        error: `Discord API returned ${res.status}: ${errText}`,
+        error: `Unable to load channel messages right now (HTTP ${res.status}).`,
       };
     }
 
@@ -284,11 +286,13 @@ export async function postBridgeMessage(
         'User-Agent': 'LovePixelsWebsiteBridge/1.0',
       },
       body: JSON.stringify(bridgePayload),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
-      const errText = await res.text();
-      return { success: false, error: `Discord rejected bridge message (${res.status}): ${errText}` };
+      const errText = await res.text().catch(() => '');
+      console.warn(`[DiscordREST] Bridge send failed (${res.status}): ${errText.slice(0, 200)}`);
+      return { success: false, error: `Discord could not deliver the message (HTTP ${res.status}).` };
     }
 
     const createdRaw = await res.json();
@@ -319,6 +323,7 @@ export async function verifyGuildMembership(
           Authorization: `Bot ${SERVER_CONFIG.botToken}`,
           'User-Agent': 'LovePixelsWebsite/1.0',
         },
+        signal: AbortSignal.timeout(6000),
       }
     );
 
@@ -328,8 +333,9 @@ export async function verifyGuildMembership(
     } else if (res.status === 404) {
       return { isMember: false };
     } else {
-      const txt = await res.text();
-      return { isMember: false, error: `Membership check error (${res.status}): ${txt}` };
+      const txt = await res.text().catch(() => '');
+      console.warn(`[DiscordREST] Membership check failed (${res.status}): ${txt.slice(0, 200)}`);
+      return { isMember: false, error: `Membership verification error (HTTP ${res.status}).` };
     }
   } catch (err: any) {
     return { isMember: false, error: err.message };
@@ -349,6 +355,7 @@ export interface DiscordCommunityMember {
 export interface DiscordCommunityStats {
   onlineCount: number;
   totalMembers: number;
+  voiceCount: number;
   active24hCount: number;
   members: DiscordCommunityMember[];
   guildName: string;
@@ -364,46 +371,141 @@ let communityStatsCache: {
   fetchedAt: number;
 } | null = null;
 
-const STATS_CACHE_TTL_MS = 30000; // 30 seconds TTL cache to prevent Discord rate-limiting
+// Real-time guild metrics pushed directly from Discord Gateway (no polling lag)
+let gatewayMemberCount: number | null = null;
+const gatewayVoiceUserIds = new Set<string>();
+let gatewayVoiceInitialized = false;
+
+export function setGatewayGuildSnapshot(memberCount: number | null, voiceStates: any[]): void {
+  if (typeof memberCount === 'number' && memberCount > 0) {
+    gatewayMemberCount = memberCount;
+  }
+  gatewayVoiceUserIds.clear();
+  if (Array.isArray(voiceStates)) {
+    for (const vs of voiceStates) {
+      if (vs?.user_id && vs?.channel_id) {
+        gatewayVoiceUserIds.add(String(vs.user_id));
+      }
+    }
+    gatewayVoiceInitialized = true;
+  }
+}
+
+export function applyGatewayVoiceStateUpdate(userId: string, channelId: string | null): boolean {
+  const before = gatewayVoiceUserIds.size;
+  if (channelId) {
+    gatewayVoiceUserIds.add(String(userId));
+  } else {
+    gatewayVoiceUserIds.delete(String(userId));
+  }
+  gatewayVoiceInitialized = true;
+  return gatewayVoiceUserIds.size !== before;
+}
+
+export function adjustGatewayMemberCount(delta: number): void {
+  if (gatewayMemberCount !== null) {
+    gatewayMemberCount = Math.max(0, gatewayMemberCount + delta);
+  }
+}
+
+export function getGatewayLiveVoiceCount(): number | null {
+  return gatewayVoiceInitialized ? gatewayVoiceUserIds.size : null;
+}
+
+export function getGatewayLiveMemberCount(): number | null {
+  return gatewayMemberCount;
+}
+
+const STATS_CACHE_TTL_MS = 20000; // 20s TTL cache to respect Discord rate limits while staying fresh
+let inFlightStatsPromise: Promise<DiscordCommunityStats> | null = null;
+
+export function buildFreshStatsFromCache(): DiscordCommunityStats | null {
+  if (!communityStatsCache) return null;
+  const cached = communityStatsCache.data;
+  const totalMembers = gatewayMemberCount ?? cached.totalMembers;
+  const voiceCount = gatewayVoiceInitialized ? gatewayVoiceUserIds.size : cached.voiceCount;
+  return {
+    ...cached,
+    totalMembers,
+    voiceCount,
+    lastUpdated: Date.now(),
+  };
+}
 
 /**
- * Fetch live Discord community statistics:
- * - Real online presence count
- * - Real member avatars from official widget
- * - Verified total member count from Discord API
+ * Fetch live Discord community statistics directly by Guild ID:
+ * - Exact total member count & live presence via authenticated Bot Guild API (/guilds/{id}?with_counts=true)
+ * - Exact live voice channel count via Gateway VOICE_STATE_UPDATE tracking (widget fallback)
+ * - Real member avatars & statuses from official Guild Widget endpoint
  * - 24-hour active participants tracked in SQLite
  */
-export async function fetchDiscordCommunityStats(): Promise<DiscordCommunityStats> {
+export async function fetchDiscordCommunityStats(forceRefresh = false): Promise<DiscordCommunityStats> {
   const now = Date.now();
-  if (communityStatsCache && now - communityStatsCache.fetchedAt < STATS_CACHE_TTL_MS) {
-    return {
-      ...communityStatsCache.data,
-      source: 'cached',
-    };
+  if (!forceRefresh && communityStatsCache && now - communityStatsCache.fetchedAt < STATS_CACHE_TTL_MS) {
+    const fresh = buildFreshStatsFromCache();
+    if (fresh) {
+      return {
+        ...fresh,
+        source: 'live',
+      };
+    }
   }
 
-  let onlineCount = 2140;
-  let totalMembers = 15460;
-  let guildName = 'LovePixel™ ﹒Chilling ﹒Hangout ﹒Gaming ﹒Social';
-  let guildIcon: string | null = null;
-  let members: DiscordCommunityMember[] = [];
-  let fetchSucceeded = false;
+  if (inFlightStatsPromise) {
+    return inFlightStatsPromise;
+  }
 
-  // 1. Query Discord Widget for live presence & member avatars
-  try {
-    const widgetRes = await fetch(
+  inFlightStatsPromise = (async () => {
+    let onlineCount = communityStatsCache?.data.onlineCount ?? 0;
+    let totalMembers = gatewayMemberCount ?? communityStatsCache?.data.totalMembers ?? 0;
+    let widgetVoiceCount = 0;
+    let guildName = communityStatsCache?.data.guildName ?? 'LovePixel™ ﹒Chilling ﹒Hangout ﹒Gaming ﹒Social';
+    let guildIcon: string | null = communityStatsCache?.data.guildIcon ?? null;
+    let members: DiscordCommunityMember[] = communityStatsCache?.data.members ?? [];
+    let fetchSucceeded = false;
+
+    // 1. Query authenticated Discord Bot Guild REST API (exact Guild ID, never expires like invite links)
+    const botGuildPromise = SERVER_CONFIG.botToken
+      ? fetch(`https://discord.com/api/v10/guilds/${SERVER_CONFIG.guildId}?with_counts=true`, {
+          headers: {
+            Authorization: `Bot ${SERVER_CONFIG.botToken}`,
+            'User-Agent': 'LovePixelsWebsite/1.0',
+          },
+          signal: AbortSignal.timeout(5000),
+        })
+          .then(async (res) => {
+            if (!res.ok) return null;
+            return (await res.json()) as any;
+          })
+          .catch((err) => {
+            console.warn('[DiscordStats] Bot guild fetch failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+    // 2. Query Discord Widget for live member avatars & voice fallback
+    const widgetPromise = fetch(
       `https://discord.com/api/guilds/${SERVER_CONFIG.guildId}/widget.json`,
       {
         headers: {
-          'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
+          'User-Agent': 'LovePixelsWebsite/1.0',
         },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(5000),
       }
-    );
+    )
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as any;
+      })
+      .catch((err) => {
+        console.warn('[DiscordStats] Widget fetch failed:', err);
+        return null;
+      });
 
-    if (widgetRes.ok) {
-      const widgetJson: any = await widgetRes.json();
-      if (typeof widgetJson.presence_count === 'number') {
+    const [guildJson, widgetJson] = await Promise.all([botGuildPromise, widgetPromise]);
+
+    if (widgetJson) {
+      if (typeof widgetJson.presence_count === 'number' && widgetJson.presence_count > 0) {
         onlineCount = widgetJson.presence_count;
         fetchSucceeded = true;
       }
@@ -411,6 +513,7 @@ export async function fetchDiscordCommunityStats(): Promise<DiscordCommunityStat
         guildName = widgetJson.name;
       }
       if (Array.isArray(widgetJson.members)) {
+        widgetVoiceCount = widgetJson.members.filter((m: any) => Boolean(m?.channel_id)).length;
         members = widgetJson.members.map((m: any, idx: number) => ({
           id: m.id || `member-${idx}`,
           username: m.username || 'Member',
@@ -421,66 +524,64 @@ export async function fetchDiscordCommunityStats(): Promise<DiscordCommunityStat
           game: m.game || null,
         }));
 
-        // Seed observed members into SQLite 24h activity log
+        // Seed observed members into SQLite 24h activity log (single transaction)
         seed24hActivityFromMembers(members);
       }
     }
-  } catch (err) {
-    console.warn('[DiscordStats] Widget fetch failed:', err);
-  }
 
-  // 2. Query Discord Invite API for total members count
-  try {
-    const inviteRes = await fetch(
-      'https://discord.com/api/v9/invites/kwHcdGg2f?with_counts=true',
-      {
-        headers: {
-          'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
-        },
-        signal: AbortSignal.timeout(4000),
-      }
-    );
-
-    if (inviteRes.ok) {
-      const inviteJson: any = await inviteRes.json();
-      if (typeof inviteJson.approximate_member_count === 'number') {
-        totalMembers = inviteJson.approximate_member_count;
+    if (guildJson) {
+      if (typeof guildJson.approximate_member_count === 'number') {
+        totalMembers = guildJson.approximate_member_count;
         fetchSucceeded = true;
       }
-      if (typeof inviteJson.approximate_presence_count === 'number' && (!onlineCount || onlineCount === 2140)) {
-        onlineCount = inviteJson.approximate_presence_count;
+      if (typeof guildJson.approximate_presence_count === 'number') {
+        onlineCount = guildJson.approximate_presence_count;
+        fetchSucceeded = true;
       }
-      if (inviteJson.guild?.icon) {
-        guildIcon = `https://cdn.discordapp.com/icons/${SERVER_CONFIG.guildId}/${inviteJson.guild.icon}.png`;
+      if (guildJson.name) {
+        guildName = guildJson.name;
+      }
+      if (guildJson.icon) {
+        const ext = String(guildJson.icon).startsWith('a_') ? 'gif' : 'png';
+        guildIcon = `https://cdn.discordapp.com/icons/${SERVER_CONFIG.guildId}/${guildJson.icon}.${ext}?size=128`;
       }
     }
-  } catch (err) {
-    console.warn('[DiscordStats] Invite counts fetch failed:', err);
-  }
 
-  // 3. Compute 24h active members count
-  // Real observed activity from SQLite, bounded by at least current live presence
-  const sqlite24h = getActive24hCount();
-  const active24hCount = Math.max(sqlite24h, onlineCount);
+    // Prefer exact Gateway voice state count when available (no 100-member widget cap)
+    const voiceCount = gatewayVoiceInitialized ? gatewayVoiceUserIds.size : widgetVoiceCount;
+    // Prefer exact Gateway member count when available
+    if (gatewayMemberCount !== null && gatewayMemberCount > 0) {
+      totalMembers = gatewayMemberCount;
+    }
 
-  const result: DiscordCommunityStats = {
-    onlineCount,
-    totalMembers,
-    active24hCount,
-    members,
-    guildName,
-    guildIcon,
-    isApproximate: true,
-    source: fetchSucceeded ? 'live' : communityStatsCache ? 'cached' : 'fallback',
-    lastUpdated: now,
-  };
+    // 3. Compute 24h active members count
+    const sqlite24h = getActive24hCount();
+    const active24hCount = Math.max(sqlite24h, onlineCount);
 
-  if (fetchSucceeded) {
-    communityStatsCache = {
-      data: result,
-      fetchedAt: now,
+    const result: DiscordCommunityStats = {
+      onlineCount,
+      totalMembers,
+      voiceCount,
+      active24hCount,
+      members,
+      guildName,
+      guildIcon,
+      isApproximate: true,
+      source: fetchSucceeded ? 'live' : communityStatsCache ? 'cached' : 'fallback',
+      lastUpdated: Date.now(),
     };
-  }
 
-  return result;
+    if (fetchSucceeded) {
+      communityStatsCache = {
+        data: result,
+        fetchedAt: Date.now(),
+      };
+    }
+
+    return result;
+  })().finally(() => {
+    inFlightStatsPromise = null;
+  });
+
+  return inFlightStatsPromise;
 }

@@ -3,33 +3,57 @@ import { NavLink } from 'react-router-dom';
 import { ArrowUpRight, Heart, HelpCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteData';
 import { CircularLogo } from '../navigation/CircularLogo';
-import { AnimatedWordmark } from '../navigation/AnimatedWordmark';
 import { useSupportModal } from '../../hooks/useSupportModal';
+import { FairyLightStrand, MiniSnowman } from '../holiday/HolidayAccents';
+import { isHolidaySeason } from '../holiday/holidayUtils';
 
 export const Footer: React.FC = () => {
   const { openSupport } = useSupportModal();
+  const holidayActive = isHolidaySeason();
+
   return (
-    <footer className="relative bg-gradient-to-b from-[#0e050f] via-[#120514] to-[#070208] text-[#f8fafc] pt-24 pb-12 overflow-hidden border-t border-[#e8a8b8]/15">
-      {/* Ambient Celestial Sky Starlight and Rose Bloom */}
+    <footer className="relative bg-gradient-to-b from-[#33222b] via-[#271b22] to-[#1e141a] text-[#f9f2f0] pt-20 pb-12 overflow-hidden">
+      {/* Soft snow-drift top horizon curve blending smoothly from cream canvas */}
+      <div className="absolute top-0 inset-x-0 pointer-events-none select-none overflow-hidden leading-none" aria-hidden="true">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="w-full h-9 sm:h-12 block">
+          <path d="M0 0 L1440 0 L1440 24 Q1200 56 960 30 T480 28 T0 22 Z" fill="#fcf6f4" />
+          <path d="M0 20 Q240 48 480 28 T960 30 Q1200 54 1440 22 L1440 29 Q1200 60 960 36 T480 34 T0 27 Z" fill="rgba(255,250,248,0.18)" />
+        </svg>
+      </div>
+
+      {/* Tiny snowman duo resting peacefully on the winter horizon */}
+      {holidayActive && (
+        <>
+          <div className="hidden sm:flex items-end gap-1 absolute top-4 left-8 lg:left-16 z-10 pointer-events-none" aria-hidden="true">
+            <MiniSnowman size={42} variant="beanie" scarfColor="#b8566d" />
+            <MiniSnowman size={32} variant="tophat" scarfColor="#c49a5c" flip />
+          </div>
+          <div className="hidden md:block absolute top-5 right-10 lg:right-20 z-10 pointer-events-none" aria-hidden="true">
+            <MiniSnowman size={38} variant="tophat" scarfColor="#2f5d4b" flip />
+          </div>
+        </>
+      )}
+
+      {/* Ambient warm champagne & muted blush candlelit glow */}
       <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-t from-sky-600/15 via-[#b54a67]/10 to-transparent blur-3xl pointer-events-none -z-0"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[820px] h-[380px] bg-gradient-to-t from-[#c49a5c]/14 via-[#b8566d]/10 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Editorial Closing Hero Scene */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-xs text-[#e0f2fe] uppercase tracking-widest mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-            <span>The Door Is Open, Quietly</span>
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#f3d7a4]/30 text-xs text-[#f7e7ca] uppercase tracking-widest mb-6 backdrop-blur-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#e6c486]" />
+            <span>{holidayActive ? 'Warm Wishes · The Door Is Open' : 'The Door Is Open, Quietly'}</span>
           </div>
 
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#ffffff] font-normal tracking-normal mb-6">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#fffaf8] font-normal tracking-normal mb-6">
             Where strangers become memories.
           </h2>
 
-          <p className="font-editorial text-lg sm:text-xl text-[#d4e4f0] leading-relaxed max-w-xl mx-auto mb-10">
-            A softly moderated community for people who like their internet quiet, kind, and beautifully made.
+          <p className="font-editorial text-lg sm:text-xl text-[#e4d2d6] leading-relaxed max-w-xl mx-auto mb-10">
+            A softly moderated community for people who like their internet warm, kind, and beautifully made.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -37,16 +61,16 @@ export const Footer: React.FC = () => {
               href={SITE_CONFIG.discordInviteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-medium text-[#071624] bg-gradient-to-r from-[#ffffff] via-[#e0f2fe] to-[#bae6fd] hover:from-white hover:to-[#e0f2fe] shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
+              className="group inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-semibold text-[#2d1b22] bg-gradient-to-r from-[#fffaf6] via-[#f8ede5] to-[#f2dfd3] hover:from-white hover:to-[#f8ede5] shadow-xl transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
               data-cursor-text="JOIN"
             >
-              <span className="font-medium tracking-wide">Enter LovePixels</span>
+              <span>Enter LovePixels</span>
               <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
             <NavLink
               to="/community"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-base font-medium text-[#fdf2f4] liquid-glass-dark hover:scale-[1.03] active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-base font-medium text-[#fff5f2] bg-white/10 border border-white/20 hover:bg-white/18 transition-all hover:scale-[1.03] active:scale-[0.98]"
               data-cursor-text="EXPLORE"
             >
               <span>Explore Community</span>
@@ -54,27 +78,33 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Separator line */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-sky-200/20 to-transparent my-16" />
+        {/* Subtle holiday fairy lights separator */}
+        {holidayActive ? (
+          <FairyLightStrand className="my-10 opacity-90" />
+        ) : (
+          <div className="w-full h-px bg-gradient-to-r from-transparent via-[#f3d7a4]/25 to-transparent my-14" />
+        )}
 
         {/* Footer Navigation & Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-14">
           {/* Brand Column */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3.5">
               <CircularLogo size="md" />
-              <AnimatedWordmark variant="light" />
+              <span className="font-display font-semibold uppercase tracking-[0.26em] text-[17px] text-[#fffaf8]">
+                {SITE_CONFIG.name}
+              </span>
             </div>
-            <p className="text-sm text-[#cbd5e1] max-w-sm leading-relaxed">
-              Quiet nights, creative circles and rewarded presence. Built like a lounge, not a lobby.
+            <p className="text-sm text-[#d9c4c9] max-w-sm leading-relaxed">
+              Quiet nights, creative circles and rewarded presence. Built like a cozy lounge, not a lobby.
             </p>
-            <div className="text-xs text-[#94a3b8] pt-2">
+            <div className="text-xs text-[#bfa5ac] pt-2">
               <span>Permanent Sanctuary Invite: </span>
               <a
                 href={SITE_CONFIG.discordInviteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#bae6fd] hover:text-[#f7cad5] hover:underline underline-offset-4 transition-colors"
+                className="text-[#f3d7a4] hover:text-[#f8c4d0] hover:underline underline-offset-4 transition-colors"
               >
                 discord.gg/kwHcdGg2f
               </a>
@@ -83,10 +113,10 @@ export const Footer: React.FC = () => {
 
           {/* Navigation Column */}
           <div>
-            <h3 className="text-xs font-semibold tracking-widest uppercase text-[#f7cad5] mb-4">
+            <h3 className="text-xs font-semibold tracking-widest uppercase text-[#f3d7a4] mb-4">
               Explore
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#cbd5e1]">
+            <ul className="space-y-2.5 text-sm text-[#e0cdd2]">
               {SITE_CONFIG.navLinks.map((link) => (
                 <li key={link.path}>
                   <NavLink
@@ -102,10 +132,10 @@ export const Footer: React.FC = () => {
 
           {/* Elsewhere Column */}
           <div>
-            <h3 className="text-xs font-semibold tracking-widest uppercase text-[#f7cad5] mb-4">
+            <h3 className="text-xs font-semibold tracking-widest uppercase text-[#f3d7a4] mb-4">
               Elsewhere
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#cbd5e1]">
+            <ul className="space-y-2.5 text-sm text-[#e0cdd2]">
               <li>
                 <a
                   href={SITE_CONFIG.discordInviteUrl}
@@ -144,7 +174,7 @@ export const Footer: React.FC = () => {
                   className="hover:text-white transition-colors duration-200 inline-flex items-center gap-1.5 text-left"
                 >
                   <span>Private Questions & Help</span>
-                  <HelpCircle className="w-3 h-3 text-[#f472b6]" />
+                  <HelpCircle className="w-3 h-3 text-[#e8a8b8]" />
                 </button>
               </li>
             </ul>
@@ -152,15 +182,15 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Credits & Legal */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#94a3b8] gap-4">
+        <div className="pt-8 border-t border-white/12 flex flex-col sm:flex-row items-center justify-between text-xs text-[#c7afb5] gap-4">
           <div className="flex items-center gap-2">
             <span>© {SITE_CONFIG.currentYear} LovePixels. Made softly.</span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              With care for quiet minds <Heart className="w-3 h-3 text-[#f472b6] fill-current" />
+              With care for quiet minds <Heart className="w-3 h-3 text-[#e38c9f] fill-current" />
             </span>
           </div>
-          <div className="flex items-center gap-6 text-[#94a3b8]">
+          <div className="flex items-center gap-6">
             <span className="hover:text-white cursor-pointer transition-colors">Privacy</span>
             <span>·</span>
             <span className="hover:text-white cursor-pointer transition-colors">Guidelines</span>

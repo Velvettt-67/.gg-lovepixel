@@ -5,14 +5,24 @@ import { SHOWCASE_ITEMS } from '../../data/communityData';
 export const ServerShowcase: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const counterProgressRef = useRef<HTMLSpanElement | null>(null);
+  const thumbProgressRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
   const progressStartTimeRef = useRef<number>(0);
-  const [progress, setProgress] = useState(0);
 
   // Touch swipe support
   const touchStartXRef = useRef<number | null>(null);
 
   const AUTOPLAY_DURATION = 1000; // 1,000 ms (1 second) interval
+
+  const setProgressWidth = useCallback((pct: number) => {
+    const val = `${pct.toFixed(1)}%`;
+    if (counterProgressRef.current) counterProgressRef.current.style.width = val;
+    if (thumbProgressRef.current) thumbProgressRef.current.style.width = val;
+  }, []);
 
   // Preload all 7 showcase images into browser cache
   useEffect(() => {
@@ -22,51 +32,77 @@ export const ServerShowcase: React.FC = () => {
     });
   }, []);
 
+  // Pause autoplay when scrolled off-screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % SHOWCASE_ITEMS.length);
-    progressStartTimeRef.current = Date.now();
-    setProgress(0);
-  }, []);
+    progressStartTimeRef.current = performance.now();
+    setProgressWidth(0);
+  }, [setProgressWidth]);
 
   const handlePrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + SHOWCASE_ITEMS.length) % SHOWCASE_ITEMS.length);
-    progressStartTimeRef.current = Date.now();
-    setProgress(0);
-  }, []);
+    progressStartTimeRef.current = performance.now();
+    setProgressWidth(0);
+  }, [setProgressWidth]);
 
   const handleSelect = useCallback((idx: number) => {
     setCurrentIndex(idx);
-    progressStartTimeRef.current = Date.now();
-    setProgress(0);
-  }, []);
+    progressStartTimeRef.current = performance.now();
+    setProgressWidth(0);
+  }, [setProgressWidth]);
 
-  // Continuous rotation & synchronized progress bar (pauses on hover/interaction)
+  // Continuous rotation & zero-rerender DOM progress bar (pauses on hover, hidden tab, or off-screen)
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    if (isHovered) {
+    if (prefersReducedMotion || isHovered || !isInView || document.hidden) {
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       return;
     }
 
-    progressStartTimeRef.current = Date.now();
+    progressStartTimeRef.current = performance.now();
+    setProgressWidth(0);
 
-    const progressInterval = setInterval(() => {
-      const elapsed = Date.now() - progressStartTimeRef.current;
+    const updateBar = (now: number) => {
+      const elapsed = now - progressStartTimeRef.current;
       const pct = Math.min(100, (elapsed / AUTOPLAY_DURATION) * 100);
-      setProgress(pct);
-    }, 25);
+      setProgressWidth(pct);
+      if (pct < 100) {
+        rafRef.current = requestAnimationFrame(updateBar);
+      } else {
+        rafRef.current = null;
+      }
+    };
+    rafRef.current = requestAnimationFrame(updateBar);
 
     timerRef.current = setTimeout(() => {
       handleNext();
     }, AUTOPLAY_DURATION);
 
     return () => {
-      clearInterval(progressInterval);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentIndex, isHovered, handleNext]);
+  }, [currentIndex, isHovered, isInView, handleNext, setProgressWidth]);
 
   // Touch swipe handling
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -95,6 +131,7 @@ export const ServerShowcase: React.FC = () => {
 
   return (
     <div
+      ref={containerRef}
       className="w-full select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -108,31 +145,31 @@ export const ServerShowcase: React.FC = () => {
       {/* Editorial Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <div className="inline-flex items-center px-3.5 py-1 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-3">
+          <div className="inline-flex items-center px-3.5 py-1 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9c3f57] mb-3">
             <span>Visual Atmosphere</span>
           </div>
-          <h3 className="font-display text-3xl sm:text-4xl text-[#fdf2f4]">
+          <h3 className="font-display text-3xl sm:text-4xl text-[#2d1b22]">
             Server Showcase
           </h3>
-          <p className="font-editorial text-lg text-[#d8afbf] mt-1 max-w-xl">
+          <p className="font-editorial text-lg text-[#5c434d] mt-1 max-w-xl">
             A seven-scene visual journey through the soul, atmosphere, and rituals of LovePixels.
           </p>
         </div>
 
         {/* Carousel Navigation Buttons & Synchronized Counter */}
         <div className="flex items-center gap-3">
-          <div className="relative px-4 py-2 rounded-full bg-[#180817]/90 border border-[#e8a8b8]/20 text-xs font-editorial text-[#d8afbf] tracking-wide overflow-hidden shadow-md">
-            <span className="font-bold text-[#fdf2f4]">0{currentIndex + 1}</span> / 0{SHOWCASE_ITEMS.length}
-            {/* Ambient subtle progress indicator underlying the counter */}
+          <div className="relative px-4 py-2 rounded-full bg-white/90 border border-[#e3c3c9] text-xs font-editorial text-[#5c434d] tracking-wide overflow-hidden shadow-xs">
+            <span className="font-bold text-[#2d1b22]">0{currentIndex + 1}</span> / 0{SHOWCASE_ITEMS.length}
             <span
-              className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#d3738b] to-[#38bdf8] transition-all duration-75 ease-linear pointer-events-none"
-              style={{ width: `${progress}%` }}
+              ref={counterProgressRef}
+              className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#b8566d] to-[#c49a5c] pointer-events-none"
+              style={{ width: '0%' }}
               aria-hidden="true"
             />
           </div>
           <button
             onClick={handlePrev}
-            className="w-11 h-11 rounded-full bg-[#180817]/90 border border-[#e8a8b8]/20 text-[#fdf2f4] flex items-center justify-center transition-all shadow-md hover:scale-105 active:scale-95 hover:border-[#f472b6]/50"
+            className="w-11 h-11 rounded-full bg-white/90 border border-[#e3c3c9] text-[#2d1b22] flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 hover:border-[#b8566d]"
             aria-label="Previous showcase image"
             data-cursor-text="PREV"
           >
@@ -140,7 +177,7 @@ export const ServerShowcase: React.FC = () => {
           </button>
           <button
             onClick={handleNext}
-            className="w-11 h-11 rounded-full bg-[#180817]/90 border border-[#e8a8b8]/20 text-[#fdf2f4] flex items-center justify-center transition-all shadow-md hover:scale-105 active:scale-95 hover:border-[#f472b6]/50"
+            className="w-11 h-11 rounded-full bg-white/90 border border-[#e3c3c9] text-[#2d1b22] flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 hover:border-[#b8566d]"
             aria-label="Next showcase image"
             data-cursor-text="NEXT"
           >
@@ -247,11 +284,11 @@ export const ServerShowcase: React.FC = () => {
                 {isCurrent && (
                   <div
                     className={`absolute top-6 right-6 z-10 hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-xs ${
-                      isSkyItem ? 'text-[#e0f2fe] border-sky-400/25' : 'text-[#fceef2]'
+                      isSkyItem ? 'text-[#f9ebd4] border-[#f3d7a4]/30' : 'text-[#fcf4f2]'
                     }`}
                   >
                     {isSkyItem && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e6c486]" />
                     )}
                     <span>{item.accentNote}</span>
                   </div>
@@ -265,7 +302,7 @@ export const ServerShowcase: React.FC = () => {
                 >
                   <div
                     className={`text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold mb-2 ${
-                      isSkyItem ? 'text-[#7dd3fc]' : 'text-[#f7cad5]'
+                      isSkyItem ? 'text-[#f3d7a4]' : 'text-[#f7cad5]'
                     }`}
                   >
                     {item.category}
@@ -306,9 +343,9 @@ export const ServerShowcase: React.FC = () => {
               className={`group relative rounded-xl sm:rounded-2xl overflow-hidden aspect-[4/3] border-2 transition-all duration-300 ${
                 isActive
                   ? isSkyItem
-                    ? 'border-[#38bdf8] ring-2 ring-[#38bdf8]/50 scale-102 shadow-md'
-                    : 'border-[#b54a67] ring-2 ring-[#e8a8b8]/60 scale-102 shadow-md'
-                  : 'border-transparent opacity-60 hover:opacity-100 hover:scale-101'
+                    ? 'border-[#c49a5c] ring-2 ring-[#c49a5c]/40 scale-102 shadow-md'
+                    : 'border-[#b8566d] ring-2 ring-[#e8a8b8]/60 scale-102 shadow-md'
+                  : 'border-white/70 opacity-65 hover:opacity-100 hover:scale-101'
               }`}
               data-cursor-text={`0${idx + 1}`}
               aria-label={`View showcase scene 0${idx + 1}: ${item.title}`}
@@ -323,20 +360,21 @@ export const ServerShowcase: React.FC = () => {
                 className={`absolute inset-0 transition-opacity ${
                   isActive
                     ? isSkyItem
-                      ? 'bg-[#38bdf8]/15'
-                      : 'bg-[#b54a67]/15'
-                    : 'bg-black/25 group-hover:bg-transparent'
+                      ? 'bg-[#c49a5c]/15'
+                      : 'bg-[#b8566d]/15'
+                    : 'bg-black/20 group-hover:bg-transparent'
                 }`}
               />
 
               {/* Active thumbnail progress bar */}
               {isActive && (
-                <div className="absolute top-0 inset-x-0 h-[2.5px] bg-black/40 overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-[2.5px] bg-black/30 overflow-hidden">
                   <div
-                    className={`h-full transition-all duration-75 ease-linear ${
-                      isSkyItem ? 'bg-[#38bdf8]' : 'bg-[#e8a8b8]'
+                    ref={thumbProgressRef}
+                    className={`h-full ${
+                      isSkyItem ? 'bg-[#e6c486]' : 'bg-[#e8a8b8]'
                     }`}
-                    style={{ width: `${progress}%` }}
+                    style={{ width: '0%' }}
                   />
                 </div>
               )}

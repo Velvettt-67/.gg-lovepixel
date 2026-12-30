@@ -98,7 +98,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "LovePixels Identity",
     category: "Signature Visual Archive",
     description: "Our signature identity artwork with handwritten typography woven directly into botanical elements.",
-    image: "/assets/community/showcase-01-identity.svg",
+    image: "/assets/community/lovepixels-identity.jpg",
     aspectRatio: "16/10",
     accentNote: "EDITION 01 • HAND-CRAFTED ARTWORK"
   },
@@ -107,7 +107,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "Peony Macro Bloom",
     category: "Botanical Sensibility",
     description: "Soft pink petals in macro focus, capturing the tactile tenderness of the LovePixels aesthetic.",
-    image: "/assets/flowers/peony-macro.jpg",
+    image: "/assets/community/peony-macro-bloom.jpg",
     aspectRatio: "4/5",
     accentNote: "EDITION 02 • NATURAL LUXURY"
   },
@@ -116,7 +116,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "Morning Sunlit Sanctuary",
     category: "Dreamy Atmosphere",
     description: "Gentle morning light filtering through an open window onto soft linens and quiet spaces.",
-    image: "/assets/hero/window-morning.jpg",
+    image: "/assets/community/morning-sunlight-sanctuary.jpg",
     aspectRatio: "16/10",
     accentNote: "EDITION 03 • QUIET MORNINGS"
   },
@@ -125,7 +125,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "Pastel Dusk Sky",
     category: "Atmospheric Horizon",
     description: "Ethereal twilight hues stretching above the city as the community gathers for evening listening salons.",
-    image: "/assets/hero/pink-twilight.jpg",
+    image: "/assets/community/pastel-dusk-sky.jpg",
     aspectRatio: "16/9",
     accentNote: "EDITION 04 • TWILIGHT CONVERSATIONS"
   },
@@ -134,7 +134,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "Petals in Motion",
     category: "Floral Choreography",
     description: "Delicate petals dancing in the soft evening breeze, echoing our gentle rhythm and light touch.",
-    image: "/assets/flowers/petals-motion.jpg",
+    image: "/assets/community/petals-in-motion.jpg",
     aspectRatio: "4/5",
     accentNote: "EDITION 05 • GENTLE MOTION"
   },
@@ -143,7 +143,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "The Warm Circle",
     category: "Community Intimacy",
     description: "Genuine connection in low-light rooms where strangers turn into lifelong confidants.",
-    image: "/assets/community/social-circle.jpg",
+    image: "/assets/community/warm-circle-friends.jpg",
     aspectRatio: "16/10",
     accentNote: "EDITION 06 • INTIMATE GATHERINGS"
   },
@@ -152,7 +152,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: "Signature Botanical Echo",
     category: "Closing Horizon",
     description: "A lingering, poetic composition that completes the visual journey into LovePixels.",
-    image: "/assets/flowers/minimal-flora.jpg",
+    image: "/assets/community/signature-botanical-echo.jpg",
     aspectRatio: "4/5",
     accentNote: "EDITION 07 • SANCTUARY COMPLETE"
   }
@@ -171,7 +171,7 @@ export const DISCORD_CHANNELS: DiscordChannelPreview[] = [
         avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
         roleColor: "#d3738b",
         time: "20:14",
-        content: "the sunset outside my window is doing something unreasonable today 🌸"
+        content: "the sunset outside my window is doing something unreasonable today"
       },
       {
         id: "m2",
@@ -179,7 +179,7 @@ export const DISCORD_CHANNELS: DiscordChannelPreview[] = [
         avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
         roleColor: "#b54a67",
         time: "20:15",
-        content: "post it post it post it in ・🍁┆media!"
+        content: "post it post it post it in #media!"
       },
       {
         id: "m3",
@@ -203,7 +203,7 @@ export const DISCORD_CHANNELS: DiscordChannelPreview[] = [
         avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
         roleColor: "#d3738b",
         time: "20:19",
-        content: "it's deeply encouraged 🩷"
+        content: "it's deeply encouraged"
       }
     ]
   },
@@ -219,7 +219,7 @@ export const DISCORD_CHANNELS: DiscordChannelPreview[] = [
         avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=80",
         roleColor: "#d3738b",
         time: "21:02",
-        content: "Hopping into 🎵 Music VC with some new Japanese ambient vinyls."
+        content: "Hopping into Music VC with some new Japanese ambient vinyls."
       },
       {
         id: "vc2",
@@ -260,7 +260,7 @@ export const DISCORD_CHANNELS: DiscordChannelPreview[] = [
         avatar: "/assets/icons/favicon.svg",
         roleColor: "#b54a67",
         time: "12:00",
-        content: "📅 Upcoming Salon: Ambient Soundscapes & Late Night Cinema on Saturday at 21:00 IST. RSVP in the thread."
+        content: "Upcoming Salon: Ambient Soundscapes & Late Night Cinema on Saturday at 21:00 IST. RSVP in the thread."
       }
     ]
   },

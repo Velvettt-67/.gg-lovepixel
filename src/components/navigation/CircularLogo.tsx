@@ -26,7 +26,7 @@ export const CircularLogo: React.FC<CircularLogoProps> = ({
       {/* 1. Soft Ambient Pink Glow (Complements luxury aesthetic without harsh glare) */}
       {showGlow && (
         <div
-          className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#38bdf8]/22 via-[#f472b6]/30 to-[#fb7185]/25 blur-md pointer-events-none opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
+          className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#e6c999]/30 via-[#e8a8b8]/35 to-[#d68295]/25 blur-md pointer-events-none opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-out"
           aria-hidden="true"
         />
       )}
@@ -41,9 +41,9 @@ export const CircularLogo: React.FC<CircularLogoProps> = ({
             srcSet="/assets/icons/lovepixel-icon-512.png"
             type="image/png"
           />
-          {/* Animated original dreamy pink cloud with shadowed white handwritten lettering */}
+          {/* Optimized 128px animated original dreamy pink cloud (>2x Retina sharpness for 36-56px circle) */}
           <img
-            src="/assets/icons/lovepixel-icon.gif"
+            src="/assets/icons/lovepixel-icon-128.gif"
             alt="LovePixel"
             className="w-full h-full object-cover object-center select-none transition-transform duration-500 ease-out group-hover:scale-105"
             loading="eager"

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { SITE_CONFIG } from '../../data/siteData';
 
 interface AnimatedWordmarkProps {
-  variant?: 'default' | 'light';
   className?: string;
 }
 
@@ -10,7 +9,6 @@ interface AnimatedWordmarkProps {
 let hasWordmarkMounted = false;
 
 export const AnimatedWordmark: React.FC<AnimatedWordmarkProps> = ({
-  variant: _variant = 'default',
   className = '',
 }) => {
   // Check if entrance animation should play (only on initial website load)
@@ -47,7 +45,7 @@ export const AnimatedWordmark: React.FC<AnimatedWordmarkProps> = ({
       } ${className}`}
     >
       <span
-        className={`font-display font-semibold uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[15px] sm:text-[17px] leading-none transition-all duration-300 ease-out group-hover:tracking-[0.28em] text-white drop-shadow-[0_2px_10px_rgba(247,202,213,0.3)] group-hover:text-[#fff0f4]`}
+        className="font-display font-semibold uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[15px] sm:text-[17px] leading-none transition-all duration-300 ease-out group-hover:tracking-[0.28em] text-[#2d1b22] group-hover:text-[#9c3f57]"
       >
         {SITE_CONFIG.name}
       </span>

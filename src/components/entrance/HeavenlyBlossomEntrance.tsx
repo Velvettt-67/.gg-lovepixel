@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CircularLogo } from '../navigation/CircularLogo';
 import { FallingPetalsCanvas } from './FallingPetalsCanvas';
+import { WinterSnowCanvas } from '../holiday/WinterSnowCanvas';
+import { HollySprig, MiniSnowman } from '../holiday/HolidayAccents';
+import { isHolidaySeason, getHolidayGreeting } from '../holiday/holidayUtils';
 import { MagneticButton } from '../ui/MagneticButton';
 
 interface HeavenlyBlossomEntranceProps {
@@ -19,45 +22,60 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
   const targetMouse = useRef({ x: 0, y: 0 });
   const currentMouse = useRef({ x: 0, y: 0 });
   const isEnteringRef = useRef(false);
+  const exitTimer1Ref = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const exitTimer2Ref = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     prefersReduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Graceful opening sequence: Scene fades into view with soft light
     const revealTimer = setTimeout(() => {
       setIsRevealed(true);
     }, 400);
 
-    // RAF loop for 60fps buttery smooth mouse parallax without any React re-renders
-    let rafId: number;
+    // On-demand RAF loop for buttery smooth mouse parallax (sleeps when converged)
+    let rafId: number | null = null;
     const animateParallax = () => {
-      if (!isEnteringRef.current && cameraRef.current && !prefersReduced.current) {
-        currentMouse.current.x += (targetMouse.current.x - currentMouse.current.x) * 0.06;
-        currentMouse.current.y += (targetMouse.current.y - currentMouse.current.y) * 0.06;
-
-        cameraRef.current.style.transform = `scale(1.03) translate3d(${currentMouse.current.x * -0.35}px, ${currentMouse.current.y * -0.22}px, 0)`;
+      if (isEnteringRef.current || !cameraRef.current || prefersReduced.current) {
+        rafId = null;
+        return;
       }
+
+      currentMouse.current.x += (targetMouse.current.x - currentMouse.current.x) * 0.06;
+      currentMouse.current.y += (targetMouse.current.y - currentMouse.current.y) * 0.06;
+
+      cameraRef.current.style.transform = `scale(1.03) translate3d(${(currentMouse.current.x * -0.35).toFixed(2)}px, ${(currentMouse.current.y * -0.22).toFixed(2)}px, 0)`;
+
+      const settled =
+        Math.abs(targetMouse.current.x - currentMouse.current.x) < 0.02 &&
+        Math.abs(targetMouse.current.y - currentMouse.current.y) < 0.02;
+
+      if (settled) {
+        rafId = null;
+        return;
+      }
+
       rafId = requestAnimationFrame(animateParallax);
     };
 
-    if (!prefersReduced.current) {
-      rafId = requestAnimationFrame(animateParallax);
-    }
-
     const handlePointerMove = (e: MouseEvent) => {
-      if (prefersReduced.current) return;
+      if (prefersReduced.current || isEnteringRef.current) return;
       const { innerWidth, innerHeight } = window;
       targetMouse.current = {
         x: (e.clientX / innerWidth - 0.5) * 14,
         y: (e.clientY / innerHeight - 0.5) * 8,
       };
+      if (rafId === null) {
+        rafId = requestAnimationFrame(animateParallax);
+      }
     };
 
     window.addEventListener('mousemove', handlePointerMove, { passive: true });
 
     return () => {
       clearTimeout(revealTimer);
-      cancelAnimationFrame(rafId);
+      if (exitTimer1Ref.current) clearTimeout(exitTimer1Ref.current);
+      if (exitTimer2Ref.current) clearTimeout(exitTimer2Ref.current);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', handlePointerMove);
     };
   }, []);
@@ -80,19 +98,21 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
     }
 
     // Phase 1: Archway expands, petals gust (1.25s)
-    setTimeout(() => {
+    exitTimer1Ref.current = setTimeout(() => {
       setIsTransitioningOut(true);
     }, 1250);
 
     // Phase 2: Gateway fills view with soft champagne light and seamlessly reveals homepage (1.65s)
-    setTimeout(() => {
+    exitTimer2Ref.current = setTimeout(() => {
       onEnter();
     }, 1650);
   };
 
+  const holidayActive = isHolidaySeason();
+
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-[#240e18] select-none flex items-center justify-center"
+      className="fixed inset-0 z-50 overflow-hidden bg-[#f5e7ea] select-none flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to LovePixels — Heavenly Blossom Entrance"
@@ -136,12 +156,12 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           }}
         />
 
-        {/* Soft Bubbly Sky-Blue Dawn & Cloud Light Diffusion */}
+        {/* Soft Warm Ivory & Champagne Cloud Light Diffusion */}
         <div
           className="absolute inset-0 pointer-events-none transition-opacity duration-1000 ease-out"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 22%, rgba(186, 230, 253, 0.28) 0%, rgba(224, 242, 254, 0.12) 38%, transparent 65%)',
+              'radial-gradient(ellipse at 50% 22%, rgba(252, 240, 224, 0.34) 0%, rgba(248, 226, 232, 0.16) 38%, transparent 65%)',
             opacity: isRevealed ? (isEntering ? 0.85 : 0.6) : 0.2,
           }}
         />
@@ -150,7 +170,8 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
       {/* =========================================================================
           STAGE 2: FALLING SAKURA PETALS CANVAS (WITH GUST ON ENTRY)
           ========================================================================= */}
-      <FallingPetalsCanvas isEntering={isEntering} />
+      {/* Snow during holiday season (Dec 18 – Jan 2), Sakura petals otherwise */}
+      {holidayActive ? <WinterSnowCanvas /> : <FallingPetalsCanvas isEntering={isEntering} />}
 
       {/* =========================================================================
           STAGE 3: REFINED, SOFT CANDY-LIKE ATMOSPHERIC VIGNETTE
@@ -175,19 +196,30 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         }}
       />
 
-      {/* Top Floating Glass Pill: Chill Community Tag with Liquid Glass Dark */}
+      {/* Top Floating Glass Pill */}
       <header className="absolute top-6 sm:top-8 z-30 pointer-events-auto">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full liquid-glass-dark text-[11px] sm:text-xs text-[#fceef2] tracking-[0.22em] uppercase font-medium select-none shadow-md">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-          <span>A Chill Corner To Hang Out · discord.gg/kwHcdGg2f</span>
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-transparent text-[11px] sm:text-xs text-[#2d1b22] tracking-[0.18em] uppercase font-semibold select-none" style={{ textShadow: '0 1px 10px rgba(255, 250, 248, 0.9), 0 0 2px rgba(255, 255, 255, 0.85)' }}>
+          {holidayActive ? (
+            <HollySprig size={16} />
+          ) : (
+            <span className="w-1.5 h-1.5 rounded-full bg-[#b8566d]" />
+          )}
+          <span>{holidayActive ? `${getHolidayGreeting()} · LovePixels` : 'A Chill Corner To Hang Out'}</span>
         </div>
       </header>
+
+      {/* Cute Snowman peeking softly at the bottom corner during holiday season */}
+      {holidayActive && (
+        <div className="hidden sm:block absolute bottom-6 right-8 z-30 pointer-events-none opacity-95" aria-hidden="true">
+          <MiniSnowman size={52} variant="beanie" scarfColor="#b8566d" />
+        </div>
+      )}
 
       {/* =========================================================================
           STAGE 4: CENTRAL LOVEPIXELS BRANDING, TAGLINE & TEXT-BASED ENTRANCE ACTION
           (Clean typography, no UI boxes/pills, elegant cursive brand identity)
           ========================================================================= */}
-      <main
+      <div
         className={`relative z-30 flex flex-col items-center justify-center text-center max-w-2xl px-6 transition-all duration-700 ease-out ${
           isEntering
             ? 'opacity-0 scale-95 pointer-events-none -translate-y-5'
@@ -227,40 +259,29 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
           Your Little Corner to Chill.
         </p>
 
-        {/* Clean, Text-Based Interactive Entrance Action with 21st.dev Magnetic Physics */}
+        {/* Transparent Text-Based Interactive Entrance Action (no background pill, no yellow hover line) */}
         <MagneticButton
           type="button"
           onClick={handleEnter}
           autoFocus
           strength={0.28}
           cursorText="ENTER"
-          className="group relative inline-flex items-center gap-3 py-2.5 px-5 text-xs sm:text-[13px] font-semibold tracking-[0.28em] uppercase text-[#fdf2f4] hover:text-white transition-all duration-300 ease-out active:scale-[0.97] active:opacity-85 focus:outline-none"
+          className="group relative inline-flex items-center gap-3 py-2.5 px-5 bg-transparent text-xs sm:text-[13px] font-bold tracking-[0.26em] uppercase text-[#2d1b22] hover:text-[#9c3f57] transition-all duration-300 ease-out active:scale-[0.97] active:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8566d] rounded-full"
           style={{
-            textShadow: '0 2px 10px rgba(44, 14, 24, 0.75)',
+            textShadow: '0 1px 14px rgba(255, 250, 248, 0.95), 0 0 4px rgba(255, 255, 255, 0.9)',
           }}
           data-cursor-interactive="true"
           aria-label="Enter LovePixels"
         >
-          {/* Subtle liquid glass specular light refraction on hover (No solid button container) */}
-          <span
-            className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none bg-gradient-to-r from-transparent via-white/12 to-transparent backdrop-blur-[3px] border border-white/20 shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.35)]"
-            aria-hidden="true"
-          />
-
-          <span className="relative pb-1">
+          <span className="relative">
             ENTER LOVEPIXELS
-            {/* Delicate hover underline shimmer with sky-blue and blossom-pink caustics */}
-            <span
-              className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-gradient-to-r from-[#38bdf8]/40 via-[#f8b4c8] to-transparent transition-all duration-300 ease-out group-hover:w-full opacity-0 group-hover:opacity-100"
-              aria-hidden="true"
-            />
           </span>
           <ArrowRight
-            className="w-4 h-4 text-[#f8b4c8] transition-all duration-300 ease-out group-hover:translate-x-1.5 group-hover:text-white"
-            style={{ filter: 'drop-shadow(0 1px 4px rgba(44, 14, 24, 0.6))' }}
+            className="w-4 h-4 text-[#9c3f57] transition-transform duration-300 ease-out group-hover:translate-x-1.5"
+            style={{ filter: 'drop-shadow(0 1px 6px rgba(255, 250, 248, 0.9))' }}
           />
         </MagneticButton>
-      </main>
+      </div>
 
       {/* =========================================================================
           STAGE 5: SEAMLESS PORTAL CROSS-FADE VEIL
@@ -269,7 +290,7 @@ export const HeavenlyBlossomEntrance: React.FC<HeavenlyBlossomEntranceProps> = (
         className="fixed inset-0 z-40 pointer-events-none transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.35) 0%, rgba(36, 12, 28, 0.75) 50%, #0e050f 100%)',
+            'radial-gradient(circle at 50% 50%, rgba(255, 245, 242, 0.72) 0%, rgba(248, 232, 234, 0.9) 55%, #fcf6f4 100%)',
           opacity: isTransitioningOut ? 1 : 0,
         }}
         aria-hidden="true"

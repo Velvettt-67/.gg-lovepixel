@@ -10,6 +10,22 @@ const SESSION_COOKIE_NAME = 'lp_session';
 const STATE_COOKIE_NAME = 'lp_oauth_state';
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+function getCookieBaseOptions() {
+  return {
+    httpOnly: true,
+    secure: SERVER_CONFIG.nodeEnv === 'production',
+    sameSite: 'lax' as const,
+  };
+}
+
+function timingSafeMatch(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 // Helper to get session from request cookie
 export function getSessionFromReq(req: Request): SessionRecord | null {
   const token = req.cookies?.[SESSION_COOKIE_NAME];
@@ -74,9 +90,7 @@ authRouter.get('/discord/login', (req: Request, res: Response) => {
 
   const state = crypto.randomBytes(24).toString('hex');
   res.cookie(STATE_COOKIE_NAME, state, {
-    httpOnly: true,
-    secure: SERVER_CONFIG.nodeEnv === 'production',
-    sameSite: 'lax',
+    ...getCookieBaseOptions(),
     maxAge: 10 * 60 * 1000, // 10 minutes
   });
 
@@ -95,10 +109,9 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
   const code = req.query.code as string | undefined;
   const state = req.query.state as string | undefined;
   const errorParam = req.query.error as string | undefined;
-  const errorDesc = req.query.error_description as string | undefined;
   const storedState = req.cookies?.[STATE_COOKIE_NAME];
 
-  res.clearCookie(STATE_COOKIE_NAME);
+  res.clearCookie(STATE_COOKIE_NAME, getCookieBaseOptions());
 
   // User cancelled authorization on Discord consent screen
   if (errorParam === 'access_denied') {
@@ -107,11 +120,13 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
   }
 
   if (errorParam) {
-    res.redirect(`/?auth=error&reason=${encodeURIComponent(errorParam)}&detail=${encodeURIComponent(errorDesc || '')}`);
+    console.warn(`[Security][Auth] Discord OAuth returned error: ${errorParam}`);
+    res.redirect(`/?auth=error&reason=${encodeURIComponent(errorParam)}`);
     return;
   }
 
-  if (!code || !state || state !== storedState) {
+  if (!code || !timingSafeMatch(state, storedState)) {
+    console.warn('[Security][Auth] Rejected OAuth callback due to missing code or invalid CSRF state');
     res.redirect('/?auth=error&reason=invalid_state');
     return;
   }
@@ -130,20 +145,27 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: tokenParams.toString(),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!tokenRes.ok) {
-      const err = await tokenRes.text();
-      res.redirect(`/?auth=error&reason=token_exchange_failed&detail=${encodeURIComponent(err)}`);
+      const errText = await tokenRes.text().catch(() => '');
+      console.warn(`[Security][Auth] Token exchange failed (${tokenRes.status}): ${errText.slice(0, 200)}`);
+      res.redirect('/?auth=error&reason=token_exchange_failed');
       return;
     }
 
-    const tokenData: any = await tokenRes.json();
+    const tokenData = (await tokenRes.json()) as { access_token?: string };
     const accessToken = tokenData.access_token;
+    if (!accessToken) {
+      res.redirect('/?auth=error&reason=token_exchange_failed');
+      return;
+    }
 
     // 2. Fetch User Profile
     const userRes = await fetch('https://discord.com/api/v10/users/@me', {
       headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!userRes.ok) {
@@ -151,7 +173,12 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
       return;
     }
 
-    const userData: any = await userRes.json();
+    const userData = (await userRes.json()) as {
+      id: string;
+      username: string;
+      global_name?: string | null;
+      avatar?: string | null;
+    };
     const userId = userData.id;
     const username = userData.username;
     const globalName = userData.global_name || null;
@@ -165,10 +192,13 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
     try {
       const memberRes = await fetch(
         `https://discord.com/api/v10/users/@me/guilds/${SERVER_CONFIG.guildId}/member`,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(6000),
+        }
       );
       if (memberRes.ok) {
-        const memJson: any = await memberRes.json();
+        const memJson = (await memberRes.json()) as { roles?: string[] };
         isMember = true;
         roles = memJson.roles || [];
       }
@@ -206,16 +236,15 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
     );
 
     res.cookie(SESSION_COOKIE_NAME, sessionToken, {
-      httpOnly: true,
-      secure: SERVER_CONFIG.nodeEnv === 'production',
-      sameSite: 'lax',
+      ...getCookieBaseOptions(),
       maxAge: SESSION_DURATION_MS,
     });
 
     const statusParam = isMember ? 'member' : 'non_member';
     res.redirect(`/?auth=success&status=${statusParam}`);
-  } catch (err: any) {
-    res.redirect(`/?auth=error&reason=${encodeURIComponent(err.message || 'unknown')}`);
+  } catch (err) {
+    console.error('[Security][Auth] Unexpected OAuth callback error:', err instanceof Error ? err.message : err);
+    res.redirect('/?auth=error&reason=oauth_failed');
   }
 });
 
@@ -264,6 +293,6 @@ authRouter.post('/logout', (req: Request, res: Response) => {
   if (token) {
     db.prepare('DELETE FROM sessions WHERE session_token = ?').run(token);
   }
-  res.clearCookie(SESSION_COOKIE_NAME);
+  res.clearCookie(SESSION_COOKIE_NAME, getCookieBaseOptions());
   res.json({ success: true });
 });

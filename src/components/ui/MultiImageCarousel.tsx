@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface CarouselItem {
@@ -32,26 +32,47 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
   overlayGradient = true,
   children,
 }) => {
-  const normalizedImages = images.map((img) =>
-    typeof img === 'string' ? { src: img, alt: '' } : img
+  const normalizedImages = useMemo(
+    () => images.map((img) => (typeof img === 'string' ? { src: img, alt: '' } : img)),
+    [images]
   );
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   const total = normalizedImages.length;
 
-  // Preload all images in the collection
+  // Preload all images in the collection (only when source list actually changes)
+  const preloadKey = useMemo(
+    () => normalizedImages.map((item) => item.src).join('|'),
+    [normalizedImages]
+  );
   useEffect(() => {
-    normalizedImages.forEach((item) => {
-      if (item.src) {
+    preloadKey.split('|').forEach((src) => {
+      if (src) {
         const img = new Image();
-        img.src = item.src;
+        img.src = src;
       }
     });
-  }, [normalizedImages]);
+  }, [preloadKey]);
+
+  // Pause autoplay when scrolled off-screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handleNext = useCallback(() => {
     if (total <= 1) return;
@@ -67,17 +88,15 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
     setCurrentIndex(idx);
   }, []);
 
-  // 1,000 ms auto-advancing rotation with hover pause & cleanup
+  // Auto-advancing rotation with hover, tab-hidden, & off-screen pause
   useEffect(() => {
-    if (total <= 1) return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    if (isHovered) {
+    if (total <= 1 || isHovered || !isInView || document.hidden) {
       if (timerRef.current) clearTimeout(timerRef.current);
       return;
     }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
     timerRef.current = setTimeout(() => {
       handleNext();
@@ -86,7 +105,7 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentIndex, isHovered, total, intervalMs, handleNext]);
+  }, [currentIndex, isHovered, isInView, total, intervalMs, handleNext]);
 
   // Touch swipe support
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -106,6 +125,7 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
 
   return (
     <div
+      ref={containerRef}
       className={`relative overflow-hidden select-none group ${aspectRatio} ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -178,7 +198,7 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
               }}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 idx === currentIndex
-                  ? 'w-5 bg-[#f472b6]'
+                  ? 'w-5 bg-[#f3d7a4]'
                   : 'w-1.5 bg-white/40 hover:bg-white/70'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
@@ -192,7 +212,7 @@ export const MultiImageCarousel: React.FC<MultiImageCarouselProps> = ({
         (normalizedImages[currentIndex].title || normalizedImages[currentIndex].category) && (
           <div className="absolute bottom-5 left-5 right-20 z-30 text-white pointer-events-none transition-all duration-300">
             {normalizedImages[currentIndex].category && (
-              <span className="text-[10px] uppercase tracking-widest text-[#f472b6] font-semibold block mb-0.5">
+              <span className="text-[10px] uppercase tracking-widest text-[#f3d7a4] font-semibold block mb-0.5">
                 {normalizedImages[currentIndex].category}{' '}
                 {normalizedImages[currentIndex].artist ? `• by ${normalizedImages[currentIndex].artist}` : ''}
               </span>

@@ -30,9 +30,9 @@ export const SITE_CONFIG = {
   establishedYear: "2025",
   currentYear: "2026",
   stats: {
-    membersCount: "15.4k+",
-    membersSubtext: "chill members",
-    onlineDailyAverage: "2,080+",
+    membersCount: "Live",
+    membersSubtext: "total members",
+    onlineDailyAverage: "Live",
     eventsHosted: "50+",
     eventsSubtext: "event reports verified",
     totalRewardsDistributed: "₹2,00,000+",

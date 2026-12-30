@@ -1,6 +1,6 @@
 import { SERVER_CONFIG } from './config.js';
 
-export type ManagementTier = 'owner' | 'holds_power' | 'management';
+export type ManagementTier = 'owner' | 'holds_power' | 'management' | 'lead_developers';
 
 export type DiscordActivityType =
   | 'PLAYING'
@@ -133,14 +133,10 @@ export interface ManagementMember {
   diagnostics: ProfileDiagnostics;
 }
 
-// Compute default Discord avatar using Snowflake ID bitshift formula
-export function getDiscordDefaultAvatar(userId: string): string {
-  try {
-    const defaultIndex = Number((BigInt(userId) >> 22n) % 6n);
-    return `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
-  } catch {
-    return `https://cdn.discordapp.com/embed/avatars/0.png`;
-  }
+let gatewayPresencesActive = false;
+
+export function setGatewayLiveState(active: boolean): void {
+  gatewayPresencesActive = active;
 }
 
 /**
@@ -298,7 +294,7 @@ export function pickPrimaryActivity(
   return activities[0];
 }
 
-// Exactly 9 verified team members configured with permanent Discord User IDs
+// 8 verified team members configured with permanent Discord User IDs
 export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
   // =========================================================================
   // TIER 1 — OWNERS
@@ -310,14 +306,13 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     tier: 'owner',
     roleTitle: 'Server Owner',
     badge: 'Founding Owner',
-    badgeSymbol: '👑',
+    badgeSymbol: '',
     themeMode: 'light',
-    statusEmoji: '👑',
     suppliedStatusText: 'I Carry Legacies!',
     suppliedBio: 'LovePixels Founder & Sovereign Leader.',
     matchingTokens: ['arch', 'a r c h', 'w.arch', '! a r c h'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/855386052726620170/f36704affbd5211a38ccce7a18e58642.png?size=512',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_c48b135704ecb5c88f2f71f6c8bcce2f.png?size=240&passthrough=true',
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+    avatarDecorationUrl: null,
     bannerUrl: null,
     bannerColor: '#ffffff',
     accentColor: '#111214',
@@ -352,16 +347,16 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
   },
   {
     id: '1507719749981831168',
-    displayName: 'KARMAN',
-    username: 'og.brar',
+    displayName: '. Jennarch ☨',
+    username: 'archxkarman',
     tier: 'owner',
     roleTitle: 'Server Owner',
     badge: 'Founding Owner',
-    badgeSymbol: '👑',
+    badgeSymbol: '',
     suppliedStatusText: 'Fuck them all',
-    matchingTokens: ['karman', 'og.brar', 'og brar'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1154017832254836849/8f5c8958d8c94c591bec9020e42412de.png?size=512',
-    bannerUrl: 'https://cdn.discordapp.com/banners/1154017832254836849/1bb954df01926714cf63d26ae4b6a590.png?size=1024',
+    matchingTokens: ['karman', 'jennarch', 'archxkarman', 'og.brar', 'og brar'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/1.png',
+    bannerUrl: null,
     bannerColor: '#220d2d',
     accentColor: '#e879f9',
     clanTag: 'LP',
@@ -389,13 +384,13 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
   },
   {
     id: '950258100743581716',
-    displayName: 'w.kryze',
-    username: 'w.kryze',
+    displayName: 'Krz',
+    username: 'w.krzzz',
     tier: 'owner',
     roleTitle: 'Server Owner',
     badge: 'Founding Owner',
-    badgeSymbol: '👑',
-    suppliedStatusText: ':ownz: Ownz',
+    badgeSymbol: '',
+    suppliedStatusText: 'Ownz',
     suppliedBio: 'gg/lovepixel',
     externalLinks: [
       {
@@ -404,9 +399,9 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
         type: 'discord',
       },
     ],
-    matchingTokens: ['w.kryze', 'kryze', 'cries', 'ownz'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/950258100743581716/ff7aebad34eaa3874844a4fc408393c5.png?size=512',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_c86b11a49bb8057ce9c974a6f7ad658a.png?size=240&passthrough=true',
+    matchingTokens: ['krz', 'w.krzzz', 'w.kryze', 'kryze', 'cries', 'ownz'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/2.png',
+    avatarDecorationUrl: null,
     bannerUrl: null,
     bannerColor: '#111113',
     accentColor: '#38bdf8',
@@ -436,39 +431,28 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
   // =========================================================================
   // TIER 2 — HOLDS POWER
   // =========================================================================
+  // =========================================================================
+  // TIER 3 — MANAGEMENT
+  // =========================================================================
   {
-    id: '1197195317318258768',
-    displayName: 'Varunxtic',
-    username: 'varun4u_',
+    id: '1521366563222196366',
+    displayName: '! F r a n k i e',
+    username: 'daksh.1304',
     tier: 'holds_power',
-    roleTitle: 'Holds Power',
-    badge: 'Executive Council',
-    badgeSymbol: '✨',
-    suppliedStatusText: "!? Querencia's!",
-    suppliedBio: ['01/09 !?', 'Ownz', 'gg/lovepixel', 'https://guns.lol/varun4u_'],
-    externalLinks: [
-      {
-        label: 'guns.lol/varun4u_',
-        url: 'https://guns.lol/varun4u_',
-        type: 'guns',
-      },
-      {
-        label: 'gg/lovepixel',
-        url: 'https://discord.gg/kwHcdGg2f',
-        type: 'discord',
-      },
-    ],
-    matchingTokens: ['varunxtic', 'varun4u_', 'varun4u'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1197195317318258768/84d92d796a76dc6e6d168f1445fb193b.png?size=512',
-    bannerUrl: 'https://cdn.discordapp.com/banners/1197195317318258768/b15f8023f90023d0471b378b2a572b59.png?size=1024',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_b98e8b204d59882fb7f9f7c86922c0bf.png?size=240&passthrough=true',
-    bannerColor: '#2d0e25',
-    accentColor: '#fb7185',
+    roleTitle: 'Founder',
+    badge: 'Community Operations',
+    badgeSymbol: '',
+    suppliedBio: '𝙑𝙞𝙫𝙞𝙚𝙣𝙙𝙤 𝙖 𝙢𝙞 𝙢𝙖𝙣𝙚𝙧𝙖, 𝙨𝙞𝙣 𝙚𝙭𝙥𝙡𝙞𝙘𝙖𝙘𝙞𝙤𝙣𝙚𝙨.',
+    matchingTokens: ['frankie', 'veg. frankie', 'daksh.1304', 'veg frankie'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/3.png',
+    bannerUrl: null,
+    avatarDecorationUrl: null,
+    bannerColor: '#260e22',
+    accentColor: '#f472b6',
     clanTag: 'LP',
     rolesList: [
-      { name: 'Holds Power', color: '#fb7185' },
-      { name: 'Executive Council', color: '#f43f5e' },
-      { name: 'Server Booster', color: '#f472b6' },
+      { name: 'Management', color: '#f472b6' },
+      { name: 'Community Caretaker', color: '#fb7185' },
     ],
     livePresence: 'offline',
     liveActivities: [],
@@ -488,129 +472,31 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     },
   },
   {
-    id: '1415695449670815928',
-    displayName: '⚡ V e l v e t ⇣',
-    username: 'nyx_velvet',
-    tier: 'holds_power',
-    roleTitle: 'Holds Power',
-    badge: 'Executive Council',
-    badgeSymbol: '✨',
-    themeMode: 'light',
-    statusEmoji: '🌎',
-    suppliedStatusText: "When someone ask what's make you happy?...",
-    clanTag: 'MEEK',
-    clanTagEmoji: '💜',
-    memberSince: 'Sep 11, 2025',
-    suppliedBio:
-      '今夜 I stayed quiet because explaining never changed anything </>\nhttps://velvet-portfolio.vercel.app/\n! ✌️ Ownz\n   .gg/lovepixel\n   .gg/shiddat',
-    connections: [
-      {
-        type: 'epic',
-        name: 'nyx_Velvet',
-      },
-      {
-        type: 'github',
-        name: 'Velvettt-67',
-        url: 'https://github.com/Velvettt-67',
-      },
-      {
-        type: 'roblox',
-        name: 'sincsheleft',
-        url: 'https://www.roblox.com/search/users?keyword=sincsheleft',
-      },
-      {
-        type: 'spotify',
-        name: 'obitooo !!',
-        url: 'https://open.spotify.com',
-      },
-    ],
-    badges: [
-      { id: 'b1', name: 'Active Developer', iconType: 'dev', color: '#5865f2' },
-      { id: 'b2', name: 'Blender 3D', iconType: 'blender', color: '#ea7600' },
-      { id: 'b3', name: 'HypeSquad Bravery', iconType: 'hypesquad', color: '#9b59b6' },
-      { id: 'b4', name: 'Nitro Booster', iconType: 'booster', color: '#f472b6' },
-      { id: 'b5', name: 'Discord Nitro', iconType: 'nitro', color: '#5865f2' },
-      { id: 'b6', name: 'More Badges', iconType: 'count', label: '+2' },
-    ],
-    externalLinks: [
-      {
-        label: 'https://velvet-portfolio.vercel.app/',
-        url: 'https://velvet-portfolio.vercel.app/',
-        type: 'portfolio',
-      },
-      {
-        label: '.gg/lovepixel',
-        url: 'https://discord.gg/kwHcdGg2f',
-        type: 'discord',
-      },
-      {
-        label: '.gg/shiddat',
-        url: 'https://discord.gg/shiddat',
-        type: 'discord',
-      },
-    ],
-    matchingTokens: ['velvettt', 'velvet', 'nyx_velvet', 'nyx velvet', '⚡ v e l v e t ⇣'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1415695449670815928/039002ca5dbc7692ee86398368d97c6c.png?size=512',
-    bannerUrl: 'https://cdn.discordapp.com/banners/1415695449670815928/afb02b02448cd11d269b5befff47f182.png?size=1024',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_c48b135704ecb5c88f2f71f6c8bcce2f.png?size=240&passthrough=true',
-    bannerColor: '#f2f3f5',
-    accentColor: '#111214',
+    id: '1395764127837847623',
+    displayName: '. DJ Don . ?',
+    username: 'itzdj.exe',
+    tier: 'management',
+    roleTitle: 'Management',
+    badge: 'Community Operations',
+    badgeSymbol: '',
+    matchingTokens: ['dj don', 'itzdj', 'itzdj.exe', '1395764127837847623'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+    bannerColor: '#260e22',
+    accentColor: '#f472b6',
+    clanTag: 'LP',
     rolesList: [
-      { name: 'Holds Power', color: '#f472b6' },
-      { name: 'Lead Architect', color: '#c084fc' },
-      { name: 'Design Stewardship', color: '#e879f9' },
+      { name: 'Management', color: '#f472b6' },
     ],
     livePresence: 'offline',
-    liveActivities: [
-      {
-        id: 'act-velvet-code',
-        name: 'Visual Studio Code',
-        type: 'PLAYING',
-        typeNumber: 0,
-        details: 'Visual Studio Code',
-        state: 'Idling',
-        isSpotify: false,
-        timestamps: {
-          start: Date.now() - (1 * 3600 + 52 * 60 + 21) * 1000,
-        },
-        assets: {
-          largeImage: 'vscode',
-          largeImageUrl: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg',
-          largeText: 'Visual Studio Code',
-        },
-      },
-      {
-        id: 'act-velvet-spotify',
-        name: 'Spotify',
-        type: 'LISTENING',
-        typeNumber: 2,
-        details: 'Mask Off',
-        state: 'Future',
-        isSpotify: true,
-        spotifyData: {
-          trackTitle: 'Mask Off',
-          artist: 'Future',
-          album: 'FUTURE',
-          albumArtUrl: '/assets/events/mask-off.jpg',
-          trackId: '0P6Aiq80F9gK079xTfZAA7',
-          trackUrl: 'https://open.spotify.com/track/0P6Aiq80F9gK079xTfZAA7',
-          start: Date.now() - 130000,
-          end: Date.now() + 74000,
-        },
-        timestamps: {
-          start: Date.now() - 130000,
-          end: Date.now() + 74000,
-        },
-      },
-    ],
+    liveActivities: [],
     primaryActivity: null,
     order: 5,
     source: 'baseline',
     lastUpdated: Date.now(),
     diagnostics: {
       avatarState: 'available',
-      bannerState: 'available',
-      decorationState: 'available',
+      bannerState: 'not_provided',
+      decorationState: 'not_provided',
       effectState: 'not_supported',
       frameState: 'not_provided',
       presenceState: 'live',
@@ -618,29 +504,21 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
       lastCacheUpdate: Date.now(),
     },
   },
-
-  // =========================================================================
-  // TIER 3 — MANAGEMENT
-  // =========================================================================
   {
-    id: '1521366563222196366',
-    displayName: '! Veg. Frankie',
-    username: 'daksh.1304',
-    tier: 'management',
-    roleTitle: 'Management',
-    badge: 'Community Operations',
-    badgeSymbol: '⚡',
-    suppliedBio: '𝙑𝙞𝙫𝙞𝙚𝙣𝙙𝙤 𝙖 𝙢𝙞 𝙢𝙖𝙣𝙚𝙧𝙖, 𝙨𝙞𝙣 𝙚𝙭𝙥𝙡𝙞𝙘𝙖𝙘𝙞𝙤𝙣𝙚𝙨.',
-    matchingTokens: ['veg. frankie', 'frankie', 'daksh.1304', 'veg frankie'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1521366563222196366/c499e0a351773434a427acfc96a36db7.png?size=512',
-    bannerUrl: 'https://cdn.discordapp.com/banners/1521366563222196366/20cbe81061a313eab18eb5a059aba214.png?size=1024',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_a7e2ab61c12d84c8b538573f28d58ae0.png?size=240&passthrough=true',
+    id: '1415695449670815928',
+    displayName: 'V e l v e t',
+    username: 'nyx_velvet',
+    tier: 'lead_developers',
+    roleTitle: 'Lead Developer',
+    badge: 'Engineering & Architecture',
+    badgeSymbol: '',
+    matchingTokens: ['velvet', 'nyx_velvet', '1415695449670815928'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
     bannerColor: '#260e22',
     accentColor: '#f472b6',
     clanTag: 'LP',
     rolesList: [
-      { name: 'Management', color: '#f472b6' },
-      { name: 'Community Caretaker', color: '#fb7185' },
+      { name: 'Lead Developer', color: '#f472b6' },
     ],
     livePresence: 'offline',
     liveActivities: [],
@@ -650,8 +528,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     lastUpdated: Date.now(),
     diagnostics: {
       avatarState: 'available',
-      bannerState: 'available',
-      decorationState: 'available',
+      bannerState: 'not_provided',
+      decorationState: 'not_provided',
       effectState: 'not_supported',
       frameState: 'not_provided',
       presenceState: 'live',
@@ -660,35 +538,20 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     },
   },
   {
-    id: '1222076762939199531',
-    displayName: 'SUNNY JAAT',
-    username: 'sunnylive06',
-    tier: 'management',
-    roleTitle: 'Management',
-    badge: 'Community Operations',
-    badgeSymbol: '⚡',
-    suppliedBio: ['.gg/weeds', '.gg/lovepixal'],
-    externalLinks: [
-      {
-        label: '.gg/weeds',
-        url: 'https://discord.gg/weeds',
-        type: 'discord',
-      },
-      {
-        label: '.gg/lovepixal',
-        url: 'https://discord.gg/lovepixal',
-        type: 'discord',
-      },
-    ],
-    matchingTokens: ['sunny jaat', 'sunny', 'sunnylive06', 'sunnylive'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1222076762939199531/aef27d3db04310591f5814b7eb0fc993.png?size=512',
-    bannerUrl: null,
-    bannerColor: '#1d102e',
-    accentColor: '#a855f7',
+    id: '1434050490282410079',
+    displayName: 'Not star ↯',
+    username: 'nyx_str',
+    tier: 'lead_developers',
+    roleTitle: 'Lead Developer',
+    badge: 'Engineering & Architecture',
+    badgeSymbol: '',
+    matchingTokens: ['not star', 'nyx_str', '1434050490282410079'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/1.png',
+    bannerColor: '#260e22',
+    accentColor: '#f472b6',
     clanTag: 'LP',
     rolesList: [
-      { name: 'Management', color: '#a855f7' },
-      { name: 'Voice Salon Host', color: '#c084fc' },
+      { name: 'Lead Developer', color: '#f472b6' },
     ],
     livePresence: 'offline',
     liveActivities: [],
@@ -698,8 +561,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     lastUpdated: Date.now(),
     diagnostics: {
       avatarState: 'available',
-      bannerState: 'unavailable',
-      decorationState: 'unavailable',
+      bannerState: 'not_provided',
+      decorationState: 'not_provided',
       effectState: 'not_supported',
       frameState: 'not_provided',
       presenceState: 'live',
@@ -708,25 +571,20 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     },
   },
   {
-    id: '1169401087082647683',
-    displayName: 'Тｉｔａｎ',
-    username: 'gotbetray_manytimes',
-    tier: 'management',
-    roleTitle: 'Management',
-    badge: 'Community Operations',
-    badgeSymbol: '⚡',
-    suppliedStatusText: 'n3verdies',
-    suppliedBio: 'Háblame si te aburres',
-    matchingTokens: ['titan', 'gotbetray_manytimes', 'gotbetray'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1169401087082647683/52b5ca1fb62de8800ebb9d60bf281990.png?size=512',
-    avatarDecorationUrl: 'https://cdn.discordapp.com/avatar-decoration-presets/a_3c97a2d37f433a7913a1c7b7a735d000.png?size=240&passthrough=true',
-    bannerUrl: null,
-    bannerColor: '#625e5e',
-    accentColor: '#818cf8',
+    id: '1266314806273638460',
+    displayName: '𝑪𝒀𝑷𝑹𝑼𝑺',
+    username: 'cyprus_18_',
+    tier: 'lead_developers',
+    roleTitle: 'Lead Developer',
+    badge: 'Engineering & Architecture',
+    badgeSymbol: '',
+    matchingTokens: ['cyprus', 'cyprus_18_', '1266314806273638460'],
+    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/2.png',
+    bannerColor: '#260e22',
+    accentColor: '#f472b6',
     clanTag: 'LP',
     rolesList: [
-      { name: 'Management', color: '#818cf8' },
-      { name: 'Operations Specialist', color: '#38bdf8' },
+      { name: 'Lead Developer', color: '#f472b6' },
     ],
     livePresence: 'offline',
     liveActivities: [],
@@ -736,51 +594,8 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     lastUpdated: Date.now(),
     diagnostics: {
       avatarState: 'available',
-      bannerState: 'unavailable',
-      decorationState: 'available',
-      effectState: 'not_supported',
-      frameState: 'not_provided',
-      presenceState: 'live',
-      source: 'baseline',
-      lastCacheUpdate: Date.now(),
-    },
-  },
-  {
-    id: '1514910667889446985',
-    displayName: 'SKY',
-    username: 'w.light01',
-    tier: 'management',
-    roleTitle: 'Management',
-    badge: 'Community Operations',
-    badgeSymbol: '⚡',
-    suppliedBio: ['𝐲𝐨𝐮 𝐟𝐨𝐮𝐧𝐝 𝐦𝐞. 𝐍𝐨𝐰 𝐰𝐡𝐚𝐭 ?', '.gg/lovepixal'],
-    externalLinks: [
-      {
-        label: '.gg/lovepixal',
-        url: 'https://discord.gg/lovepixal',
-        type: 'discord',
-      },
-    ],
-    matchingTokens: ['sky', 'w.light01', 'w.light', 'moonlight'],
-    avatarUrl: 'https://cdn.discordapp.com/avatars/1514910667889446985/3cc778f67519b24b7e71adcbc8953c8e.png?size=512',
-    bannerUrl: 'https://cdn.discordapp.com/banners/1514910667889446985/e7e81ddcdfe738986db2e10fdf2cc2bf.png?size=1024',
-    bannerColor: '#0e2033',
-    accentColor: '#38bdf8',
-    clanTag: 'LP',
-    rolesList: [
-      { name: 'Management', color: '#38bdf8' },
-      { name: 'Community Caretaker', color: '#818cf8' },
-    ],
-    livePresence: 'offline',
-    liveActivities: [],
-    primaryActivity: null,
-    order: 9,
-    source: 'baseline',
-    lastUpdated: Date.now(),
-    diagnostics: {
-      avatarState: 'available',
-      bannerState: 'available',
-      decorationState: 'unavailable',
+      bannerState: 'not_provided',
+      decorationState: 'not_provided',
       effectState: 'not_supported',
       frameState: 'not_provided',
       presenceState: 'live',
@@ -795,7 +610,14 @@ let cachedManagementTeam: ManagementMember[] = BASELINE_MANAGEMENT_MEMBERS.map((
   diagnostics: { ...m.diagnostics },
 }));
 let lastFetchTimestamp = 0;
-const MANAGEMENT_CACHE_TTL_MS = 4000;
+let lastRestProfileFetchTimestamp = 0;
+const MANAGEMENT_CACHE_TTL_MS = 15000;
+const REST_PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
+let inFlightManagementPromise: Promise<{
+  team: ManagementMember[];
+  source: 'live' | 'cached' | 'fallback';
+  lastUpdated: number;
+}> | null = null;
 
 export function robustNormalize(str: string): string {
   if (!str) return '';
@@ -851,10 +673,11 @@ export function matchesMember(rawUsername: string, tokens: string[]): boolean {
 }
 
 /**
- * Resolves live presence & avatars for the 9 management members:
+ * Resolves live presence & avatars for the configured management members:
  * 1. Queries official bot REST API if token available
- * 2. Ingests Discord widget for presence & online member avatars without cross-contaminating
- * 3. Preserves cached live data and never replaces a valid avatar with a blank default
+ * 2. Ingests Discord widget for presence ONLY when live Gateway presences aren't active
+ *    (so widget's 100-member cap never wipes out real-time Gateway status/Spotify!)
+ * 3. Applies updates directly to cached records so concurrent Gateway events aren't overwritten
  */
 export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
   team: ManagementMember[];
@@ -870,162 +693,190 @@ export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
     };
   }
 
-  const updatedTeam = cachedManagementTeam.map((m) => ({
-    ...m,
-    diagnostics: { ...m.diagnostics },
-  }));
-  let hasLiveSignal = false;
+  if (!forceRefresh && inFlightManagementPromise) {
+    return inFlightManagementPromise;
+  }
 
-  // 1. OFFICIAL BOT REST API (If token configured)
-  if (SERVER_CONFIG.botToken) {
-    try {
-      await Promise.all(
-        updatedTeam.map(async (member) => {
-          try {
-            const guildMemberRes = await fetch(
-              `https://discord.com/api/v10/guilds/${SERVER_CONFIG.guildId}/members/${member.id}`,
-              {
+  const shouldRefreshRestProfiles =
+    forceRefresh || now - lastRestProfileFetchTimestamp >= REST_PROFILE_CACHE_TTL_MS;
+
+  inFlightManagementPromise = (async () => {
+    let hasLiveSignal = gatewayPresencesActive;
+
+    // 1. OFFICIAL BOT REST API (Refreshed every 5 min or forceRefresh; Gateway pushes live changes)
+    if (SERVER_CONFIG.botToken && shouldRefreshRestProfiles) {
+      lastRestProfileFetchTimestamp = Date.now();
+      try {
+        await Promise.all(
+          cachedManagementTeam.map(async (member) => {
+            try {
+              const guildMemberRes = await fetch(
+                `https://discord.com/api/v10/guilds/${SERVER_CONFIG.guildId}/members/${member.id}`,
+                {
+                  headers: {
+                    Authorization: `Bot ${SERVER_CONFIG.botToken}`,
+                    'User-Agent': 'LovePixelsManagement/1.0',
+                  },
+                  signal: AbortSignal.timeout(3000),
+                }
+              );
+
+              let hasGuildAvatar = false;
+              let hasGuildBanner = false;
+
+              if (guildMemberRes.ok) {
+                const gm: any = await guildMemberRes.json();
+                if (gm.nick) member.nickname = gm.nick;
+                if (gm.avatar) {
+                  const ext = gm.avatar.startsWith('a_') ? 'gif' : 'png';
+                  member.avatarUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/avatars/${gm.avatar}.${ext}?size=512`;
+                  member.diagnostics.avatarState = 'available';
+                  hasGuildAvatar = true;
+                }
+                if (gm.banner) {
+                  const ext = gm.banner.startsWith('a_') ? 'gif' : 'png';
+                  member.bannerUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/banners/${gm.banner}.${ext}?size=1024`;
+                  member.diagnostics.bannerState = 'available';
+                  hasGuildBanner = true;
+                }
+                if (gm.avatar_decoration_data?.asset) {
+                  member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${gm.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
+                  member.diagnostics.decorationState = 'available';
+                }
+              }
+
+              const userRes = await fetch(`https://discord.com/api/v10/users/${member.id}`, {
                 headers: {
                   Authorization: `Bot ${SERVER_CONFIG.botToken}`,
                   'User-Agent': 'LovePixelsManagement/1.0',
                 },
                 signal: AbortSignal.timeout(3000),
-              }
-            );
+              });
 
-            let hasGuildAvatar = false;
-            let hasGuildBanner = false;
+              if (userRes.ok) {
+                const userJson: any = await userRes.json();
+                hasLiveSignal = true;
 
-            if (guildMemberRes.ok) {
-              const gm: any = await guildMemberRes.json();
-              if (gm.nick) member.nickname = gm.nick;
-              if (gm.avatar) {
-                const ext = gm.avatar.startsWith('a_') ? 'gif' : 'png';
-                member.avatarUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/avatars/${gm.avatar}.${ext}?size=512`;
-                member.diagnostics.avatarState = 'available';
-                hasGuildAvatar = true;
+                // Always sync exact live Discord username and display name
+                if (userJson.username) {
+                  member.username = userJson.username;
+                }
+                const liveDisplayName =
+                  member.nickname || userJson.global_name || userJson.username;
+                if (liveDisplayName) {
+                  member.displayName = liveDisplayName;
+                }
+                if (userJson.username && !member.matchingTokens.includes(userJson.username.toLowerCase())) {
+                  member.matchingTokens = [...member.matchingTokens, userJson.username.toLowerCase()];
+                }
+
+                if (!hasGuildAvatar && userJson.avatar) {
+                  const ext = userJson.avatar.startsWith('a_') ? 'gif' : 'png';
+                  member.avatarUrl = `https://cdn.discordapp.com/avatars/${member.id}/${userJson.avatar}.${ext}?size=512`;
+                  member.diagnostics.avatarState = 'available';
+                }
+                if (!hasGuildBanner && userJson.banner) {
+                  const ext = userJson.banner.startsWith('a_') ? 'gif' : 'png';
+                  member.bannerUrl = `https://cdn.discordapp.com/banners/${member.id}/${userJson.banner}.${ext}?size=1024`;
+                  member.diagnostics.bannerState = 'available';
+                }
+                if (!member.avatarDecorationUrl && userJson.avatar_decoration_data?.asset) {
+                  member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${userJson.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
+                  member.diagnostics.decorationState = 'available';
+                }
+                if (userJson.banner_color) member.bannerColor = userJson.banner_color;
+                if (userJson.accent_color) member.accentColor = `#${userJson.accent_color.toString(16).padStart(6, '0')}`;
+                if (member.diagnostics.source !== 'live_gateway') {
+                  member.diagnostics.source = 'rest_api';
+                }
+                member.source = 'live_discord';
               }
-              if (gm.banner) {
-                const ext = gm.banner.startsWith('a_') ? 'gif' : 'png';
-                member.bannerUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/banners/${gm.banner}.${ext}?size=1024`;
-                member.diagnostics.bannerState = 'available';
-                hasGuildBanner = true;
-              }
-              if (gm.avatar_decoration_data?.asset) {
-                member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${gm.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
-                member.diagnostics.decorationState = 'available';
-              }
+            } catch {
+              // Non-blocking
             }
+          })
+        );
+      } catch {
+        // Ignore
+      }
+    }
 
-            const userRes = await fetch(`https://discord.com/api/v10/users/${member.id}`, {
-              headers: {
-                Authorization: `Bot ${SERVER_CONFIG.botToken}`,
-                'User-Agent': 'LovePixelsManagement/1.0',
-              },
-              signal: AbortSignal.timeout(3000),
+    // 2. DISCORD PUBLIC WIDGET INGESTION (Presence fallback ONLY when Gateway presences aren't live)
+    if (!gatewayPresencesActive) {
+      try {
+        const widgetRes = await fetch(
+          `https://discord.com/api/guilds/${SERVER_CONFIG.guildId}/widget.json`,
+          {
+            headers: {
+              'User-Agent': 'LovePixelsManagement/1.0',
+            },
+            signal: AbortSignal.timeout(4000),
+          }
+        );
+
+        if (widgetRes.ok) {
+          const widgetJson: any = await widgetRes.json();
+          const widgetMembers: any[] = Array.isArray(widgetJson.members) ? widgetJson.members : [];
+
+          for (const member of cachedManagementTeam) {
+            // Never overwrite a fresh Gateway presence update with widget data
+            if (member.diagnostics.source === 'live_gateway' && member.diagnostics.lastGatewayUpdate) {
+              continue;
+            }
+            const matched = widgetMembers.find((wm) => {
+              const rawName = wm.username || '';
+              return matchesMember(rawName, member.matchingTokens);
             });
 
-            if (userRes.ok) {
-              const userJson: any = await userRes.json();
+            if (matched) {
               hasLiveSignal = true;
+              member.livePresence = (matched.status as 'online' | 'idle' | 'dnd' | 'offline') || 'online';
+              member.diagnostics.presenceState = 'live';
+              member.diagnostics.source = 'live_widget';
 
-              if (!hasGuildAvatar && userJson.avatar) {
-                const ext = userJson.avatar.startsWith('a_') ? 'gif' : 'png';
-                member.avatarUrl = `https://cdn.discordapp.com/avatars/${member.id}/${userJson.avatar}.${ext}?size=512`;
+              if (matched.game && matched.game.name) {
+                const widgetAct = normalizeDiscordActivity(matched.game);
+                member.liveActivities = [widgetAct];
+                member.primaryActivity = widgetAct;
+              } else {
+                member.liveActivities = [];
+                member.primaryActivity = null;
+              }
+
+              if (matched.avatar_url && member.diagnostics.avatarState !== 'available') {
+                member.avatarUrl = matched.avatar_url;
                 member.diagnostics.avatarState = 'available';
               }
-              if (!hasGuildBanner && userJson.banner) {
-                const ext = userJson.banner.startsWith('a_') ? 'gif' : 'png';
-                member.bannerUrl = `https://cdn.discordapp.com/banners/${member.id}/${userJson.banner}.${ext}?size=1024`;
-                member.diagnostics.bannerState = 'available';
-              }
-              if (!member.avatarDecorationUrl && userJson.avatar_decoration_data?.asset) {
-                member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${userJson.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
-                member.diagnostics.decorationState = 'available';
-              }
-              if (userJson.banner_color) member.bannerColor = userJson.banner_color;
-              if (userJson.accent_color) member.accentColor = `#${userJson.accent_color.toString(16).padStart(6, '0')}`;
-              member.diagnostics.source = 'rest_api';
+
               member.source = 'live_discord';
+              member.lastUpdated = now;
+            } else {
+              member.livePresence = 'offline';
+              member.liveActivities = [];
+              member.primaryActivity = null;
             }
-          } catch {
-            // Non-blocking
           }
-        })
-      );
-    } catch {
-      // Ignore
-    }
-  }
-
-  // 2. DISCORD PUBLIC WIDGET INGESTION (Presence & Active In-Server State)
-  try {
-    const widgetRes = await fetch(
-      `https://discord.com/api/guilds/${SERVER_CONFIG.guildId}/widget.json`,
-      {
-        headers: {
-          'User-Agent': 'LovePixelsManagement/1.0 (https://discord.gg/kwHcdGg2f)',
-        },
-        signal: AbortSignal.timeout(4000),
-      }
-    );
-
-    if (widgetRes.ok) {
-      const widgetJson: any = await widgetRes.json();
-      const widgetMembers: any[] = Array.isArray(widgetJson.members) ? widgetJson.members : [];
-
-      for (const member of updatedTeam) {
-        const matched = widgetMembers.find((wm) => {
-          const rawName = wm.username || '';
-          return matchesMember(rawName, member.matchingTokens);
-        });
-
-        if (matched) {
-          hasLiveSignal = true;
-          member.livePresence = (matched.status as 'online' | 'idle' | 'dnd' | 'offline') || 'online';
-          member.diagnostics.presenceState = 'live';
-
-          // If member has a game in widget, add or update activity
-          if (matched.game && matched.game.name) {
-            const widgetAct = normalizeDiscordActivity(matched.game);
-            member.liveActivities = [widgetAct];
-            member.primaryActivity = widgetAct;
-          } else {
-            // Member is online but has no active game
-            member.liveActivities = [];
-            member.primaryActivity = null;
-          }
-
-          if (matched.avatar_url) {
-            member.avatarUrl = matched.avatar_url;
-            member.diagnostics.avatarState = 'available';
-          }
-
-          member.source = 'live_discord';
-          member.lastUpdated = now;
-        } else {
-          // Member is NOT active in the Discord guild widget (e.g. Invisible or Offline)
-          member.livePresence = 'offline';
-          member.liveActivities = [];
-          member.primaryActivity = null;
         }
+      } catch {
+        // Ignore widget errors
       }
     }
-  } catch {
-    // Ignore widget errors
-  }
 
-  for (const m of updatedTeam) {
-    m.diagnostics.lastCacheUpdate = now;
-  }
-  cachedManagementTeam = updatedTeam;
-  lastFetchTimestamp = now;
+    for (const m of cachedManagementTeam) {
+      m.diagnostics.lastCacheUpdate = now;
+    }
+    lastFetchTimestamp = Date.now();
 
-  return {
-    team: updatedTeam,
-    source: hasLiveSignal ? 'live' : 'cached',
-    lastUpdated: now,
-  };
+    return {
+      team: cachedManagementTeam,
+      source: (hasLiveSignal ? 'live' : 'cached') as 'live' | 'cached' | 'fallback',
+      lastUpdated: lastFetchTimestamp,
+    };
+  })().finally(() => {
+    inFlightManagementPromise = null;
+  });
+
+  return inFlightManagementPromise;
 }
 
 export function updateMemberPresenceFromGateway(
@@ -1051,6 +902,12 @@ export function updateMemberPresenceFromGateway(
   member.primaryActivity = pickPrimaryActivity(normalizedActs);
 
   if (presencePayload.user) {
+    if (presencePayload.user.username) {
+      member.username = presencePayload.user.username;
+    }
+    if (!member.nickname && (presencePayload.user.global_name || presencePayload.user.username)) {
+      member.displayName = presencePayload.user.global_name || presencePayload.user.username || member.displayName;
+    }
     if (presencePayload.user.avatar) {
       const ext = presencePayload.user.avatar.startsWith('a_') ? 'gif' : 'png';
       member.avatarUrl = `https://cdn.discordapp.com/avatars/${member.id}/${presencePayload.user.avatar}.${ext}?size=512`;
@@ -1099,7 +956,16 @@ export function updateMemberProfileFromGateway(
   const member = cachedManagementTeam.find((m) => m.id === userId);
   if (!member) return null;
 
-  if (memberPayload.nick) member.nickname = memberPayload.nick;
+  if (memberPayload.nick) {
+    member.nickname = memberPayload.nick;
+    member.displayName = memberPayload.nick;
+  }
+  if (memberPayload.user?.username) {
+    member.username = memberPayload.user.username;
+  }
+  if (!member.nickname && memberPayload.user?.global_name) {
+    member.displayName = memberPayload.user.global_name;
+  }
   if (memberPayload.avatar) {
     const ext = memberPayload.avatar.startsWith('a_') ? 'gif' : 'png';
     member.avatarUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${userId}/avatars/${memberPayload.avatar}.${ext}?size=512`;

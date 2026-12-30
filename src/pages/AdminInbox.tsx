@@ -161,7 +161,7 @@ export const AdminInbox: React.FC = () => {
   if (isAuthLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center pt-32 pb-20">
-        <div className="w-8 h-8 rounded-full border-2 border-[#b54a67] border-t-transparent animate-spin mb-3" />
+        <div className="w-8 h-8 rounded-full border-2 border-[#b8566d] border-t-transparent animate-spin mb-3" />
       </div>
     );
   }
@@ -170,18 +170,18 @@ export const AdminInbox: React.FC = () => {
   if (!isAuthenticated || !isAdmin) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center pt-32 pb-20 px-4">
-        <div className="max-w-md w-full p-8 rounded-[32px] bg-[#240e18] border border-rose-500/30 text-center shadow-2xl">
-          <div className="w-14 h-14 rounded-full bg-rose-950/80 text-rose-300 flex items-center justify-center mx-auto mb-4 border border-rose-600/30">
+        <div className="max-w-md w-full p-8 rounded-[32px] bg-[#fcf6f4] border border-[#e6cfd4] text-center shadow-xl">
+          <div className="w-14 h-14 rounded-full bg-[#f8dfe4] text-[#9c3f57] flex items-center justify-center mx-auto mb-4 border border-[#e6b3bf]">
             <ShieldAlert className="w-7 h-7" />
           </div>
-          <h2 className="font-display text-2xl text-white mb-2">Access Restricted</h2>
-          <p className="font-editorial text-sm text-[#fcd9e2]/80 mb-6 leading-relaxed">
-            The LovePixels Support Inbox is restricted to authorized server administrators and owner accounts configured in <code className="bg-white/10 px-1.5 py-0.5 rounded text-white font-mono">ADMIN_DISCORD_IDS</code>.
+          <h2 className="font-display text-2xl text-[#2d1b22] mb-2">Access Restricted</h2>
+          <p className="font-editorial text-sm text-[#5c434d] mb-6 leading-relaxed">
+            The LovePixels Support Inbox is restricted to authorized server administrators and owner accounts configured in <code className="bg-[#f1e3e6] px-1.5 py-0.5 rounded text-[#2d1b22] font-mono">ADMIN_DISCORD_IDS</code>.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <NavLink
               to="/"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-[#b54a67] hover:bg-[#9a3b54] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-[#b8566d] hover:bg-[#9c3f57] transition-all"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Return Home</span>
@@ -195,15 +195,15 @@ export const AdminInbox: React.FC = () => {
   return (
     <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-white/10 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#e8d6da] gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-rose text-[11px] font-bold uppercase tracking-widest text-[#f472b6] mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass-rose text-[11px] font-bold uppercase tracking-widest text-[#9c3f57] mb-2">
             <span>Staff Administration</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl text-[#fdf2f4]">
+          <h1 className="font-display text-3xl sm:text-4xl text-[#2d1b22]">
             Support & Inquiry Inbox
           </h1>
-          <p className="font-editorial text-sm text-[#d8afbf] mt-1">
+          <p className="font-editorial text-sm text-[#5c434d] mt-1">
             Private visitor questions and website inquiries persisted in local SQLite.
           </p>
         </div>
@@ -211,12 +211,12 @@ export const AdminInbox: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={loadTickets}
-            className="p-2.5 rounded-full liquid-glass text-[#fdf2f4] hover:scale-105 active:scale-95 transition-all"
+            className="p-2.5 rounded-full liquid-glass text-[#2d1b22] hover:scale-105 active:scale-95 transition-all"
             title="Refresh tickets"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingTickets ? 'animate-spin' : ''}`} />
           </button>
-          <div className="px-3.5 py-1.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/30 text-xs font-semibold">
+          <div className="px-3.5 py-1.5 rounded-full bg-[#dfeee7] text-[#2f5d4b] border border-[#b4d6c7] text-xs font-semibold">
             Admin Verified: {user?.global_name || user?.username}
           </div>
         </div>
@@ -224,18 +224,18 @@ export const AdminInbox: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[620px]">
         {/* Left Column: Tickets Master List */}
-        <div className="lg:col-span-5 bg-[#240e18] rounded-[28px] border border-[#e8a8b8]/25 p-4 sm:p-5 flex flex-col justify-between shadow-xl">
+        <div className="lg:col-span-5 bg-white/85 rounded-[28px] border border-[#e6cfd4] p-4 sm:p-5 flex flex-col justify-between shadow-lg">
           <div>
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 pb-4 mb-4 border-b border-white/10 overflow-x-auto">
+            <div className="flex items-center gap-1.5 pb-4 mb-4 border-b border-[#ead8dc] overflow-x-auto">
               {(['all', 'open', 'in_progress', 'resolved'] as const).map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setStatusFilter(filter)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider capitalize whitespace-nowrap transition-all ${
                     statusFilter === filter
-                      ? 'bg-[#b54a67] text-white shadow-sm'
-                      : 'text-[#d39ba9] hover:bg-white/5 hover:text-white'
+                      ? 'bg-[#b8566d] text-white shadow-sm'
+                      : 'text-[#5c434d] hover:bg-[#f6ebe8] hover:text-[#2d1b22]'
                   }`}
                 >
                   {filter.replace('_', ' ')}
@@ -246,9 +246,9 @@ export const AdminInbox: React.FC = () => {
             {/* Tickets List */}
             <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
               {isLoadingTickets && tickets.length === 0 ? (
-                <div className="text-center py-12 text-xs text-[#d39ba9]">Loading tickets...</div>
+                <div className="text-center py-12 text-xs text-[#5c434d]">Loading tickets...</div>
               ) : tickets.length === 0 ? (
-                <div className="text-center py-16 text-sm text-[#d39ba9] font-editorial">
+                <div className="text-center py-16 text-sm text-[#5c434d] font-editorial">
                   No tickets found in this view.
                 </div>
               ) : (
@@ -260,32 +260,32 @@ export const AdminInbox: React.FC = () => {
                       onClick={() => setSelectedTicketId(t.id)}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#351423] border-[#f472b6] shadow-md'
-                          : 'bg-[#1c0b12] border-white/10 hover:border-white/20'
+                          ? 'bg-[#f8e7eb] border-[#b8566d] shadow-sm'
+                          : 'bg-[#fcf6f4] border-[#ead8dc] hover:border-[#d4b6be]'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#f8b4c8]">
+                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#9c3f57]">
                           {t.category}
                         </span>
                         <div
                           className={`px-2 py-0.5 rounded-full text-[9px] uppercase font-bold ${
                             t.status === 'resolved'
-                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/30'
+                              ? 'bg-[#dfeee7] text-[#2f5d4b] border border-[#b4d6c7]'
                               : t.status === 'in_progress'
-                              ? 'bg-sky-950 text-sky-300 border border-sky-600/30'
-                              : 'bg-rose-950 text-rose-300 border border-rose-600/30'
+                              ? 'bg-[#faebd0] text-[#8c682e] border border-[#e5c78e]'
+                              : 'bg-[#f8dfe4] text-[#9c3f57] border border-[#e6b3bf]'
                           }`}
                         >
                           {t.status}
                         </div>
                       </div>
 
-                      <h4 className="text-sm font-semibold text-white truncate mb-1">
+                      <h4 className="text-sm font-semibold text-[#2d1b22] truncate mb-1">
                         {t.subject}
                       </h4>
 
-                      <div className="flex items-center justify-between text-[11px] text-[#f7cad5]/60">
+                      <div className="flex items-center justify-between text-[11px] text-[#6e525c]">
                         <span>From: {t.user_tag || t.guest_name || 'Visitor'}</span>
                         <span>{t.messageCount} msg</span>
                       </div>
@@ -296,21 +296,21 @@ export const AdminInbox: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 text-[11px] text-[#d39ba9] text-center">
+          <div className="pt-3 border-t border-[#ead8dc] text-[11px] text-[#6e525c] text-center">
             {tickets.length} total tickets in view
           </div>
         </div>
 
         {/* Right Column: Ticket Conversation Detail */}
-        <div className="lg:col-span-7 bg-[#240e18] rounded-[28px] border border-[#e8a8b8]/25 p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+        <div className="lg:col-span-7 bg-white/85 rounded-[28px] border border-[#e6cfd4] p-5 sm:p-6 flex flex-col justify-between shadow-lg">
           {selectedTicketId && activeTicket ? (
             <div className="flex flex-col h-full justify-between">
               <div>
                 {/* Thread Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-white/10 gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-[#ead8dc] gap-3">
                   <div>
-                    <h3 className="font-display text-xl text-white">{activeTicket.subject}</h3>
-                    <div className="text-xs text-[#f7cad5]/70 flex items-center gap-2 mt-1">
+                    <h3 className="font-display text-xl text-[#2d1b22]">{activeTicket.subject}</h3>
+                    <div className="text-xs text-[#5c434d] flex items-center gap-2 mt-1">
                       <span>Sender: <strong>{activeTicket.user_tag || activeTicket.guest_name}</strong></span>
                       {activeTicket.guest_email && <span>({activeTicket.guest_email})</span>}
                     </div>
@@ -325,11 +325,11 @@ export const AdminInbox: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider capitalize transition-all ${
                           activeTicket.status === st
                             ? st === 'resolved'
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-[#2f5d4b] text-white'
                               : st === 'in_progress'
-                              ? 'bg-sky-600 text-white'
-                              : 'bg-rose-600 text-white'
-                            : 'bg-white/5 text-[#d39ba9] hover:bg-white/10'
+                              ? 'bg-[#c49a5c] text-white'
+                              : 'bg-[#b8566d] text-white'
+                            : 'bg-[#f6ebe8] text-[#5c434d] hover:bg-[#ecdce0]'
                         }`}
                       >
                         {st.replace('_', ' ')}
@@ -341,15 +341,15 @@ export const AdminInbox: React.FC = () => {
                 {/* Messages Stream */}
                 <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-2">
                   {isLoadingThread ? (
-                    <div className="text-center py-12 text-xs text-[#d39ba9]">Loading conversation...</div>
+                    <div className="text-center py-12 text-xs text-[#5c434d]">Loading conversation...</div>
                   ) : (
                     activeMessages.map((msg) => (
                       <div
                         key={msg.id}
                         className={`p-4 rounded-2xl border ${
                           msg.sender_type === 'admin'
-                            ? 'bg-[#152a38]/80 border-sky-400/30 ml-6'
-                            : 'bg-[#1d0a13] border-white/10 mr-6'
+                            ? 'bg-[#edf5f1] border-[#b4d6c7] ml-6'
+                            : 'bg-[#fcf6f4] border-[#ead8dc] mr-6'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
@@ -357,20 +357,20 @@ export const AdminInbox: React.FC = () => {
                             {msg.sender_avatar ? (
                               <img src={msg.sender_avatar} alt="" className="w-5 h-5 rounded-full" />
                             ) : (
-                              <div className="w-5 h-5 rounded-full bg-[#9a3b54] text-white flex items-center justify-center text-[10px] font-bold">
+                              <div className="w-5 h-5 rounded-full bg-[#b8566d] text-white flex items-center justify-center text-[10px] font-bold">
                                 {msg.sender_name.slice(0, 1).toUpperCase()}
                               </div>
                             )}
-                            <span className="text-xs font-semibold text-white">
+                            <span className="text-xs font-semibold text-[#2d1b22]">
                               {msg.sender_name}
                             </span>
                             {msg.sender_type === 'admin' && (
-                              <span className="text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold border border-sky-400/30">
+                              <span className="text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#2f5d4b]/15 text-[#2f5d4b] font-bold border border-[#b4d6c7]">
                                 Staff Reply
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-[#f7cad5]/50">
+                          <span className="text-[10px] text-[#7a6069]">
                             {new Date(msg.created_at).toLocaleString([], {
                               month: 'short',
                               day: 'numeric',
@@ -380,7 +380,7 @@ export const AdminInbox: React.FC = () => {
                           </span>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-[#fcd9e2] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs sm:text-sm text-[#4a323b] leading-relaxed whitespace-pre-wrap">
                           {msg.content}
                         </p>
                       </div>
@@ -390,9 +390,9 @@ export const AdminInbox: React.FC = () => {
               </div>
 
               {/* Admin Reply Form */}
-              <div className="pt-4 mt-4 border-t border-white/10">
+              <div className="pt-4 mt-4 border-t border-[#ead8dc]">
                 {feedbackMsg && (
-                  <div className="mb-2 text-xs text-emerald-300 flex items-center gap-1.5">
+                  <div className="mb-2 text-xs text-[#2f5d4b] flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{feedbackMsg}</span>
                   </div>
@@ -403,13 +403,13 @@ export const AdminInbox: React.FC = () => {
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Write official caretaker reply..."
-                    className="flex-1 bg-[#1d0a13] border border-white/10 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-[#f472b6] resize-none"
+                    className="flex-1 bg-[#fcf6f4] border border-[#e3cbd0] rounded-2xl p-3 text-xs text-[#2d1b22] placeholder-[#9c828b] focus:outline-none focus:border-[#b8566d] resize-none"
                     disabled={isReplying}
                   />
                   <button
                     type="submit"
                     disabled={isReplying || !replyText.trim()}
-                    className="px-5 rounded-2xl bg-gradient-to-r from-[#b54a67] to-[#d3738b] text-white text-xs font-semibold uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition-all flex items-center gap-1.5 shrink-0"
+                    className="px-5 rounded-2xl bg-gradient-to-r from-[#b8566d] to-[#9c3f57] text-white text-xs font-semibold uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition-all flex items-center gap-1.5 shrink-0"
                   >
                     <span>{isReplying ? 'Sending...' : 'Reply'}</span>
                     <Send className="w-3.5 h-3.5" />
@@ -418,10 +418,10 @@ export const AdminInbox: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center py-24 text-[#d39ba9]">
-              <AlertCircle className="w-10 h-10 mb-2 opacity-40 text-[#b54a67]" />
-              <p className="font-editorial text-base text-[#fcd9e2]">Select a ticket to view conversation</p>
-              <p className="text-xs text-[#a4687a] mt-1">
+            <div className="h-full flex flex-col items-center justify-center text-center py-24 text-[#5c434d]">
+              <AlertCircle className="w-10 h-10 mb-2 opacity-40 text-[#b8566d]" />
+              <p className="font-editorial text-base text-[#2d1b22]">Select a ticket to view conversation</p>
+              <p className="text-xs text-[#7a6069] mt-1">
                 Choose any inquiry on the left to read or reply.
               </p>
             </div>

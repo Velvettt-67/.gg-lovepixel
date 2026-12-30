@@ -43,14 +43,21 @@ export const PetalAtmosphere: React.FC = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let animationFrameId: number | null = null;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    const applySize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    applySize();
 
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      applySize();
     };
 
     window.addEventListener('resize', handleResize);
@@ -111,7 +118,7 @@ export const PetalAtmosphere: React.FC = () => {
 
     const render = () => {
       if (document.hidden) {
-        animationFrameId = requestAnimationFrame(render);
+        animationFrameId = null;
         return;
       }
 
@@ -184,11 +191,26 @@ export const PetalAtmosphere: React.FC = () => {
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      } else if (animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    if (!document.hidden) {
+      animationFrameId = requestAnimationFrame(render);
+    }
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

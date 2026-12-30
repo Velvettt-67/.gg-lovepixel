@@ -21,7 +21,10 @@ export const SERVER_CONFIG = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
-  sessionSecret: process.env.SESSION_SECRET?.trim() || 'lovepixel-default-secret-salt-2026',
+  allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/$/, ''))
+    .filter(Boolean),
 };
 
 export const CHANNELS = {

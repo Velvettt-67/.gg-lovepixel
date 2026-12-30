@@ -48,10 +48,10 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         {eyebrow && (
           <div className={`flex ${isCentered ? 'justify-center' : 'justify-start'} mb-3 sm:mb-4`}>
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest select-none shadow-xs ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest select-none shadow-2xs ${
                 isLight
-                  ? 'bg-white/95 border border-[#f3d2dc] text-[#b54a67]'
-                  : 'bg-[#220a22]/90 border border-[#f472b6]/25 text-[#f472b6]'
+                  ? 'bg-white/95 border border-[#ecd5d8] text-[#9c3f57]'
+                  : 'bg-[#faebed]/90 border border-[#e3c3c9] text-[#9c3f57]'
               }`}
             >
               {icon}
@@ -62,9 +62,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 
         {/* Section Heading — Cormorant Garamond with natural kerning, zero serif collision */}
         <h2
-          className={`font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-normal leading-[1.18] sm:leading-[1.15] block ${
-            isLight ? 'text-[#240f17]' : 'text-[#fdf2f4]'
-          } ${titleClassName}`}
+          className={`font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-normal leading-[1.18] sm:leading-[1.15] block text-[#2d1b22] ${titleClassName}`}
         >
           {title}
         </h2>
@@ -72,9 +70,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         {/* Section Subtitle / Description */}
         {subtitle && (
           <p
-            className={`font-editorial text-base sm:text-lg leading-relaxed mt-3 sm:mt-4 max-w-2xl ${
-              isLight ? 'text-[#6b5860]' : 'text-[#d8afbf]'
-            } ${isCentered ? 'mx-auto' : ''}`}
+            className={`font-editorial text-base sm:text-lg leading-relaxed mt-3 sm:mt-4 max-w-2xl text-[#664b55] ${isCentered ? 'mx-auto' : ''}`}
           >
             {subtitle}
           </p>
@@ -89,11 +85,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
               href={action.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-xs ${
-                isLight
-                  ? 'text-[#b54a67] border border-[#d3738b]/40 hover:bg-[#b54a67] hover:text-white'
-                  : 'text-[#f472b6] border border-[#f472b6]/35 hover:bg-[#f472b6] hover:text-white'
-              }`}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs text-[#9c3f57] bg-white/80 border border-[#d696a4]/60 hover:bg-[#b8566d] hover:text-white hover:border-[#b8566d]"
               data-cursor-text={action.cursorText || 'OPEN'}
             >
               <span>{action.label}</span>
@@ -102,11 +94,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           ) : (
             <NavLink
               to={action.href}
-              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-xs ${
-                isLight
-                  ? 'text-[#b54a67] border border-[#d3738b]/40 hover:bg-[#b54a67] hover:text-white'
-                  : 'text-[#f472b6] border border-[#f472b6]/35 hover:bg-[#f472b6] hover:text-white'
-              }`}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs text-[#9c3f57] bg-white/80 border border-[#d696a4]/60 hover:bg-[#b8566d] hover:text-white hover:border-[#b8566d]"
               data-cursor-text={action.cursorText || 'OPEN'}
             >
               <span>{action.label}</span>

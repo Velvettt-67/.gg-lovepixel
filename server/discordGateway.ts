@@ -2,12 +2,18 @@ import type { Response } from 'express';
 import { SERVER_CONFIG, SUPPORTED_CHANNEL_IDS } from './config.js';
 import {
   normalizeDiscordMessage,
+  getCachedMessages,
   upsertCachedMessage,
   removeCachedMessage,
   fetchDiscordCommunityStats,
+  setGatewayGuildSnapshot,
+  applyGatewayVoiceStateUpdate,
+  adjustGatewayMemberCount,
+  buildFreshStatsFromCache,
 } from './discordRest.js';
 import {
   fetchLiveManagementTeam,
+  setGatewayLiveState,
   updateMemberPresenceFromGateway,
   updateMemberProfileFromGateway,
 } from './managementService.js';
@@ -41,54 +47,73 @@ const FULL_GATEWAY_INTENTS = (1 << 0) | (1 << 1) | (1 << 7) | (1 << 8) | (1 << 9
 const STANDARD_GATEWAY_INTENTS = (1 << 0) | (1 << 7) | (1 << 9);
 let useStandardIntentsOnly = false;
 
-// Set of connected Server-Sent Events (SSE) clients
+// Set of connected Server-Sent Events (SSE) clients (capped to prevent exhaustion)
+const MAX_SSE_CLIENTS = 200;
 const sseClients = new Set<Response>();
 
-export function addSseClient(res: Response): void {
+function writeSseSafe(res: Response, payload: string): boolean {
+  if (res.writableEnded || res.destroyed) {
+    sseClients.delete(res);
+    return false;
+  }
+  try {
+    res.write(payload);
+    return true;
+  } catch {
+    sseClients.delete(res);
+    return false;
+  }
+}
+
+export function addSseClient(res: Response): boolean {
+  if (sseClients.size >= MAX_SSE_CLIENTS) {
+    console.warn(`[Security][SSE] Rejected SSE client; capacity reached (${MAX_SSE_CLIENTS})`);
+    return false;
+  }
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+
   sseClients.add(res);
   // Send initial connection handshake
-  res.write(`data: ${JSON.stringify({ type: 'status', data: status })}\n\n`);
+  writeSseSafe(res, `data: ${JSON.stringify({ type: 'status', data: status })}\n\n`);
 
   // Deliver current community stats immediately upon SSE connection
   fetchDiscordCommunityStats()
     .then((stats) => {
-      try {
-        res.write(`data: ${JSON.stringify({ type: 'community:stats', data: stats })}\n\n`);
-      } catch {
-        // Client might have disconnected
-      }
+      writeSseSafe(res, `data: ${JSON.stringify({ type: 'community:stats', data: stats })}\n\n`);
     })
     .catch(() => {});
 
   // Deliver current management team data immediately upon SSE connection
   fetchLiveManagementTeam()
     .then((data) => {
-      try {
-        res.write(`data: ${JSON.stringify({ type: 'management:team', data: data.team })}\n\n`);
-      } catch {
-        // Client might have disconnected
-      }
+      writeSseSafe(res, `data: ${JSON.stringify({ type: 'management:team', data: data.team })}\n\n`);
     })
     .catch(() => {});
 
-  res.on('close', () => {
+  const cleanup = () => {
     sseClients.delete(res);
-  });
+  };
+  res.on('close', cleanup);
+  res.on('error', cleanup);
+  return true;
 }
 
 export function broadcastSse(event: { type: string; channelId?: string; [key: string]: any }): void {
   const payload = `data: ${JSON.stringify(event)}\n\n`;
   for (const client of sseClients) {
-    try {
-      client.write(payload);
-    } catch {
-      sseClients.delete(client);
-    }
+    writeSseSafe(client, payload);
   }
 }
 
-// Push live community stats & management updates every 4 seconds to all connected SSE clients
-setInterval(async () => {
+// Push cached/live community stats & management updates at Discord-friendly cadence
+// (Instant presence, profile, and message updates are already pushed live by Gateway events.)
+const statsPushInterval = setInterval(async () => {
   if (sseClients.size === 0) return;
   try {
     const stats = await fetchDiscordCommunityStats();
@@ -103,22 +128,20 @@ setInterval(async () => {
   } catch {
     // Ignore periodic management error
   }
-}, 4000);
+}, 20000);
 
 // SSE Keep-Alive Heartbeat every 20 seconds
-setInterval(() => {
+const keepAliveInterval = setInterval(() => {
   for (const client of sseClients) {
-    try {
-      client.write(': keepalive\n\n');
-    } catch {
-      sseClients.delete(client);
-    }
+    writeSseSafe(client, ': keepalive\n\n');
   }
 }, 20000);
 
 let ws: WebSocket | null = null;
 let heartbeatTimer: NodeJS.Timeout | null = null;
 let reconnectTimer: NodeJS.Timeout | null = null;
+let invalidSessionTimer: NodeJS.Timeout | null = null;
+let awaitingHeartbeatAck = false;
 let lastSequence: number | null = null;
 let sessionId: string | null = null;
 let resumeGatewayUrl: string | null = null;
@@ -133,6 +156,11 @@ function clearTimers() {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
   }
+  if (invalidSessionTimer) {
+    clearTimeout(invalidSessionTimer);
+    invalidSessionTimer = null;
+  }
+  awaitingHeartbeatAck = false;
 }
 
 function sendJson(payload: any) {
@@ -143,6 +171,7 @@ function sendJson(payload: any) {
 
 function scheduleReconnect(delay = 5000) {
   clearTimers();
+  setGatewayLiveState(false);
   if (status.state !== 'unconfigured') {
     status.state = 'disconnected';
     broadcastSse({ type: 'status', data: status });
@@ -153,6 +182,34 @@ function scheduleReconnect(delay = 5000) {
   }, delay);
 }
 
+export function stopDiscordGateway(): void {
+  isExpectedClose = true;
+  setGatewayLiveState(false);
+  clearInterval(statsPushInterval);
+  clearInterval(keepAliveInterval);
+  clearTimers();
+  if (ws) {
+    try {
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
+      ws.close(1000, 'Server shutdown');
+    } catch {
+      // Ignore cleanup error
+    }
+    ws = null;
+  }
+  for (const client of sseClients) {
+    try {
+      client.end();
+    } catch {
+      // Ignore end error
+    }
+  }
+  sseClients.clear();
+}
+
 export function startDiscordGateway(): void {
   if (!SERVER_CONFIG.botToken) {
     status.state = 'unconfigured';
@@ -160,6 +217,7 @@ export function startDiscordGateway(): void {
     return;
   }
 
+  isExpectedClose = false;
   clearTimers();
   if (ws) {
     try {
@@ -204,12 +262,25 @@ export function startDiscordGateway(): void {
       }
 
       switch (op) {
+        case 1: {
+          // Opcode 1: Server-requested heartbeat
+          sendJson({ op: 1, d: lastSequence });
+          break;
+        }
+
         case 10: {
           // Opcode 10: HELLO -> Setup heartbeats & identify
           const heartbeatInterval = d.heartbeat_interval;
 
-          // Start heartbeat loop
+          // Start heartbeat loop with zombie-connection detection
+          awaitingHeartbeatAck = false;
           heartbeatTimer = setInterval(() => {
+            if (awaitingHeartbeatAck) {
+              console.warn('[DiscordGateway] Missed heartbeat ACK; reconnecting zombie socket.');
+              ws?.close(4000, 'Heartbeat ACK timeout');
+              return;
+            }
+            awaitingHeartbeatAck = true;
             sendJson({ op: 1, d: lastSequence });
           }, heartbeatInterval);
 
@@ -245,28 +316,44 @@ export function startDiscordGateway(): void {
 
         case 11: {
           // Opcode 11: Heartbeat ACK
+          awaitingHeartbeatAck = false;
           status.lastHeartbeatAck = Date.now();
           break;
         }
 
         case 9: {
-          // Opcode 9: Invalid Session -> Re-identify
-          sessionId = null;
-          lastSequence = null;
-          setTimeout(() => {
-            const intents = useStandardIntentsOnly ? STANDARD_GATEWAY_INTENTS : FULL_GATEWAY_INTENTS;
-            sendJson({
-              op: 2,
-              d: {
-                token: SERVER_CONFIG.botToken,
-                intents,
-                properties: {
-                  os: process.platform,
-                  browser: 'lovepixels-sanctuary',
-                  device: 'lovepixels-sanctuary',
+          // Opcode 9: Invalid Session -> Re-identify (clear resume state unless resumable)
+          if (!d) {
+            sessionId = null;
+            lastSequence = null;
+          }
+          if (invalidSessionTimer) clearTimeout(invalidSessionTimer);
+          invalidSessionTimer = setTimeout(() => {
+            invalidSessionTimer = null;
+            if (sessionId && lastSequence !== null) {
+              sendJson({
+                op: 6,
+                d: {
+                  token: SERVER_CONFIG.botToken,
+                  session_id: sessionId,
+                  seq: lastSequence,
                 },
-              },
-            });
+              });
+            } else {
+              const intents = useStandardIntentsOnly ? STANDARD_GATEWAY_INTENTS : FULL_GATEWAY_INTENTS;
+              sendJson({
+                op: 2,
+                d: {
+                  token: SERVER_CONFIG.botToken,
+                  intents,
+                  properties: {
+                    os: process.platform,
+                    browser: 'lovepixels-sanctuary',
+                    device: 'lovepixels-sanctuary',
+                  },
+                },
+              });
+            }
           }, 2000);
           break;
         }
@@ -293,6 +380,7 @@ export function startDiscordGateway(): void {
     if (!isExpectedClose) {
       // If unauthorized (4004)
       if (event.code === 4004) {
+        setGatewayLiveState(false);
         status.state = 'error';
         status.error = 'Discord rejected Bot token (4004 Authentication Failed). Check DISCORD_BOT_TOKEN.';
         broadcastSse({ type: 'status', data: status });
@@ -332,6 +420,7 @@ function handleDispatchEvent(eventType: string, data: any) {
       };
       status.connectedSince = Date.now();
       status.error = null;
+      setGatewayLiveState(!useStandardIntentsOnly);
       broadcastSse({ type: 'status', data: status });
 
       // Trigger initial management profile & presence refresh
@@ -342,6 +431,17 @@ function handleDispatchEvent(eventType: string, data: any) {
     }
 
     case 'GUILD_CREATE': {
+      // Seed exact guild member count and active voice channel participants
+      if (data.id === SERVER_CONFIG.guildId) {
+        setGatewayGuildSnapshot(
+          typeof data.member_count === 'number' ? data.member_count : null,
+          Array.isArray(data.voice_states) ? data.voice_states : []
+        );
+        fetchDiscordCommunityStats(true)
+          .then((stats) => broadcastSse({ type: 'community:stats', data: stats }))
+          .catch(() => {});
+      }
+
       // Ingest live presences dispatched on initial guild connection
       if (Array.isArray(data.presences)) {
         for (const p of data.presences) {
@@ -356,8 +456,27 @@ function handleDispatchEvent(eventType: string, data: any) {
       break;
     }
 
+    case 'GUILD_MEMBER_ADD': {
+      if (data.guild_id === SERVER_CONFIG.guildId) {
+        adjustGatewayMemberCount(1);
+        const fresh = buildFreshStatsFromCache();
+        if (fresh) broadcastSse({ type: 'community:stats', data: fresh });
+      }
+      break;
+    }
+
+    case 'GUILD_MEMBER_REMOVE': {
+      if (data.guild_id === SERVER_CONFIG.guildId) {
+        adjustGatewayMemberCount(-1);
+        const fresh = buildFreshStatsFromCache();
+        if (fresh) broadcastSse({ type: 'community:stats', data: fresh });
+      }
+      break;
+    }
+
     case 'RESUMED': {
       status.state = 'connected';
+      setGatewayLiveState(!useStandardIntentsOnly);
       broadcastSse({ type: 'status', data: status });
       break;
     }
@@ -390,6 +509,17 @@ function handleDispatchEvent(eventType: string, data: any) {
     }
 
     case 'VOICE_STATE_UPDATE': {
+      // Keep exact real-time voice channel count in sync with Discord Gateway
+      if (data.guild_id === SERVER_CONFIG.guildId && data.user_id) {
+        const changed = applyGatewayVoiceStateUpdate(data.user_id, data.channel_id || null);
+        if (changed) {
+          const fresh = buildFreshStatsFromCache();
+          if (fresh) {
+            broadcastSse({ type: 'community:stats', data: fresh });
+          }
+        }
+      }
+
       // Record 24h activity for voice salon participants
       if (data.user_id && data.member?.user && !data.member.user.bot) {
         recordMemberActivity(
@@ -421,12 +551,14 @@ function handleDispatchEvent(eventType: string, data: any) {
     case 'GUILD_MEMBER_UPDATE': {
       if (data.user?.id) {
         const updated = updateMemberProfileFromGateway(data.user.id, {
-          avatar: data.avatar || data.user.avatar,
+          nick: data.nick ?? null,
+          avatar: data.avatar ?? null,
           isGuildAvatar: Boolean(data.avatar),
           guildId: data.guild_id || SERVER_CONFIG.guildId,
-          banner: data.banner || data.user.banner,
+          banner: data.banner ?? null,
           isGuildBanner: Boolean(data.banner),
-          avatar_decoration_data: data.avatar_decoration_data || data.user.avatar_decoration_data,
+          avatar_decoration_data: data.avatar_decoration_data || null,
+          user: data.user,
         });
         if (updated) {
           broadcastSse({
@@ -441,11 +573,7 @@ function handleDispatchEvent(eventType: string, data: any) {
     case 'USER_UPDATE': {
       if (data.id) {
         const updated = updateMemberProfileFromGateway(data.id, {
-          avatar: data.avatar,
-          banner: data.banner,
-          avatar_decoration_data: data.avatar_decoration_data,
-          banner_color: data.banner_color,
-          accent_color: data.accent_color,
+          user: data,
         });
         if (updated) {
           broadcastSse({
@@ -460,7 +588,26 @@ function handleDispatchEvent(eventType: string, data: any) {
     case 'MESSAGE_UPDATE': {
       const channelId = data.channel_id;
       if (SUPPORTED_CHANNEL_IDS.includes(channelId)) {
-        const normalized = normalizeDiscordMessage(data);
+        // Discord MESSAGE_UPDATE events can be partial (e.g. embeds only without author/content)
+        const existing = getCachedMessages(channelId).find((m) => m.id === data.id);
+        let normalized;
+        if (!data.author && existing) {
+          const mergedRaw = {
+            id: existing.id,
+            channel_id: channelId,
+            author: existing.author,
+            content: data.content !== undefined ? data.content : existing.content,
+            timestamp: existing.timestamp,
+            edited_timestamp: data.edited_timestamp || existing.editedTimestamp,
+            attachments: data.attachments !== undefined ? data.attachments : existing.attachments,
+            embeds: data.embeds !== undefined ? data.embeds : existing.embeds,
+          };
+          normalized = normalizeDiscordMessage(mergedRaw);
+          // Preserve already-resolved avatar URL
+          normalized.author = existing.author;
+        } else {
+          normalized = normalizeDiscordMessage(data);
+        }
         upsertCachedMessage(channelId, normalized);
         broadcastSse({
           type: 'message:update',

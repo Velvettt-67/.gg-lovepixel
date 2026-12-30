@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { ArrowUpRight, Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteData';
 import { EVENTS_DATA, PAST_EVENTS_ARCHIVE } from '../data/eventsData';
+import { MiniSnowman } from '../components/holiday/HolidayAccents';
+import { isHolidaySeason } from '../components/holiday/holidayUtils';
 
 export const Events: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const holidayActive = isHolidaySeason();
 
   const categories = ['All', 'Music VC', 'Creative Salon', 'Film Club', 'Gaming Night'];
 
@@ -29,7 +32,12 @@ export const Events: React.FC = () => {
 
         <div className="relative z-10">
           {/* Editorial Header — High Contrast Dark Plum Typography */}
-          <section className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <section className="relative text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+            {holidayActive && (
+              <div className="hidden md:block absolute top-2 -right-24 pointer-events-none" aria-hidden="true">
+                <MiniSnowman size={46} variant="beanie" scarfColor="#b8566d" />
+              </div>
+            )}
             <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/95 border border-[#f3d2dc] text-xs font-semibold uppercase tracking-widest text-[#b54a67] shadow-xs mb-4 select-none">
               <span>Calendar & Evenings</span>
             </div>
@@ -100,8 +108,8 @@ export const Events: React.FC = () => {
                             <Calendar className="w-3.5 h-3.5 text-[#b54a67]" />
                             <span>{event.date}</span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-sky-700">
-                            <Clock className="w-3.5 h-3.5 text-sky-600" />
+                          <div className="flex items-center gap-1.5 text-[#2f5d4b]">
+                            <Clock className="w-3.5 h-3.5 text-[#2f5d4b]" />
                             <span>{event.time}</span>
                           </div>
                         </div>

@@ -44,8 +44,8 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let animId: number;
-    let isVisible = true;
+    let animId: number | null = null;
+    let isVisible = false;
     let width = 0;
     let height = 0;
 
@@ -53,24 +53,18 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      width = canvas.width = rect.width;
-      height = canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     updateSize();
-    window.addEventListener('resize', updateSize);
-
-    // Observer to pause when scrolled out of view
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        isVisible = entry ? entry.isIntersecting : false;
-      },
-      { threshold: 0.05 }
-    );
-
+    const resizeObserver = new ResizeObserver(updateSize);
     if (canvas.parentElement) {
-      observer.observe(canvas.parentElement);
+      resizeObserver.observe(canvas.parentElement);
     }
 
     // 1. Tiny Distant Stars (Natural Celestial Constellations)
@@ -79,10 +73,10 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
       x: Math.random(),
       y: Math.random() * 0.75, // Distribute mainly in top 75% of sky
       radius: Math.random() * 0.9 + 0.6,
-      baseAlpha: Math.random() * 0.4 + 0.35,
+      baseAlpha: Math.random() * 0.42 + 0.35,
       pulseSpeed: Math.random() * 0.025 + 0.01,
       pulseOffset: Math.random() * Math.PI * 2,
-      hue: Math.random() > 0.4 ? 205 : 190, // Pale sky-blue and pearl-cyan
+      hue: Math.random() > 0.4 ? 38 : 345, // Warm champagne gold and soft rose-pearl starlight
     }));
 
     // 2. Subtle Atmospheric Light Dust (Micro Stardust)
@@ -124,12 +118,14 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
 
     let tick = 0;
 
-    const render = () => {
-      if (document.hidden || !isVisible) {
-        animId = requestAnimationFrame(render);
-        return;
+    const stopLoop = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
       }
+    };
 
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
       tick += 1;
 
@@ -140,13 +136,13 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
 
-        // Ribbon 1: Pale Celestial Cyan-Sky Ribbon
+        // Ribbon 1: Warm Champagne & Pearl Glow Ribbon
         const wave1Y = height * 0.28 + Math.sin(tick * 0.007) * 18;
         const grad1 = ctx.createLinearGradient(0, wave1Y - 45, width, wave1Y + 45);
-        grad1.addColorStop(0, 'rgba(125, 211, 252, 0)');
-        grad1.addColorStop(0.3, 'rgba(186, 230, 253, 0.14)');
-        grad1.addColorStop(0.65, 'rgba(147, 197, 253, 0.18)');
-        grad1.addColorStop(1, 'rgba(224, 242, 254, 0)');
+        grad1.addColorStop(0, 'rgba(243, 215, 164, 0)');
+        grad1.addColorStop(0.3, 'rgba(249, 232, 200, 0.13)');
+        grad1.addColorStop(0.65, 'rgba(244, 198, 210, 0.14)');
+        grad1.addColorStop(1, 'rgba(255, 248, 240, 0)');
 
         ctx.fillStyle = grad1;
         ctx.beginPath();
@@ -171,13 +167,13 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
         ctx.closePath();
         ctx.fill();
 
-        // Ribbon 2: Subtle Ethereal Lavender-Blue Light Ribbon
+        // Ribbon 2: Soft Blush-Lavender Dusk Ribbon
         const wave2Y = height * 0.42 + Math.cos(tick * 0.006) * 15;
         const grad2 = ctx.createLinearGradient(width * 0.1, wave2Y, width * 0.9, wave2Y);
-        grad2.addColorStop(0, 'rgba(216, 180, 254, 0)');
-        grad2.addColorStop(0.4, 'rgba(192, 132, 252, 0.10)');
-        grad2.addColorStop(0.7, 'rgba(186, 230, 253, 0.12)');
-        grad2.addColorStop(1, 'rgba(125, 211, 252, 0)');
+        grad2.addColorStop(0, 'rgba(228, 196, 216, 0)');
+        grad2.addColorStop(0.4, 'rgba(226, 178, 198, 0.09)');
+        grad2.addColorStop(0.7, 'rgba(243, 215, 164, 0.10)');
+        grad2.addColorStop(1, 'rgba(255, 248, 240, 0)');
 
         ctx.fillStyle = grad2;
         ctx.beginPath();
@@ -269,10 +265,10 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
           // Draw thin luminous starlight trail
           ctx.save();
           const trailGrad = ctx.createLinearGradient(star.x, star.y, tailX, tailY);
-          trailGrad.addColorStop(0, `rgba(255, 255, 255, ${star.alpha * 0.95})`);
-          trailGrad.addColorStop(0.2, `rgba(224, 242, 254, ${star.alpha * 0.8})`);
-          trailGrad.addColorStop(0.6, `rgba(186, 230, 253, ${star.alpha * 0.35})`);
-          trailGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+          trailGrad.addColorStop(0, `rgba(255, 252, 245, ${star.alpha * 0.95})`);
+          trailGrad.addColorStop(0.2, `rgba(249, 228, 196, ${star.alpha * 0.78})`);
+          trailGrad.addColorStop(0.6, `rgba(244, 198, 210, ${star.alpha * 0.35})`);
+          trailGrad.addColorStop(1, 'rgba(244, 198, 210, 0)');
 
           ctx.strokeStyle = trailGrad;
           ctx.lineWidth = 1.35;
@@ -290,9 +286,9 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
 
           // Delicate soft aura around head
           const headGlow = ctx.createRadialGradient(star.x, star.y, 0, star.x, star.y, 4.5);
-          headGlow.addColorStop(0, `rgba(255, 255, 255, ${star.alpha * 0.7})`);
-          headGlow.addColorStop(0.5, `rgba(186, 230, 253, ${star.alpha * 0.35})`);
-          headGlow.addColorStop(1, 'rgba(186, 230, 253, 0)');
+          headGlow.addColorStop(0, `rgba(255, 252, 245, ${star.alpha * 0.75})`);
+          headGlow.addColorStop(0.5, `rgba(249, 228, 196, ${star.alpha * 0.35})`);
+          headGlow.addColorStop(1, 'rgba(249, 228, 196, 0)');
           ctx.fillStyle = headGlow;
           ctx.beginPath();
           ctx.arc(star.x, star.y, 4.5, 0, Math.PI * 2);
@@ -331,9 +327,9 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
 
         const glowRadius = p.radius * 3.2;
         const pGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
-        pGrad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha * 0.9})`);
-        pGrad.addColorStop(0.4, `rgba(186, 230, 253, ${p.alpha * 0.45})`);
-        pGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        pGrad.addColorStop(0, `rgba(255, 252, 245, ${p.alpha * 0.9})`);
+        pGrad.addColorStop(0.4, `rgba(249, 228, 196, ${p.alpha * 0.42})`);
+        pGrad.addColorStop(1, 'rgba(249, 228, 196, 0)');
 
         ctx.fillStyle = pGrad;
         ctx.beginPath();
@@ -341,15 +337,50 @@ export const CelestialAuroraSkyCanvas: React.FC<{ className?: string }> = ({ cla
         ctx.fill();
       }
 
-      animId = requestAnimationFrame(render);
+      if (!prefersReducedMotion && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(drawFrame);
+      } else {
+        animId = null;
+      }
     };
 
-    render();
+    const startLoop = () => {
+      if (prefersReducedMotion) {
+        drawFrame();
+        return;
+      }
+      if (animId === null && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.05 }
+    );
+    if (canvas.parentElement) {
+      observer.observe(canvas.parentElement);
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else if (isVisible) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    if (prefersReducedMotion) {
+      drawFrame();
+    }
 
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', updateSize);
+      stopLoop();
+      resizeObserver.disconnect();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

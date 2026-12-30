@@ -1,16 +1,27 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, X, LogOut, HelpCircle, Shield } from 'lucide-react';
+import { ArrowUpRight, Menu, X, LogOut, HelpCircle, Shield, Snowflake } from 'lucide-react';
 import { SITE_CONFIG } from '../../data/siteData';
 import { CircularLogo } from './CircularLogo';
 import { AnimatedWordmark } from './AnimatedWordmark';
+import { HollySprig } from '../holiday/HolidayAccents';
 import { useDiscordServerData } from '../../hooks/useDiscordServerData';
 import { useDiscordAuth } from '../../hooks/useDiscordAuth';
 import { useSupportModal } from '../../hooks/useSupportModal';
 import { AuthNoticeModal } from '../auth/AuthNoticeModal';
 import { MagneticButton } from '../ui/MagneticButton';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  isHoliday?: boolean;
+  snowPaused?: boolean;
+  onToggleSnow?: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  isHoliday = false,
+  snowPaused = false,
+  onToggleSnow,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
@@ -42,34 +53,42 @@ export const Navbar: React.FC = () => {
   return (
     <>
       {/* Global Navigation — In normal document flow so it scrolls away naturally without permanently floating */}
-      <header className="relative w-full z-40 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          {/* 1. Navigation Container / Pill — Compact, clean capsule holding brand & nav links */}
+      <header className="relative w-full z-40 px-4 sm:px-6 pt-4 sm:pt-6 pb-2">
+        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-2 xl:gap-3">
+          {/* 1. Navigation Container / Pill — Warm frosted porcelain capsule */}
           <nav
-            className="flex items-center gap-4 sm:gap-6 xl:gap-8 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full liquid-glass shadow-lg border border-white/10"
+            className="flex items-center gap-3 sm:gap-4 xl:gap-5 px-3.5 sm:px-4 py-2 rounded-full liquid-glass min-w-0"
             aria-label="Main Navigation"
           >
-            {/* Left Brand: Original Circular LovePixel Server Icon Emblem & LOVEPIXELS Wordmark */}
+            {/* Left Brand: Circular LovePixel Emblem & LOVEPIXELS Wordmark */}
             <NavLink
               to="/"
-              className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f472b6] rounded-full py-0.5 pr-1.5 shrink-0"
+              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8566d] rounded-full py-0.5 pr-1 shrink-0"
               data-cursor-text="HOME"
             >
-              <CircularLogo size="sm" />
+              <div className="relative">
+                <CircularLogo size="sm" />
+                {isHoliday && (
+                  <HollySprig
+                    size={16}
+                    className="absolute -top-1.5 -right-1.5 drop-shadow-xs"
+                  />
+                )}
+              </div>
               <AnimatedWordmark />
             </NavLink>
 
-            {/* Desktop Navigation Links — Organised cleanly inside the navigation area */}
-            <div className="hidden xl:flex items-center gap-0.5 xl:gap-1.5">
+            {/* Desktop Navigation Links */}
+            <div className="hidden xl:flex items-center gap-0.5">
               {SITE_CONFIG.navLinks.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}
                   className={({ isActive }) =>
-                    `relative px-2.5 xl:px-3.5 py-1.5 text-[11px] xl:text-[12.5px] tracking-[0.12em] xl:tracking-[0.14em] uppercase font-medium rounded-full transition-all duration-300 ${
+                    `relative px-2.5 py-1.5 text-[11px] tracking-[0.09em] uppercase font-medium whitespace-nowrap rounded-full transition-colors duration-250 ${
                       isActive
-                        ? 'text-white font-semibold bg-white/15 border border-white/20 shadow-xs'
-                        : 'text-[#d8afbf] hover:text-white hover:bg-white/10'
+                        ? 'text-[#2d1b22] font-semibold bg-[#f5e3e6]/90 border border-[#e3c3c9]/80 shadow-2xs'
+                        : 'text-[#6e515c] hover:text-[#2d1b22] hover:bg-[#f7eceb]/80'
                     }`
                   }
                   data-cursor-text="OPEN"
@@ -78,7 +97,7 @@ export const Navbar: React.FC = () => {
                     <>
                       <span>{link.label}</span>
                       {isActive && (
-                        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#f472b6] shadow-xs shadow-[#f472b6]/70" />
+                        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#b8566d]" />
                       )}
                     </>
                   )}
@@ -87,11 +106,11 @@ export const Navbar: React.FC = () => {
             </div>
           </nav>
 
-          {/* 2. OUTSIDE the navigation container: Discord controls separately aligned on the right with ample clearance */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 ml-auto">
+          {/* 2. OUTSIDE the navigation container: Presence, Snow toggle, Account & Discord CTA */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
             {/* Real verified Discord server presence indicator */}
             <div
-              className="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-rose text-[11px] text-[#fceef2] font-medium tracking-wide shadow-xs select-none"
+              className="hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-full liquid-glass-rose text-[11px] text-[#4a313a] font-medium tracking-wide whitespace-nowrap shadow-2xs select-none"
               title={
                 discord.status === 'live'
                   ? `LovePixels Discord (${SITE_CONFIG.discordGuildId}): ${discord.onlineFull} online · ${discord.memberFull} members · Verified Discord API`
@@ -101,34 +120,49 @@ export const Navbar: React.FC = () => {
               <span className="relative flex h-2 w-2 shrink-0">
                 {discord.status === 'live' ? (
                   <>
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#16a34a]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f7c62] opacity-70"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2f5d4b]"></span>
                   </>
                 ) : discord.status === 'loading' ? (
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f472b6] animate-pulse"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#b8566d] animate-pulse"></span>
                 ) : (
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e8a8b8]"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c99ba6]"></span>
                 )}
               </span>
 
               {discord.status === 'live' ? (
                 <span>
-                  <strong className="font-semibold text-white">{discord.onlineFormatted}</strong> online
+                  <strong className="font-semibold text-[#2d1b22]">{discord.onlineFormatted}</strong> online
                 </span>
               ) : discord.status === 'loading' ? (
-                <span className="text-[#d8afbf]">Connecting Discord...</span>
+                <span className="text-[#6e515c]">Connecting...</span>
               ) : (
-                <span className="text-[#d8afbf]">Discord sync</span>
+                <span className="text-[#6e515c]">Discord sync</span>
               )}
             </div>
 
-            {/* Discord Authentication / Avatar Control — OUTSIDE navigation container */}
+            {/* Subtle holiday snow toggle (WCAG 2.2.2 Pause/Play control) */}
+            {isHoliday && onToggleSnow && (
+              <button
+                type="button"
+                onClick={onToggleSnow}
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full liquid-glass flex items-center justify-center transition-colors shrink-0 ${
+                  snowPaused ? 'text-[#846672]' : 'text-[#2f5d4b] hover:text-[#234739]'
+                }`}
+                title={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
+                aria-label={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
+              >
+                <Snowflake className={`w-4 h-4 ${snowPaused ? 'opacity-45' : ''}`} />
+              </button>
+            )}
+
+            {/* Discord Authentication / Avatar Control */}
             <div ref={accountMenuRef} className="relative">
               {!isAuthenticated ? (
                 <button
                   type="button"
                   onClick={login}
-                  className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full liquid-glass-rose flex items-center justify-center text-[#fceef2] hover:text-white hover:scale-105 active:scale-95 transition-all shadow-xs border border-white/20 shrink-0"
+                  className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full liquid-glass-rose flex items-center justify-center text-[#6e515c] hover:text-[#9c3f57] hover:scale-105 active:scale-95 transition-transform shadow-2xs shrink-0"
                   title="Sign in with Discord"
                   aria-label="Sign in with Discord"
                   data-cursor-text="LOGIN"
@@ -142,7 +176,7 @@ export const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setAccountMenuOpen(!accountMenuOpen)}
-                    className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-2 ring-[#f472b6]/60 hover:ring-[#f472b6] transition-all hover:scale-105 active:scale-95 shadow-xs shrink-0"
+                    className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-2 ring-[#b8566d]/50 hover:ring-[#b8566d] transition-transform hover:scale-105 active:scale-95 shadow-2xs shrink-0"
                     aria-label="Open Discord account menu"
                     title={user?.global_name || user?.username}
                     data-cursor-text="PROFILE"
@@ -154,40 +188,40 @@ export const Navbar: React.FC = () => {
                     />
                     <span
                       className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white ${
-                        isMember ? 'bg-[#16a34a]' : 'bg-[#f59e0b]'
+                        isMember ? 'bg-[#2f5d4b]' : 'bg-[#c49a5c]'
                       }`}
                     />
                   </button>
 
-                  {/* Liquid Glass Account Menu Dropdown */}
+                  {/* Frosted Porcelain Account Menu Dropdown */}
                   {accountMenuOpen && (
-                    <div className="absolute right-0 mt-2.5 w-64 rounded-2xl liquid-glass shadow-2xl p-3 border border-white/20 z-50 animate-fade-in text-white">
-                      <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/15">
+                    <div className="absolute right-0 mt-2.5 w-64 rounded-2xl liquid-glass shadow-xl p-3 border border-[#e3c3c9] z-50 animate-fade-in text-[#2d1b22]">
+                      <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-[#e8d5d8]">
                         <img
                           src={user?.avatar}
                           alt=""
-                          className="w-9 h-9 rounded-full object-cover ring-1 ring-white/30"
+                          className="w-9 h-9 rounded-full object-cover ring-1 ring-[#e3c3c9]"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold text-xs truncate text-white">
+                          <div className="font-semibold text-xs truncate text-[#2d1b22]">
                             {user?.global_name || user?.username}
                           </div>
-                          <div className="text-[10px] text-[#d8afbf] truncate">
+                          <div className="text-[10px] text-[#6e515c] truncate">
                             @{user?.username}
                           </div>
                         </div>
                       </div>
 
-                      <div className="mb-2.5 px-2 py-1.5 rounded-xl bg-white/10 text-[11px] flex items-center justify-between">
-                        <span className="text-[#d8afbf]">Status:</span>
+                      <div className="mb-2.5 px-2 py-1.5 rounded-xl bg-[#f7eceb] text-[11px] flex items-center justify-between">
+                        <span className="text-[#6e515c]">Status:</span>
                         {isMember ? (
-                          <span className="font-bold text-[#4ade80]">Verified Member 🌸</span>
+                          <span className="font-bold text-[#2f5d4b]">Verified Member</span>
                         ) : (
                           <a
                             href={SITE_CONFIG.discordInviteUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-bold text-[#fbbf24] hover:underline"
+                            className="font-bold text-[#9c3f57] hover:underline"
                           >
                             Join Server →
                           </a>
@@ -201,9 +235,9 @@ export const Navbar: React.FC = () => {
                             setAccountMenuOpen(false);
                             openSupport();
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#fdf2f4] hover:bg-white/15 transition-colors text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#2d1b22] hover:bg-[#f5e3e6] transition-colors text-left"
                         >
-                          <HelpCircle className="w-3.5 h-3.5 text-[#f472b6]" />
+                          <HelpCircle className="w-3.5 h-3.5 text-[#b8566d]" />
                           <span>Help & Support Inbox</span>
                         </button>
 
@@ -211,10 +245,10 @@ export const Navbar: React.FC = () => {
                           <NavLink
                             to="/admin/inbox"
                             onClick={() => setAccountMenuOpen(false)}
-                            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-sky-200 hover:bg-white/15 transition-colors text-left"
+                            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#2f5d4b] hover:bg-[#eaf2ee] transition-colors text-left"
                           >
-                            <Shield className="w-3.5 h-3.5 text-sky-400" />
-                            <span className="font-semibold text-sky-300">Admin Support Inbox</span>
+                            <Shield className="w-3.5 h-3.5 text-[#2f5d4b]" />
+                            <span className="font-semibold">Admin Support Inbox</span>
                           </NavLink>
                         )}
 
@@ -224,7 +258,7 @@ export const Navbar: React.FC = () => {
                             setAccountMenuOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-rose-300 hover:bg-rose-500/20 transition-colors text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#9c3f57] hover:bg-[#fae5e9] transition-colors text-left"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           <span>Log Out</span>
@@ -236,14 +270,14 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* Primary Discord CTA with Magnetic Proximity — OUTSIDE navigation container */}
+            {/* Primary Discord CTA */}
             <MagneticButton
               as="a"
               href={SITE_CONFIG.discordInviteUrl}
               target="_blank"
               rel="noopener noreferrer"
               strength={0.2}
-              className="group relative hidden sm:inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold tracking-wider text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] bg-[length:200%_auto] hover:bg-right shadow-md shadow-[#b54a67]/25 hover:shadow-lg hover:shadow-[#b54a67]/35 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
+              className="group relative hidden sm:inline-flex items-center gap-1.5 px-4 xl:px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider whitespace-nowrap shrink-0 text-white bg-gradient-to-r from-[#9c3f57] via-[#b8566d] to-[#9c3f57] bg-[length:200%_auto] hover:bg-right shadow-md shadow-[#b8566d]/20 hover:shadow-lg hover:shadow-[#b8566d]/30 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
               cursorText="DISCORD"
             >
               <span>Join Discord</span>
@@ -254,7 +288,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-full text-[#d8afbf] hover:text-white hover:bg-white/10 transition-colors"
+              className="xl:hidden p-2 rounded-full text-[#5c434d] hover:text-[#2d1b22] hover:bg-[#f5e3e6] transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -265,29 +299,29 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-[#0e050f]/60 backdrop-blur-md transition-opacity duration-300 xl:hidden ${
+        className={`fixed inset-0 z-40 bg-[#2d1b22]/35 backdrop-blur-sm transition-opacity duration-300 xl:hidden ${
           mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setMobileMenuOpen(false)}
         aria-hidden="true"
       />
 
-      {/* Mobile Drawer Content */}
+      {/* Mobile Drawer Content — Warm Cream Porcelain */}
       <aside
-        className={`fixed top-0 right-0 bottom-0 z-50 w-4/5 max-w-sm bg-[#160718] shadow-2xl p-6 flex flex-col justify-between transition-transform duration-500 ease-out xl:hidden border-l border-white/10 ${
+        className={`fixed top-0 right-0 bottom-0 z-50 w-4/5 max-w-sm bg-[#fcf6f4] shadow-2xl p-6 flex flex-col justify-between transition-transform duration-500 ease-out xl:hidden border-l border-[#e8d5d8] ${
           mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
         aria-label="Mobile Navigation Menu"
       >
         <div>
-          <div className="flex items-center justify-between pb-6 border-b border-white/15">
+          <div className="flex items-center justify-between pb-6 border-b border-[#e8d5d8]">
             <div className="flex items-center gap-3">
               <CircularLogo size="sm" />
               <AnimatedWordmark />
             </div>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 text-[#d8afbf] hover:text-white rounded-full hover:bg-white/10 transition-colors"
+              className="p-2 text-[#6e515c] hover:text-[#2d1b22] rounded-full hover:bg-[#f5e3e6] transition-colors"
               aria-label="Close menu"
             >
               <X className="w-6 h-6" />
@@ -302,10 +336,10 @@ export const Navbar: React.FC = () => {
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-all ${
+                  `flex items-center justify-between px-4 py-3 rounded-2xl text-base font-medium transition-colors ${
                     isActive
-                      ? 'bg-white/15 text-white font-semibold border border-white/20 shadow-xs'
-                      : 'text-[#d8afbf] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#f5e3e6] text-[#2d1b22] font-semibold border border-[#e3c3c9]'
+                      : 'text-[#6e515c] hover:bg-[#f7eceb] hover:text-[#2d1b22]'
                   }`
                 }
               >
@@ -316,11 +350,11 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Drawer Bottom Actions */}
-        <div className="pt-6 border-t border-white/15 space-y-4">
-          <div className="flex items-center justify-between text-xs text-[#d8afbf] px-2">
+        <div className="pt-6 border-t border-[#e8d5d8] space-y-4">
+          <div className="flex items-center justify-between text-xs text-[#6e515c] px-2">
             <span>Community Presence</span>
-            <span className="text-[#4ade80] font-medium flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#22c55e] inline-block"></span>
+            <span className="text-[#2f5d4b] font-semibold flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#2f5d4b] inline-block"></span>
               {discord.onlineFull ? `${discord.onlineFull} Online` : 'Syncing Discord...'}
             </span>
           </div>
@@ -329,7 +363,7 @@ export const Navbar: React.FC = () => {
             href={SITE_CONFIG.discordInviteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#b54a67] via-[#d3738b] to-[#b54a67] shadow-md shadow-[#b54a67]/25 hover:shadow-lg transition-all"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#9c3f57] via-[#b8566d] to-[#9c3f57] shadow-md shadow-[#b8566d]/20 hover:shadow-lg transition-all"
           >
             <span>Enter LovePixels Discord</span>
             <ArrowUpRight className="w-4 h-4" />

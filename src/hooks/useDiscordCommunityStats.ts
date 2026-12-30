@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { SITE_CONFIG } from '../data/siteData';
+import { discordEventStream } from '../services/discordEventStream';
 
 export interface DiscordCommunityMember {
   id: string;
@@ -14,6 +15,7 @@ export interface DiscordCommunityMember {
 export interface DiscordCommunityStatsResponse {
   onlineCount: number;
   totalMembers: number;
+  voiceCount: number;
   active24hCount: number;
   members: DiscordCommunityMember[];
   guildName: string;
@@ -27,13 +29,17 @@ export interface DiscordCommunityStatsResponse {
 export interface DiscordCommunityState {
   onlineCount: number;
   totalMembers: number;
+  voiceCount: number;
   active24hCount: number;
   onlineFormatted: string;
   totalFormatted: string;
+  voiceFormatted: string;
   active24hFormatted: string;
   onlineFull: string;
   totalFull: string;
+  voiceFull: string;
   active24hFull: string;
+  isLoaded: boolean;
   members: DiscordCommunityMember[];
   guildName: string;
   guildIcon: string | null;
@@ -58,7 +64,7 @@ function formatCompact(num: number): string {
 // Module-level cache so route switches within the app don't flash or reload
 let moduleStatsCache: DiscordCommunityStatsResponse | null = null;
 
-export function useDiscordCommunityStats(pollIntervalMs = 30000): DiscordCommunityState {
+export function useDiscordCommunityStats(pollIntervalMs = 45000): DiscordCommunityState {
   const [data, setData] = useState<DiscordCommunityStatsResponse | null>(moduleStatsCache);
   const [status, setStatus] = useState<'loading' | 'live' | 'cached' | 'error'>(
     moduleStatsCache ? (moduleStatsCache.source === 'live' ? 'live' : 'cached') : 'loading'
@@ -98,72 +104,64 @@ export function useDiscordCommunityStats(pollIntervalMs = 30000): DiscordCommuni
   useEffect(() => {
     isMounted.current = true;
 
-    // Defer initial fetch to avoid synchronous cascading renders
     const initialTimer = setTimeout(() => {
-      fetchStats();
+      if (!moduleStatsCache) {
+        void fetchStats();
+      }
     }, 0);
 
-    // Listen to SSE updates if supported
-    let eventSource: EventSource | null = null;
-    try {
-      eventSource = new EventSource('/api/discord/events');
-      eventSource.onmessage = (event) => {
-        try {
-          const parsed = JSON.parse(event.data);
-          if (parsed.type === 'community:stats' && parsed.data) {
-            if (!isMounted.current) return;
-            moduleStatsCache = parsed.data;
-            setData(parsed.data);
-            setStatus(parsed.data.source === 'live' ? 'live' : 'cached');
-          }
-        } catch {
-          // Keepalive or unparsed message
-        }
-      };
-      eventSource.onerror = () => {
-        // Fall back to interval polling silently
-        eventSource?.close();
-      };
-    } catch {
-      // EventSource unavailable
-    }
+    // Subscribe to shared multiplexed SSE stream
+    const unsubscribe = discordEventStream.subscribe((parsed) => {
+      if (parsed.type === 'community:stats' && parsed.data) {
+        if (!isMounted.current) return;
+        moduleStatsCache = parsed.data;
+        setData(parsed.data);
+        setStatus(parsed.data.source === 'live' ? 'live' : 'cached');
+      }
+    });
 
-    // Polling interval fallback
+    // Polling interval fallback (paused when tab is hidden)
     const interval = setInterval(() => {
-      fetchStats();
+      if (!document.hidden) {
+        void fetchStats();
+      }
     }, pollIntervalMs);
 
     return () => {
       isMounted.current = false;
       clearTimeout(initialTimer);
       clearInterval(interval);
-      if (eventSource) {
-        eventSource.close();
-      }
+      unsubscribe();
     };
   }, [fetchStats, pollIntervalMs]);
 
-  // Fallback defaults from verified server reality
-  const onlineCount = data?.onlineCount ?? 2080;
-  const totalMembers = data?.totalMembers ?? 15460;
+  // Live values only — never fabricate stale hardcoded counts
+  const isLoaded = Boolean(data && (data.totalMembers > 0 || data.onlineCount > 0));
+  const onlineCount = data?.onlineCount ?? 0;
+  const totalMembers = data?.totalMembers ?? 0;
+  const voiceCount = data?.voiceCount ?? 0;
   const active24hCount = data?.active24hCount ?? onlineCount;
 
   return {
     onlineCount,
     totalMembers,
+    voiceCount,
     active24hCount,
-    onlineFormatted: formatCompact(onlineCount),
-    totalFormatted: formatCompact(totalMembers),
-    active24hFormatted: formatCompact(active24hCount),
-    onlineFull: onlineCount.toLocaleString(),
-    totalFull: totalMembers.toLocaleString(),
-    active24hFull: active24hCount.toLocaleString(),
+    onlineFormatted: onlineCount > 0 ? formatCompact(onlineCount) : '—',
+    totalFormatted: totalMembers > 0 ? formatCompact(totalMembers) : '—',
+    voiceFormatted: isLoaded ? voiceCount.toLocaleString() : '—',
+    active24hFormatted: active24hCount > 0 ? formatCompact(active24hCount) : '—',
+    onlineFull: onlineCount > 0 ? onlineCount.toLocaleString() : '—',
+    totalFull: totalMembers > 0 ? totalMembers.toLocaleString() : '—',
+    voiceFull: isLoaded ? voiceCount.toLocaleString() : '—',
+    active24hFull: active24hCount > 0 ? active24hCount.toLocaleString() : '—',
+    isLoaded,
     members: data?.members ?? [],
     guildName: data?.guildName ?? SITE_CONFIG.name,
     guildIcon: data?.guildIcon ?? null,
     status,
     lastUpdated: data?.lastUpdated ? new Date(data.lastUpdated) : null,
-    lastUpdatedText: data?.source === 'live' ? 'Live' : 'Cached',
+    lastUpdatedText: data?.source === 'live' ? 'Live' : data ? 'Cached' : 'Syncing',
     isApproximate: data?.isApproximate ?? true,
     error,
     refresh: fetchStats,

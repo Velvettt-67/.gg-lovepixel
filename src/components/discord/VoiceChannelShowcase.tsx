@@ -26,7 +26,7 @@ const VOICE_CHANNEL_CARDS: VoiceChannelCardData[] = [
     title: 'Midsummer Night',
     channelLabel: 'Music VC',
     category: 'Music VC',
-    icon: <Music2 className="w-4 h-4 text-[#f472b6]" />,
+    icon: <Music2 className="w-4 h-4 text-[#b8566d]" />,
     inviteUrl: SITE_CONFIG.discordInviteUrl,
     description:
       'An intimate listening circle of slow tape loops, Japanese ambient vinyls, curated playlists, and relaxed late-night music sessions.',
@@ -100,14 +100,14 @@ export const VoiceChannelShowcase: React.FC = () => {
       {/* Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#f472b6] mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full liquid-glass-rose text-xs font-semibold uppercase tracking-widest text-[#9c3f57] mb-3">
             <Volume2 className="w-3.5 h-3.5" />
             <span>Voice Sanctuaries</span>
           </div>
-          <h3 className="font-display text-3xl sm:text-4xl text-[#fdf2f4]">
+          <h3 className="font-display text-3xl sm:text-4xl text-[#2d1b22]">
             Voice Channels & Salons
           </h3>
-          <p className="font-editorial text-lg text-[#d8afbf] mt-1 max-w-xl">
+          <p className="font-editorial text-lg text-[#5c434d] mt-1 max-w-xl">
             Drop into our rooms whenever you need company. Built like an intimate lounge, not a noisy lobby.
           </p>
         </div>
@@ -116,7 +116,7 @@ export const VoiceChannelShowcase: React.FC = () => {
           href={SITE_CONFIG.discordInviteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-lg transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white bg-gradient-to-r from-[#9c3f57] to-[#b8566d] hover:shadow-lg transition-all"
         >
           <span>Open Discord Voice</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -134,19 +134,19 @@ export const VoiceChannelShowcase: React.FC = () => {
               key={card.id}
               spotlightColor={
                 isLounge
-                  ? 'rgba(56, 189, 248, 0.16)'
+                  ? 'rgba(196, 154, 92, 0.12)'
                   : isGaming
-                  ? 'rgba(168, 85, 247, 0.16)'
-                  : 'rgba(244, 114, 182, 0.16)'
+                  ? 'rgba(47, 93, 75, 0.10)'
+                  : 'rgba(184, 86, 109, 0.10)'
               }
               borderColor={
                 isLounge
-                  ? 'rgba(125, 211, 252, 0.45)'
+                  ? 'rgba(196, 154, 92, 0.34)'
                   : isGaming
-                  ? 'rgba(192, 132, 252, 0.45)'
-                  : 'rgba(232, 168, 184, 0.45)'
+                  ? 'rgba(47, 93, 75, 0.28)'
+                  : 'rgba(184, 86, 109, 0.28)'
               }
-              className="group rounded-3xl overflow-hidden bg-[#180817]/95 border border-[#e8a8b8]/25 shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              className="group rounded-3xl overflow-hidden bg-white/88 border border-[#ead4d7] shadow-[0_12px_32px_-14px_rgba(92,54,66,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               {/* Multi-Image Carousel Header (1,000 ms rotation) */}
               <div className="relative">
@@ -161,10 +161,10 @@ export const VoiceChannelShowcase: React.FC = () => {
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider liquid-glass-dark ${
                         isLounge
-                          ? 'text-[#7dd3fc]'
+                          ? 'text-[#f3d7a4]'
                           : isGaming
-                          ? 'text-[#c084fc]'
-                          : 'text-[#f472b6]'
+                          ? 'text-[#c5ded2]'
+                          : 'text-[#f5c8d2]'
                       }`}
                     >
                       {card.icon}
@@ -181,25 +181,25 @@ export const VoiceChannelShowcase: React.FC = () => {
                     {card.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-[#2a1024]/80 text-[#d8afbf] border border-[#e8a8b8]/15"
+                        className="text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-[#f7eceb] text-[#6e515c] border border-[#ead4d7]"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
 
-                  <h4 className="font-display text-2xl text-[#fdf2f4] mb-2 font-normal">
+                  <h4 className="font-display text-2xl text-[#2d1b22] mb-2 font-normal">
                     {card.title}
                   </h4>
 
-                  <p className="font-editorial text-sm text-[#d8afbf] leading-relaxed mb-6">
+                  <p className="font-editorial text-sm text-[#5c434d] leading-relaxed mb-6">
                     {card.description}
                   </p>
                 </div>
 
                 {/* Footer Join Button */}
-                <div className="pt-4 border-t border-[#e8a8b8]/20 flex items-center justify-between">
-                  <span className="text-xs text-[#fcd9e2]/70 font-medium">
+                <div className="pt-4 border-t border-[#eee0e2] flex items-center justify-between">
+                  <span className="text-xs text-[#6e515c] font-medium">
                     24/7 Room Access
                   </span>
 
@@ -207,7 +207,7 @@ export const VoiceChannelShowcase: React.FC = () => {
                     href={card.inviteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#b54a67] to-[#d3738b] hover:shadow-md transition-all hover:scale-105 active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-gradient-to-r from-[#9c3f57] to-[#b8566d] hover:shadow-md transition-all hover:scale-105 active:scale-95"
                     data-cursor-text="JOIN"
                   >
                     <span>Connect</span>

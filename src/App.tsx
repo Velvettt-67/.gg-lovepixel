@@ -3,11 +3,15 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/footer/Footer';
 import { PetalAtmosphere } from './components/cinematic/PetalAtmosphere';
+import { WinterSnowCanvas } from './components/holiday/WinterSnowCanvas';
+import { FairyLightStrand } from './components/holiday/HolidayAccents';
+import { isHolidaySeason } from './components/holiday/holidayUtils';
 import { BlossomCursor } from './components/cinematic/BlossomCursor';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { HeavenlyBlossomEntrance } from './components/entrance/HeavenlyBlossomEntrance';
 import { SupportProvider } from './context/SupportContext';
-import { initSmoothScroll, destroySmoothScroll } from './animations/smoothScroll';
+import { initSmoothScroll, destroySmoothScroll, getLenis } from './animations/smoothScroll';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Code-split pages for high performance and fast initial load
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -25,12 +29,20 @@ const DevDiscordDebug = lazy(() => import('./pages/DevDiscordDebug').then(m => (
 // Remains true across all client-side navigations (/community, /staff, etc.).
 let sessionEnteredInMemory = false;
 
-// Scroll to top helper on route change
+// Scroll to top helper on route change (synced with Lenis & ScrollTrigger)
 function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    }
     window.scrollTo(0, 0);
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [pathname]);
 
   return null;
@@ -41,7 +53,7 @@ function PageLoadingFallback() {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center">
       <div className="w-10 h-10 rounded-full border-2 border-[#d3738b] border-t-transparent animate-spin mb-4" />
-      <span className="font-editorial text-lg text-[#8b495d] tracking-wide">
+      <span className="font-editorial text-lg text-[#6e515c] tracking-wide">
         Entering LovePixels...
       </span>
     </div>
@@ -71,6 +83,9 @@ function AnimatedRoutes() {
 }
 
 export function App() {
+  const holidayActive = isHolidaySeason();
+  const [snowPaused, setSnowPaused] = useState(false);
+
   // Determine if the heavenly blossom entrance should be displayed
   const [showEntrance, setShowEntrance] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -116,15 +131,26 @@ export function App() {
         {/* Cinematic Heavenly Blossom Entrance */}
         {showEntrance && <HeavenlyBlossomEntrance onEnter={handleEnterComplete} />}
 
-        <div className="relative min-h-screen flex flex-col bg-[#0e050f] text-[#fdf2f4] selection:bg-[#d3738b]/30 selection:text-white overflow-x-hidden">
-          {/* Soft Organic Atmospheric Petals Layer */}
-          <PetalAtmosphere />
+        <div className="relative min-h-screen flex flex-col bg-[#fcf6f4] text-[#2d1b22] selection:bg-[#d68295]/30 selection:text-[#2d1b22] overflow-x-hidden">
+          {/* Delicate Seasonal Fairy Lights along the top edge during Christmas & New Year */}
+          {holidayActive && (
+            <div className="absolute top-0 inset-x-0 z-30 pointer-events-none">
+              <FairyLightStrand />
+            </div>
+          )}
+
+          {/* Soft Falling Snow (Holiday Season: Dec 18 – Jan 2) or Organic Petals */}
+          {holidayActive ? <WinterSnowCanvas paused={snowPaused} /> : <PetalAtmosphere />}
 
           {/* Scroll To Top Anchor */}
           <ScrollToTop />
 
           {/* Global Minimal Floating Navigation Bar */}
-          <Navbar />
+          <Navbar
+            isHoliday={holidayActive}
+            snowPaused={snowPaused}
+            onToggleSnow={() => setSnowPaused((p) => !p)}
+          />
 
 
           {/* Main Content Router with Suspense and ErrorBoundary */}

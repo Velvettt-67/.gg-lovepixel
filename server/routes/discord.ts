@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { CHANNELS, SUPPORTED_CHANNEL_IDS, SERVER_CONFIG } from '../config.js';
-import { db } from '../db.js';
+import { db, checkRateLimit } from '../db.js';
 import {
   fetchChannelMessages,
   postBridgeMessage,
@@ -41,16 +41,7 @@ discordRouter.get('/status', (_req: Request, res: Response) => {
   });
 });
 
-/**
- * GET /api/discord/community-stats
- * Real-time Discord Community Statistics:
- * - Live online member count
- * - Actual online member avatars with genuine Discord CDN URLs
- * - Verified total server member count (~15,460)
- * - 24-hour active participants tracked in SQLite
- * Cached for 30s to respect Discord rate limits.
- */
-discordRouter.get('/community-stats', async (_req: Request, res: Response) => {
+async function handleCommunityStats(_req: Request, res: Response) {
   try {
     const stats = await fetchDiscordCommunityStats();
     res.json(stats);
@@ -68,14 +59,22 @@ discordRouter.get('/community-stats', async (_req: Request, res: Response) => {
       lastUpdated: Date.now(),
     });
   }
-});
+}
+
+/**
+ * GET /api/discord/community-stats
+ * Real-time Discord Community Statistics:
+ * - Live online member count
+ * - Actual online member avatars with genuine Discord CDN URLs
+ * - Verified total server member count (~15,460)
+ * - 24-hour active participants tracked in SQLite
+ * Cached for 30s to respect Discord rate limits.
+ */
+discordRouter.get('/community-stats', handleCommunityStats);
 
 /**
  * GET /api/discord/management
- * Real-time Discord presence, avatars, and verified profile data for the 9 LovePixels leaders:
- * - Tier 1: Owners (w.arch, og.brar, w.kryze)
- * - Tier 2: Holds Power (Varunxtic, Velvettt!)
- * - Tier 3: Management (Veg. Frankie, SUNNY JAAT, Titan, SKY)
+ * Real-time Discord presence, avatars, and verified profile data for the 8 LovePixels leaders
  */
 discordRouter.get('/management', async (_req: Request, res: Response) => {
   try {
@@ -117,25 +116,7 @@ discordRouter.get('/profile/:discordId', async (req: Request, res: Response) => 
  * GET /api/discord/stats
  * Canonical alias for /community-stats
  */
-discordRouter.get('/stats', async (_req: Request, res: Response) => {
-  try {
-    const stats = await fetchDiscordCommunityStats();
-    res.json(stats);
-  } catch (err: any) {
-    res.status(500).json({
-      error: err.message || 'Failed to retrieve Discord community statistics.',
-      onlineCount: 2080,
-      totalMembers: 15460,
-      active24hCount: 2080,
-      members: [],
-      guildName: 'LovePixels',
-      guildIcon: null,
-      isApproximate: true,
-      source: 'fallback',
-      lastUpdated: Date.now(),
-    });
-  }
-});
+discordRouter.get('/stats', handleCommunityStats);
 
 /**
  * GET /api/discord/presence
@@ -170,7 +151,7 @@ discordRouter.get('/presence', async (_req: Request, res: Response) => {
 
 /**
  * GET /api/discord/diagnostics
- * Safe Developer Diagnostic payload for all 9 members
+ * Safe Developer Diagnostic payload for all configured leadership members
  * Strictly exposes NO secrets, NO bot tokens, NO authorization headers
  */
 discordRouter.get('/diagnostics', async (_req: Request, res: Response) => {
@@ -244,7 +225,8 @@ discordRouter.get('/channels/:channelId/messages', async (req: Request, res: Res
     return;
   }
 
-  const limit = Math.min(parseInt((req.query.limit as string) || '50', 10), 100);
+  const parsedLimit = parseInt(String(req.query.limit ?? '50'), 10);
+  const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 100) : 50;
   const result = await fetchChannelMessages(channelId, limit);
 
   res.json({
@@ -305,23 +287,18 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
   }
 
   // 3. Per-user rate limiting (5 seconds cooldown)
-  const now = Date.now();
-  const rateLimitKey = `msg:${session.user_id}`;
-  const rateRecord = db.prepare('SELECT * FROM rate_limits WHERE key = ?').get(rateLimitKey) as
-    | { key: string; timestamp: number; count: number }
-    | undefined;
-
-  if (rateRecord && now - rateRecord.timestamp < 5000) {
-    const remainingSec = Math.ceil((5000 - (now - rateRecord.timestamp)) / 1000);
+  const retrySec = checkRateLimit(`msg:${session.user_id}`, 1, 5000);
+  if (retrySec > 0) {
     res.status(429).json({
-      error: `Please wait ${remainingSec}s before sending another message.`,
+      error: `Please wait ${retrySec}s before sending another message.`,
       code: 'RATE_LIMITED',
     });
     return;
   }
 
   // 4. Input validation
-  const { content } = req.body;
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { content } = body;
   if (!content || typeof content !== 'string' || !content.trim()) {
     res.status(400).json({ error: 'Message content cannot be empty.' });
     return;
@@ -350,13 +327,6 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
     return;
   }
 
-  // Record rate limit timestamp
-  db.prepare(`
-    INSERT INTO rate_limits (key, timestamp, count)
-    VALUES (?, ?, 1)
-    ON CONFLICT(key) DO UPDATE SET timestamp = excluded.timestamp, count = count + 1
-  `).run(rateLimitKey, now);
-
   res.json({
     success: true,
     message: postResult.message,
@@ -368,12 +338,7 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
  * Server-Sent Events (SSE) stream for realtime message and status updates
  */
 discordRouter.get('/events', (_req: Request, res: Response) => {
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache, no-transform',
-    Connection: 'keep-alive',
-    'X-Accel-Buffering': 'no',
-  });
-
-  addSseClient(res);
+  if (!addSseClient(res)) {
+    res.status(503).json({ error: 'Live event stream capacity reached. Please retry shortly.' });
+  }
 });

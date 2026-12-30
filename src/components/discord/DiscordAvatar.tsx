@@ -99,6 +99,7 @@ export const DiscordAvatar: React.FC<DiscordAvatarProps> = ({
           onError={() => setFailedAvatarUrl(avatarUrl)}
           className="w-full h-full object-cover rounded-full"
           loading="lazy"
+          decoding="async"
         />
       </div>
 

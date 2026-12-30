@@ -37,18 +37,22 @@ export function useDiscordAuth(): DiscordAuthState {
   const [error, setError] = useState<string | null>(null);
 
   // Check backend configuration status
-  const checkConfig = useCallback(async () => {
+  const checkConfig = useCallback(async (): Promise<string> => {
     try {
       const res = await fetch('/api/auth/config-status');
       if (res.ok) {
         const data = await res.json();
         setIsConfigured(data.configured);
         setMissingConfig(data.missing || []);
-        if (data.redirectUri) setRedirectUri(data.redirectUri);
+        if (data.redirectUri) {
+          setRedirectUri(data.redirectUri);
+          return data.redirectUri;
+        }
       }
     } catch {
       // Ignore network errors on initial check
     }
+    return 'http://localhost:5173/api/auth/discord/callback';
   }, []);
 
   const fetchCurrentUser = useCallback(async () => {
@@ -79,8 +83,7 @@ export function useDiscordAuth(): DiscordAuthState {
   useEffect(() => {
     let ignore = false;
     async function init() {
-      await fetchCurrentUser();
-      await checkConfig();
+      const [, resolvedRedirectUri] = await Promise.all([fetchCurrentUser(), checkConfig()]);
 
       if (ignore) return;
       // Parse URL query parameters from OAuth redirects
@@ -106,7 +109,7 @@ export function useDiscordAuth(): DiscordAuthState {
               message:
                 'Discord sign-in requires DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET to be added to your .env file.',
               missing,
-              redirectUri,
+              redirectUri: resolvedRedirectUri,
             });
           }
         } else if (authType === 'cancelled') {
@@ -119,7 +122,6 @@ export function useDiscordAuth(): DiscordAuthState {
           }
         } else if (authType === 'error') {
           const reason = params.get('reason') || 'unknown';
-          const detail = params.get('detail') || '';
           if (!ignore) {
             setAuthNotice({
               type: 'error',
@@ -130,7 +132,6 @@ export function useDiscordAuth(): DiscordAuthState {
                   : reason === 'token_exchange_failed'
                   ? 'Failed to exchange authorization code with Discord. Please check client secret and redirect URI.'
                   : 'Discord authorization failed.',
-              detail: detail || undefined,
             });
           }
         }
@@ -140,12 +141,12 @@ export function useDiscordAuth(): DiscordAuthState {
         window.history.replaceState({}, document.title, cleanUrl);
       }
     }
-    init();
+    void init();
 
     return () => {
       ignore = true;
     };
-  }, [fetchCurrentUser, checkConfig, redirectUri]);
+  }, [fetchCurrentUser, checkConfig]);
 
   const login = useCallback(() => {
     // If we know configuration is missing, show helpful modal immediately without page jump

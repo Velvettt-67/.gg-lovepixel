@@ -1,7 +1,6 @@
-import React, { useState, useRef, memo } from 'react';
+import React, { useState, useRef, useCallback, memo } from 'react';
 import {
   Crown,
-  Sparkles,
   Shield,
   Copy,
   Check,
@@ -24,30 +23,48 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
   featured = false,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  // Automatically derived without useEffect
   const bannerError = failedBannerUrl === member.bannerUrl;
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    // Subtle 3D tilt
-    const rotateX = ((y - centerY) / centerY) * -6;
-    const rotateY = ((x - centerX) / centerX) * 6;
+    const rotateX = (((y - centerY) / centerY) * -6).toFixed(2);
+    const rotateY = (((x - centerX) / centerX) * 6).toFixed(2);
 
-    setRotate({ x: rotateX, y: rotateY });
-    setMousePos({ x, y });
-  };
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    if (glowRef.current) {
+      glowRef.current.style.background = `radial-gradient(400px circle at ${x}px ${y}px, rgba(244, 114, 182, 0.14), transparent 70%)`;
+    }
+  }, []);
+
+  const handleMouseEnter = useCallback(() => {
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease';
+    }
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '1';
+    }
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease';
+      cardRef.current.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
+    }
+    if (glowRef.current) {
+      glowRef.current.style.opacity = '0';
+    }
+  }, []);
 
   const copyId = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -60,11 +77,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        setRotate({ x: 0, y: 0 });
-      }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       onClick={() => onSelect(member)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -75,25 +89,16 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
       tabIndex={0}
       role="button"
       aria-label={`View full profile for ${member.displayName}`}
-      style={{
-        transform: isHovered
-          ? `perspective(1000px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) translateY(-4px)`
-          : 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)',
-        transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-      className={`group relative rounded-[28px] overflow-hidden bg-[#18081a]/90 border border-[#e8a8b8]/20 backdrop-blur-md shadow-xl hover:border-[#f472b6]/50 hover:shadow-2xl hover:shadow-[#f472b6]/10 transition-all duration-300 flex flex-col cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#f472b6] ${
-        featured ? 'ring-1 ring-[#f472b6]/30' : ''
+      className={`group relative rounded-[28px] overflow-hidden bg-white/88 border border-[#ead4d7] backdrop-blur-md shadow-[0_12px_32px_-14px_rgba(92,54,66,0.14)] hover:border-[#d696a4] hover:shadow-[0_20px_44px_-14px_rgba(92,54,66,0.2)] flex flex-col cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#b8566d] ${
+        featured ? 'ring-1 ring-[#e3c3c9]' : ''
       }`}
     >
       {/* Pointer Spotlight Illumination */}
-      {isHovered && (
-        <div
-          className="pointer-events-none absolute inset-0 z-0 opacity-100 transition-opacity duration-300"
-          style={{
-            background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, rgba(244, 114, 182, 0.14), transparent 70%)`,
-          }}
-        />
-      )}
+      <div
+        ref={glowRef}
+        className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300"
+        aria-hidden="true"
+      />
 
       {/* Profile Banner with Stable Aspect Ratio */}
       <div
@@ -101,7 +106,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
           member.tier === 'owner' ? 'h-32 sm:h-36' : 'h-24 sm:h-28'
         }`}
         style={{
-          background: member.bannerColor || 'linear-gradient(135deg, #2b0b24 0%, #150518 100%)',
+          background: member.bannerColor || 'linear-gradient(135deg, #f3e0e3 0%, #e7d9db 100%)',
         }}
       >
         {member.bannerUrl && !bannerError && (
@@ -124,11 +129,11 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
             }}
           >
             {member.tier === 'owner' ? (
-              <Crown className="w-3 h-3 text-amber-300" />
+              <Crown className="w-3 h-3 text-[#f3d7a4]" />
             ) : member.tier === 'holds_power' ? (
-              <Sparkles className="w-3 h-3 text-rose-300" />
+              <Shield className="w-3 h-3 text-[#f5b8c7]" />
             ) : (
-              <Shield className="w-3 h-3 text-sky-300" />
+              <Shield className="w-3 h-3 text-[#f3d7a4]" />
             )}
             <span>{member.roleTitle}</span>
           </span>
@@ -152,23 +157,23 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
               profileFrameUrl={member.profileFrameUrl}
               size={member.tier === 'owner' ? 'lg' : 'md'}
               accentColor={member.accentColor}
-              notchColor="#18081a"
+              notchColor="#ffffff"
             />
 
             {/* Quick Copy Discord User ID Button */}
             <button
               onClick={copyId}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#2a1024]/80 hover:bg-[#3a1433] text-[#fcecee] border border-[#f472b6]/25 transition-all shadow-xs"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#fae9ed] hover:bg-[#f4dce1] text-[#6e515c] border border-[#e6c5cc] transition-colors shadow-2xs"
               title="Copy Discord ID"
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  <span className="text-emerald-400">Copied</span>
+                  <Check className="w-3 h-3 text-[#2f5d4b]" />
+                  <span className="text-[#2f5d4b]">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3 h-3 text-[#f472b6]" />
+                  <Copy className="w-3 h-3 text-[#9c3f57]" />
                   <span>ID</span>
                 </>
               )}
@@ -177,13 +182,13 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
 
           {/* User Names & Identifiers */}
           <div className="mb-3">
-            <h3 className="font-display text-xl sm:text-2xl text-[#fdf2f4] group-hover:text-white transition-colors font-normal leading-snug">
+            <h3 className="font-display text-xl sm:text-2xl text-[#2d1b22] group-hover:text-[#9c3f57] transition-colors font-normal leading-snug">
               {member.displayName}
             </h3>
-            <div className="flex items-center gap-1.5 text-xs text-[#d8afbf] mt-0.5">
-              <span className="font-mono text-[#f472b6]">@{member.username}</span>
+            <div className="flex items-center gap-1.5 text-xs text-[#6e515c] mt-0.5">
+              <span className="font-mono text-[#9c3f57]">@{member.username}</span>
               {member.nickname && member.nickname !== member.displayName && (
-                <span className="text-[11px] text-white/50">({member.nickname})</span>
+                <span className="text-[11px] text-[#846672]">({member.nickname})</span>
               )}
             </div>
           </div>
@@ -200,13 +205,13 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
 
           {/* Owner Provided Status Note or Bio snippet */}
           {member.suppliedStatusText && (
-            <div className="mb-3 p-2.5 rounded-xl bg-[#260e28]/70 border border-[#f472b6]/15 text-xs text-[#fceef2] font-editorial leading-relaxed italic line-clamp-2">
+            <div className="mb-3 p-2.5 rounded-xl bg-[#fcf6f4] border border-[#ead4d7] text-xs text-[#4a313a] font-editorial leading-relaxed italic line-clamp-2">
               "{member.suppliedStatusText}"
             </div>
           )}
 
           {member.suppliedBio && !member.suppliedStatusText && (
-            <div className="mb-3 text-xs text-[#d8afbf] font-editorial leading-relaxed line-clamp-2">
+            <div className="mb-3 text-xs text-[#5c434d] font-editorial leading-relaxed line-clamp-2">
               {Array.isArray(member.suppliedBio)
                 ? member.suppliedBio.join(' · ')
                 : member.suppliedBio}
@@ -215,7 +220,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
         </div>
 
         {/* External Links Strip / Footer Action */}
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+        <div className="pt-3 border-t border-[#eee0e2] flex items-center justify-between">
           <div className="flex items-center gap-2">
             {member.externalLinks && member.externalLinks.length > 0 ? (
               member.externalLinks.slice(0, 2).map((link, i) => (
@@ -225,20 +230,20 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#f472b6] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] text-[#9c3f57] hover:text-[#2d1b22] transition-colors"
                 >
                   <span className="truncate max-w-[120px]">{link.label}</span>
                   <ExternalLink className="w-2.5 h-2.5" />
                 </a>
               ))
             ) : (
-              <span className="text-[11px] text-[#a08592] uppercase tracking-wider font-semibold">
+              <span className="text-[11px] text-[#846672] uppercase tracking-wider font-semibold">
                 {member.badge}
               </span>
             )}
           </div>
 
-          <span className="text-[11px] text-[#f472b6] font-semibold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
+          <span className="text-[11px] text-[#9c3f57] font-semibold uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
             Profile →
           </span>
         </div>
