@@ -21,7 +21,6 @@ export const DiscordAvatar: React.FC<DiscordAvatarProps> = ({
   profileFrameUrl,
   size = 'lg',
   showPresence = true,
-  accentColor,
   notchColor = '#18081a',
   className = '',
 }) => {
@@ -39,25 +38,21 @@ export const DiscordAvatar: React.FC<DiscordAvatarProps> = ({
     sm: {
       container: 'w-10 h-10',
       presence: 'w-3.5 h-3.5',
-      borderWidth: 'border-[2px]',
       notchWidth: 'border-[2px]',
     },
     md: {
       container: 'w-14 h-14',
       presence: 'w-4.5 h-4.5',
-      borderWidth: 'border-[2px]',
       notchWidth: 'border-[2.5px]',
     },
     lg: {
       container: 'w-20 h-20 sm:w-22 sm:h-22',
       presence: 'w-5.5 h-5.5 sm:w-6 sm:h-6',
-      borderWidth: 'border-[2.5px]',
       notchWidth: 'border-[3px]',
     },
     xl: {
       container: 'w-24 h-24 sm:w-28 sm:h-28',
       presence: 'w-6.5 h-6.5 sm:w-7 sm:h-7',
-      borderWidth: 'border-[3px]',
       notchWidth: 'border-[4px]',
     },
   };
@@ -86,12 +81,9 @@ export const DiscordAvatar: React.FC<DiscordAvatarProps> = ({
 
   return (
     <div className={`relative inline-block select-none shrink-0 ${className}`}>
-      {/* 1. Base Avatar with Accent Border & Aspect Ratio Guarantee */}
+      {/* 1. Base Avatar with Aspect Ratio Guarantee (no colored border ring) */}
       <div
-        className={`relative rounded-full overflow-hidden shadow-xl bg-[#220a22] aspect-square ${currentSize.container} ${currentSize.borderWidth}`}
-        style={{
-          borderColor: accentColor || 'rgba(244, 114, 182, 0.4)',
-        }}
+        className={`relative rounded-full overflow-hidden shadow-xl bg-[#220a22] aspect-square ${currentSize.container}`}
       >
         <img
           src={effectiveAvatarSrc}
