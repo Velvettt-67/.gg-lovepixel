@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, memo } from 'react';
+import React, { useState, useRef, useCallback, useEffect, memo } from 'react';
 import {
   Crown,
   Shield,
@@ -27,7 +27,14 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
   const [copied, setCopied] = useState(false);
   const [failedBannerUrl, setFailedBannerUrl] = useState<string | null>(null);
 
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerError = failedBannerUrl === member.bannerUrl;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const card = cardRef.current;
@@ -68,9 +75,11 @@ export const ProfileCard: React.FC<ProfileCardProps> = memo(({
 
   const copyId = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(member.id);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard?.writeText(member.id).then(() => {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
   };
 
   return (

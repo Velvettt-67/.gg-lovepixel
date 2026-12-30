@@ -17,9 +17,67 @@ import {
 } from 'lucide-react';
 import { lovePixelsDiscordConfig, type ChannelKey } from '../../config/discordConfig';
 import { useDiscordAuth } from '../../hooks/useDiscordAuth';
-import { useDiscordChannel } from '../../hooks/useDiscordChannel';
+import { useDiscordChannel, type DiscordMessageAttachment } from '../../hooks/useDiscordChannel';
 import { useSupportModal } from '../../hooks/useSupportModal';
 import { MultiImageCarousel } from '../ui/MultiImageCarousel';
+
+function isSafeHttpUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+
+function renderMessageAttachment(att: DiscordMessageAttachment, variant: 'grid' | 'inline') {
+  const type = (att.contentType || '').toLowerCase();
+  const name = (att.filename || '').toLowerCase();
+  const isVideo = type.startsWith('video/') || /\.(mp4|webm|mov)$/.test(name);
+  const isImage =
+    type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif)$/.test(name);
+  const safeUrl = isSafeHttpUrl(att.url) ? att.url : '';
+  if (!safeUrl) return null;
+
+  if (isVideo) {
+    return (
+      <video
+        src={safeUrl}
+        controls
+        playsInline
+        preload="metadata"
+        className={
+          variant === 'grid'
+            ? 'w-full h-full object-cover bg-black'
+            : 'w-full h-auto max-h-60 rounded-xl bg-black'
+        }
+      />
+    );
+  }
+
+  if (isImage) {
+    return (
+      <img
+        src={safeUrl}
+        alt={att.filename || 'Discord attachment'}
+        className={
+          variant === 'grid'
+            ? 'w-full h-full object-cover'
+            : 'w-full h-auto max-h-60 object-cover'
+        }
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <a
+      href={safeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-[#f3d7a4] border border-white/10 transition-colors"
+    >
+      <span className="truncate max-w-[200px]">{att.filename || 'Attachment'}</span>
+      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+    </a>
+  );
+}
 
 export const DiscordChannelPreview: React.FC = () => {
   const [activeChannelKey, setActiveChannelKey] = useState<ChannelKey>('general');
@@ -381,13 +439,8 @@ export const DiscordChannelPreview: React.FC = () => {
                         className="rounded-2xl overflow-hidden bg-[#23171d] border border-white/10 p-3 flex flex-col justify-between hover:border-[#f3d7a4]/40 transition-all"
                       >
                         {msg.attachments.length > 0 && (
-                          <div className="rounded-xl overflow-hidden mb-2 aspect-[4/3] bg-black/30">
-                            <img
-                              src={msg.attachments[0].url}
-                              alt={msg.attachments[0].filename}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                            />
+                          <div className="rounded-xl overflow-hidden mb-2 aspect-[4/3] bg-black/30 flex items-center justify-center">
+                            {renderMessageAttachment(msg.attachments[0], 'grid')}
                           </div>
                         )}
                         <div>
@@ -472,12 +525,7 @@ export const DiscordChannelPreview: React.FC = () => {
                         </p>
                         {msg.attachments.length > 0 && (
                           <div className="mt-3 rounded-xl overflow-hidden max-w-sm">
-                            <img
-                              src={msg.attachments[0].url}
-                              alt={msg.attachments[0].filename || 'Announcement image'}
-                              className="w-full h-auto rounded-xl"
-                              loading="lazy"
-                            />
+                            {renderMessageAttachment(msg.attachments[0], 'inline')}
                           </div>
                         )}
                       </div>
@@ -548,12 +596,7 @@ export const DiscordChannelPreview: React.FC = () => {
                         {/* Attachments */}
                         {msg.attachments.length > 0 && (
                           <div className="mt-2.5 max-w-sm rounded-xl overflow-hidden border border-[#e3c2ca]/25 shadow-md">
-                            <img
-                              src={msg.attachments[0].url}
-                              alt="Attachment"
-                              className="w-full h-auto max-h-60 object-cover"
-                              loading="lazy"
-                            />
+                            {renderMessageAttachment(msg.attachments[0], 'inline')}
                           </div>
                         )}
                       </div>

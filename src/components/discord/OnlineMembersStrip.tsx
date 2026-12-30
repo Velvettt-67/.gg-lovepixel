@@ -87,6 +87,7 @@ export const OnlineMembersStrip: React.FC<OnlineMembersStripProps> = ({
                         src={member.avatar_url}
                         alt={member.username}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           const target = e.currentTarget;

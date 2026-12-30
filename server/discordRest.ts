@@ -51,18 +51,30 @@ export interface NormalizedMessage {
 }
 
 // In-memory persistent cache for recent channel messages
-const channelMessageCache = new Map<string, { messages: NormalizedMessage[]; lastFetch: number }>();
+const channelMessageCache = new Map<
+  string,
+  { messages: NormalizedMessage[]; lastFetch: number; hasFetchedHistory: boolean }
+>();
 
 export function getCachedMessages(channelId: string): NormalizedMessage[] {
   return channelMessageCache.get(channelId)?.messages || [];
 }
 
-export function setCachedMessages(channelId: string, messages: NormalizedMessage[]): void {
-  channelMessageCache.set(channelId, { messages, lastFetch: Date.now() });
+export function setCachedMessages(
+  channelId: string,
+  messages: NormalizedMessage[],
+  hasFetchedHistory = true
+): void {
+  channelMessageCache.set(channelId, {
+    messages,
+    lastFetch: Date.now(),
+    hasFetchedHistory,
+  });
 }
 
 export function upsertCachedMessage(channelId: string, message: NormalizedMessage): void {
-  const existing = getCachedMessages(channelId);
+  const entry = channelMessageCache.get(channelId);
+  const existing = entry?.messages || [];
   const idx = existing.findIndex((m) => m.id === message.id);
   let updated: NormalizedMessage[];
   if (idx >= 0) {
@@ -76,13 +88,21 @@ export function upsertCachedMessage(channelId: string, message: NormalizedMessag
       updated = updated.slice(updated.length - 60);
     }
   }
-  setCachedMessages(channelId, updated);
+  channelMessageCache.set(channelId, {
+    messages: updated,
+    // Never mark history as fetched just because a single live MESSAGE_CREATE arrived
+    lastFetch: entry?.lastFetch ?? 0,
+    hasFetchedHistory: entry?.hasFetchedHistory ?? false,
+  });
 }
 
 export function removeCachedMessage(channelId: string, messageId: string): void {
-  const existing = getCachedMessages(channelId);
-  const updated = existing.filter((m) => m.id !== messageId);
-  setCachedMessages(channelId, updated);
+  const entry = channelMessageCache.get(channelId);
+  if (!entry) return;
+  channelMessageCache.set(channelId, {
+    ...entry,
+    messages: entry.messages.filter((m) => m.id !== messageId),
+  });
 }
 
 export function getDiscordAvatarUrl(userId: string, avatarHash: string | null | undefined): string {
@@ -191,7 +211,7 @@ export async function fetchChannelMessages(
 
   const cached = channelMessageCache.get(channelId);
   const now = Date.now();
-  if (!forceRefresh && cached && now - cached.lastFetch < 8000) {
+  if (!forceRefresh && cached?.hasFetchedHistory && now - cached.lastFetch < 8000) {
     return { messages: cached.messages, source: 'cache' };
   }
 
