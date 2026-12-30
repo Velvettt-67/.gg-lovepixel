@@ -5,6 +5,7 @@ import {
   getCachedMessages,
   upsertCachedMessage,
   removeCachedMessage,
+  fetchChannelMessages,
   fetchDiscordCommunityStats,
   setGatewayGuildSnapshot,
   applyGatewayVoiceStateUpdate,
@@ -445,6 +446,11 @@ function handleDispatchEvent(eventType: string, data: any) {
       fetchLiveManagementTeam(true)
         .then((m) => broadcastSse({ type: 'management:team', data: m.team }))
         .catch(() => {});
+
+      // Pre-warm all 4 public channels so visitors get instant ~1ms message history
+      Promise.allSettled(
+        SUPPORTED_CHANNEL_IDS.map((chId) => fetchChannelMessages(chId, 50, true))
+      ).catch(() => {});
       break;
     }
 

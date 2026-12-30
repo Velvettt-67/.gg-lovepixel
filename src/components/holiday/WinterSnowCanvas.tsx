@@ -41,7 +41,7 @@ export const WinterSnowCanvas: React.FC<WinterSnowCanvasProps> = ({ paused = fal
     let height = window.innerHeight;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(width * dpr));

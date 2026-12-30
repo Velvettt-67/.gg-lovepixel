@@ -47,7 +47,7 @@ export const PetalAtmosphere: React.FC = () => {
     let width = window.innerWidth;
     let height = window.innerHeight;
     const applySize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(width * dpr));

@@ -97,9 +97,11 @@ export const DiscordChannelPreview: React.FC = () => {
     isLoading,
     status,
     statusDetail,
+    error,
     isSending,
     cooldownSeconds,
     sendMessage,
+    refresh: refreshMessages,
   } = useDiscordChannel(channelId, isTextChannel);
 
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
@@ -227,10 +229,10 @@ export const DiscordChannelPreview: React.FC = () => {
                   <button
                     key={key}
                     onClick={() => setActiveChannelKey(key)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200 text-left ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f3d7a4]/60 ${
                       isActive
                         ? 'bg-[#b8566d]/35 text-white border border-[#f3d7a4]/35 font-semibold'
-                        : 'text-[#d8bec6] hover:bg-white/5 hover:text-white'
+                        : 'text-[#d8bec6] hover:bg-white/5 hover:text-white border border-transparent'
                     }`}
                     data-cursor-text="CHANNEL"
                   >
@@ -412,6 +414,18 @@ export const DiscordChannelPreview: React.FC = () => {
 
                 {isLoading ? (
                   <div className="py-16 text-center text-xs text-[#d8bec6]">Loading media posts...</div>
+                ) : error && messages.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <p className="text-sm font-editorial text-white">Couldn&apos;t load media posts right now</p>
+                    <p className="text-xs text-[#d8bec6] mt-1">{error}</p>
+                    <button
+                      type="button"
+                      onClick={() => void refreshMessages()}
+                      className="mt-4 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-[#b8566d] text-white hover:bg-[#9c3f57] transition-all"
+                    >
+                      <span>Retry</span>
+                    </button>
+                  </div>
                 ) : messages.length === 0 ? (
                   <div className="py-16 text-center">
                     <ImageIcon className="w-8 h-8 text-[#b8566d] mx-auto mb-2 opacity-60" />
@@ -485,6 +499,18 @@ export const DiscordChannelPreview: React.FC = () => {
 
                 {isLoading ? (
                   <div className="py-16 text-center text-xs text-[#d8bec6]">Loading announcements...</div>
+                ) : error && messages.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <p className="text-sm font-editorial text-white">Couldn&apos;t load announcements right now</p>
+                    <p className="text-xs text-[#d8bec6] mt-1">{error}</p>
+                    <button
+                      type="button"
+                      onClick={() => void refreshMessages()}
+                      className="mt-4 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-[#b8566d] text-white hover:bg-[#9c3f57] transition-all"
+                    >
+                      <span>Retry</span>
+                    </button>
+                  </div>
                 ) : messages.length === 0 ? (
                   <div className="py-16 text-center">
                     <Calendar className="w-8 h-8 text-[#b8566d] mx-auto mb-2 opacity-60" />
@@ -539,6 +565,18 @@ export const DiscordChannelPreview: React.FC = () => {
                 {isLoading ? (
                   <div className="py-20 text-center text-xs text-[#d8bec6]">
                     Loading real message history...
+                  </div>
+                ) : error && messages.length === 0 ? (
+                  <div className="py-20 text-center">
+                    <p className="text-sm font-editorial text-white">Couldn&apos;t load messages right now</p>
+                    <p className="text-xs text-[#d8bec6] mt-1 max-w-md mx-auto">{error}</p>
+                    <button
+                      type="button"
+                      onClick={() => void refreshMessages()}
+                      className="mt-4 inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-[#b8566d] text-white hover:bg-[#9c3f57] transition-all"
+                    >
+                      <span>Retry</span>
+                    </button>
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="py-20 text-center">

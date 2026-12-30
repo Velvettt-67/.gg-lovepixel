@@ -75,6 +75,7 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
 
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasErrorRef = useRef(false);
 
   // Fetch initial channel message history (only for enabled text/announcement channels)
   const fetchMessages = useCallback(async (signal?: AbortSignal) => {
@@ -93,12 +94,15 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        setError(errJson.error || `HTTP error ${res.status}`);
+        hasErrorRef.current = true;
+        setError(errJson.error || `Unable to load messages (HTTP ${res.status})`);
+        setLoadedChannelId(channelId);
         setStatus('error');
         return;
       }
 
       const data = await res.json();
+      hasErrorRef.current = false;
       setMessages(data.messages || []);
       setLoadedChannelId(channelId);
 
@@ -111,7 +115,9 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
       }
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
+      hasErrorRef.current = true;
       setError(err.message || 'Failed to fetch messages');
+      setLoadedChannelId(channelId);
       setStatus('error');
     } finally {
       if (!signal?.aborted) {
@@ -141,9 +147,16 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
         if (data.data?.state === 'connected') {
           setStatus('connected');
           setStatusDetail(null);
+          // Auto-recover if an earlier fetch failed during a brief server restart
+          if (enabled && channelId && hasErrorRef.current) {
+            void fetchMessages();
+          }
         } else if (data.data?.state === 'unconfigured') {
           setStatus('unconfigured');
           setStatusDetail(data.data?.error || 'Discord Bot unconfigured');
+        } else if (data.data?.state === 'connecting') {
+          setStatus('connecting');
+          setStatusDetail(null);
         } else if (data.data?.state === 'error') {
           setStatus('error');
           setStatusDetail(data.data?.error || 'Connection error');
@@ -164,7 +177,7 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
         setMessages((prev) => prev.filter((m) => m.id !== data.messageId));
       }
     });
-  }, [channelId, enabled]);
+  }, [channelId, enabled, fetchMessages]);
 
   // Cooldown countdown effect
   useEffect(() => {

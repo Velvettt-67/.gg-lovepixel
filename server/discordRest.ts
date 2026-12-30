@@ -212,7 +212,7 @@ export async function fetchChannelMessages(
 
   const cached = channelMessageCache.get(channelId);
   const now = Date.now();
-  if (!forceRefresh && cached?.hasFetchedHistory && now - cached.lastFetch < 8000) {
+  if (!forceRefresh && cached?.hasFetchedHistory && now - cached.lastFetch < 15000) {
     return { messages: cached.messages, source: 'cache' };
   }
 
