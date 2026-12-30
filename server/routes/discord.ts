@@ -279,9 +279,9 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
 
   if (!isMember) {
     res.status(403).json({
-      error: 'Join the LovePixels Discord server (discord.gg/kwHcdGg2f) to participate in the conversation.',
+      error: 'Join the LovePixels Discord server (discord.gg/lovepixel) to participate in the conversation.',
       code: 'NON_MEMBER',
-      inviteUrl: 'https://discord.gg/kwHcdGg2f',
+      inviteUrl: 'https://discord.gg/lovepixel',
     });
     return;
   }

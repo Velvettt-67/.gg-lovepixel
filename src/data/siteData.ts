@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
   name: "LovePixels",
   tagline: "Your Little Corner to Chill.",
   subtagline: "A chill, welcoming Discord community where strangers become memories. Drop in, hang out, share moments, and find your people.",
-  discordInviteUrl: "https://discord.gg/kwHcdGg2f",
+  discordInviteUrl: "https://discord.gg/lovepixel",
   discordGuildId: "1498650220215664781",
   adminMessage: `"Thank you for bringing your energy, creativity, and presence to LovePixels. Every reward paid and every quiet evening spent together is a token of our appreciation for making this room feel like home."`,
   adminSignoff: "— LovePixels Staff & Caretakers Team",
@@ -53,7 +53,7 @@ export const SITE_CONFIG = {
     { label: "Gallery", path: "/gallery" },
   ] as NavLink[],
   socials: {
-    discord: "https://discord.gg/kwHcdGg2f",
+    discord: "https://discord.gg/lovepixel",
     instagram: "https://instagram.com/lovepixel.community",
     contactEmail: "care@lovepixels.gg",
   }

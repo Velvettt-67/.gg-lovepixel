@@ -254,7 +254,7 @@ export const Home: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-dark text-[#fdf6f4] font-medium tracking-[0.2em] text-[11px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#e6c486]" />
-              <span>DISCORD.GG/KWHCDGG2F</span>
+              <span>DISCORD.GG/LOVEPIXEL</span>
             </div>
           </div>
 

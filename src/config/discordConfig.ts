@@ -12,13 +12,13 @@ export interface DiscordChannelConfig {
 
 export const lovePixelsDiscordConfig = {
   guildId: "1498650220215664781",
-  serverInvite: "https://discord.gg/kwHcdGg2f",
+  serverInvite: "https://discord.gg/lovepixel",
 
   channels: {
     general: {
       id: "1498652475517960293",
       name: "general",
-      invite: "https://discord.gg/Y7kMsWRxD",
+      invite: "https://discord.gg/lovepixel",
       publicRead: true,
       memberOnlyWebsiteWrite: true,
       type: "text",
@@ -30,7 +30,7 @@ export const lovePixelsDiscordConfig = {
     media: {
       id: "1498652364633280562",
       name: "media",
-      invite: "https://discord.gg/hnQJ5Y3vV",
+      invite: "https://discord.gg/lovepixel",
       publicRead: true,
       memberOnlyWebsiteWrite: false,
       type: "text",
@@ -42,7 +42,7 @@ export const lovePixelsDiscordConfig = {
     eventsPromotions: {
       id: "1532311063515893770",
       name: "events-promotions",
-      invite: "https://discord.gg/jcqtdRQ9Y",
+      invite: "https://discord.gg/lovepixel",
       publicRead: true,
       memberOnlyWebsiteWrite: false,
       type: "announcements",
@@ -54,7 +54,7 @@ export const lovePixelsDiscordConfig = {
     gamingChat: {
       id: "1499056713377120279",
       name: "gaming-chat",
-      invite: "https://discord.gg/BAGjXecN9",
+      invite: "https://discord.gg/lovepixel",
       publicRead: true,
       memberOnlyWebsiteWrite: false,
       type: "text",
@@ -66,7 +66,7 @@ export const lovePixelsDiscordConfig = {
     musicVoice: {
       id: "vc-music",
       name: "vc-music",
-      invite: "https://discord.gg/kwHcdGg2f",
+      invite: "https://discord.gg/lovepixel",
       publicRead: false,
       memberOnlyWebsiteWrite: false,
       type: "voice",
@@ -78,7 +78,7 @@ export const lovePixelsDiscordConfig = {
     loungeVoice: {
       id: "vc-lounge",
       name: "vc-lounge",
-      invite: "https://discord.gg/tSK5DnDgh",
+      invite: "https://discord.gg/lovepixel",
       publicRead: false,
       memberOnlyWebsiteWrite: false,
       type: "voice",

@@ -106,7 +106,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 className="text-[#f3d7a4] hover:text-[#f8c4d0] hover:underline underline-offset-4 transition-colors"
               >
-                discord.gg/kwHcdGg2f
+                discord.gg/lovepixel
               </a>
             </div>
           </div>

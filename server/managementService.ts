@@ -395,7 +395,7 @@ export const BASELINE_MANAGEMENT_MEMBERS: ManagementMember[] = [
     externalLinks: [
       {
         label: 'gg/lovepixel',
-        url: 'https://discord.gg/kwHcdGg2f',
+        url: 'https://discord.gg/lovepixel',
         type: 'discord',
       },
     ],

@@ -227,7 +227,7 @@ export async function fetchChannelMessages(
     const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages?limit=${limit}`, {
       headers: {
         Authorization: `Bot ${SERVER_CONFIG.botToken}`,
-        'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/kwHcdGg2f)',
+        'User-Agent': 'LovePixelsWebsite/1.0 (https://discord.gg/lovepixel)',
       },
       signal: AbortSignal.timeout(8000),
     });

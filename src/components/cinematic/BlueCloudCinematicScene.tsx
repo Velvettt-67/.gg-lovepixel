@@ -180,7 +180,7 @@ export const BlueCloudCinematicScene: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 text-[#f8e6ea] font-medium tracking-[0.18em] text-[11px] backdrop-blur-md">
               <span className="w-1.5 h-1.5 rounded-full bg-[#d68295]" />
-              <span>DISCORD.GG/KWHCDGG2F</span>
+              <span>DISCORD.GG/LOVEPIXEL</span>
             </div>
           </div>
 
