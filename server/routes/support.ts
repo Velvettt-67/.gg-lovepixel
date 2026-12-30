@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import crypto from 'node:crypto';
 import { db, checkRateLimit, type SupportTicketRecord, type SupportMessageRecord } from '../db.js';
 import { getSessionFromReq, isUserAdmin } from './auth.js';
+import { getClientIp, isValidTicketId } from '../security.js';
 
 export const supportRouter = Router();
 
@@ -18,7 +19,7 @@ function paramStr(val: string | string[] | undefined): string {
 }
 
 function getClientKey(req: Request): string {
-  return req.ip || req.socket.remoteAddress || 'unknown';
+  return getClientIp(req);
 }
 
 function timingSafeTokenEqual(a: string | null | undefined, b: string | null | undefined): boolean {
@@ -195,7 +196,12 @@ supportRouter.get('/my-tickets', (req: Request, res: Response) => {
  */
 supportRouter.get('/tickets/:ticketId', (req: Request, res: Response) => {
   const ticketId = paramStr(req.params.ticketId);
-  const guestToken = typeof req.query.guestToken === 'string' ? req.query.guestToken : undefined;
+  if (!isValidTicketId(ticketId)) {
+    res.status(400).json({ error: 'Invalid ticket ID.' });
+    return;
+  }
+  const rawToken = typeof req.query.guestToken === 'string' ? req.query.guestToken : undefined;
+  const guestToken = rawToken && rawToken.length <= 128 ? rawToken : undefined;
   const session = getSessionFromReq(req);
 
   const ticket = db
@@ -241,6 +247,10 @@ supportRouter.post('/tickets/:ticketId/messages', (req: Request, res: Response) 
   }
 
   const ticketId = paramStr(req.params.ticketId);
+  if (!isValidTicketId(ticketId)) {
+    res.status(400).json({ error: 'Invalid ticket ID.' });
+    return;
+  }
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const { content, guestToken } = body;
 
@@ -366,6 +376,10 @@ supportRouter.get('/admin/tickets', requireAdmin, (req: Request, res: Response) 
  */
 supportRouter.get('/admin/tickets/:ticketId', requireAdmin, (req: Request, res: Response) => {
   const ticketId = paramStr(req.params.ticketId);
+  if (!isValidTicketId(ticketId)) {
+    res.status(400).json({ error: 'Invalid ticket ID.' });
+    return;
+  }
   const ticket = db
     .prepare('SELECT * FROM support_tickets WHERE id = ?')
     .get(ticketId) as unknown as SupportTicketRecord | undefined;
@@ -388,6 +402,10 @@ supportRouter.get('/admin/tickets/:ticketId', requireAdmin, (req: Request, res: 
  */
 supportRouter.post('/admin/tickets/:ticketId/reply', requireAdmin, (req: Request, res: Response) => {
   const ticketId = paramStr(req.params.ticketId);
+  if (!isValidTicketId(ticketId)) {
+    res.status(400).json({ error: 'Invalid ticket ID.' });
+    return;
+  }
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const { content } = body;
 
@@ -454,6 +472,10 @@ supportRouter.post('/admin/tickets/:ticketId/reply', requireAdmin, (req: Request
  */
 supportRouter.patch('/admin/tickets/:ticketId/status', requireAdmin, (req: Request, res: Response) => {
   const ticketId = paramStr(req.params.ticketId);
+  if (!isValidTicketId(ticketId)) {
+    res.status(400).json({ error: 'Invalid ticket ID.' });
+    return;
+  }
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const { status } = body;
 

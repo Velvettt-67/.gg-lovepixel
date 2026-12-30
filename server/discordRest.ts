@@ -1,5 +1,6 @@
 import { SERVER_CONFIG, CHANNELS, SUPPORTED_CHANNEL_IDS } from './config.js';
 import { getActive24hCount, seed24hActivityFromMembers } from './db.js';
+import { redactSecrets } from './security.js';
 
 export interface NormalizedAuthor {
   id: string;
@@ -234,7 +235,7 @@ export async function fetchChannelMessages(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      console.warn(`[DiscordREST] Channel ${channelId} fetch failed (${res.status}): ${errText.slice(0, 200)}`);
+      console.warn(`[DiscordREST] Channel ${channelId} fetch failed (${res.status}): ${redactSecrets(errText.slice(0, 200))}`);
       return {
         messages: cached?.messages || [],
         source: 'api',
@@ -311,7 +312,7 @@ export async function postBridgeMessage(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      console.warn(`[DiscordREST] Bridge send failed (${res.status}): ${errText.slice(0, 200)}`);
+      console.warn(`[DiscordREST] Bridge send failed (${res.status}): ${redactSecrets(errText.slice(0, 200))}`);
       return { success: false, error: `Discord could not deliver the message (HTTP ${res.status}).` };
     }
 
@@ -354,7 +355,7 @@ export async function verifyGuildMembership(
       return { isMember: false };
     } else {
       const txt = await res.text().catch(() => '');
-      console.warn(`[DiscordREST] Membership check failed (${res.status}): ${txt.slice(0, 200)}`);
+      console.warn(`[DiscordREST] Membership check failed (${res.status}): ${redactSecrets(txt.slice(0, 200))}`);
       return { isMember: false, error: `Membership verification error (HTTP ${res.status}).` };
     }
   } catch (err: any) {

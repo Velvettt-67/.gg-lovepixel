@@ -9,7 +9,8 @@ import {
 } from '../discordRest.js';
 import { getGatewayStatus, addSseClient } from '../discordGateway.js';
 import { fetchLiveManagementTeam, getMemberByDiscordId } from '../managementService.js';
-import { getSessionFromReq } from './auth.js';
+import { getSessionFromReq, isUserAdmin } from './auth.js';
+import { getClientIp, isValidSnowflake } from '../security.js';
 
 export const discordRouter = Router();
 
@@ -28,10 +29,17 @@ function resolveChannelId(param: string | undefined): string | null {
 
 /**
  * GET /api/discord/status
- * Returns live Gateway connection status and configuration state
+ * Returns live Gateway connection status (redacts internal errors in production)
  */
 discordRouter.get('/status', (_req: Request, res: Response) => {
   const gateway = getGatewayStatus();
+  if (SERVER_CONFIG.nodeEnv === 'production') {
+    res.json({
+      status: gateway.state,
+      connectedSince: gateway.connectedSince,
+    });
+    return;
+  }
   res.json({
     status: gateway.state,
     botUser: gateway.botUser,
@@ -97,8 +105,8 @@ discordRouter.get('/management', async (_req: Request, res: Response) => {
 discordRouter.get('/profile/:discordId', async (req: Request, res: Response) => {
   const rawId = req.params.discordId;
   const discordId = Array.isArray(rawId) ? rawId[0] : rawId;
-  if (!discordId) {
-    res.status(400).json({ error: 'Missing discordId parameter.' });
+  if (!discordId || !isValidSnowflake(discordId)) {
+    res.status(400).json({ error: 'Invalid discordId parameter.' });
     return;
   }
   const member = getMemberByDiscordId(discordId);
@@ -152,9 +160,17 @@ discordRouter.get('/presence', async (_req: Request, res: Response) => {
 /**
  * GET /api/discord/diagnostics
  * Safe Developer Diagnostic payload for all configured leadership members
- * Strictly exposes NO secrets, NO bot tokens, NO authorization headers
+ * Protected by admin authentication in production; strictly exposes NO secrets
  */
-discordRouter.get('/diagnostics', async (_req: Request, res: Response) => {
+discordRouter.get('/diagnostics', async (req: Request, res: Response) => {
+  if (SERVER_CONFIG.nodeEnv === 'production') {
+    const session = getSessionFromReq(req);
+    if (!session || !isUserAdmin(session.user_id)) {
+      console.warn(`[Security][Discord] Denied production diagnostics access from IP ${getClientIp(req)}`);
+      res.status(403).json({ error: 'Administrator access required.' });
+      return;
+    }
+  }
   try {
     const data = await fetchLiveManagementTeam();
     const gateway = getGatewayStatus();
@@ -337,8 +353,10 @@ discordRouter.post('/channels/:channelId/messages', async (req: Request, res: Re
  * GET /api/discord/events
  * Server-Sent Events (SSE) stream for realtime message and status updates
  */
-discordRouter.get('/events', (_req: Request, res: Response) => {
-  if (!addSseClient(res)) {
-    res.status(503).json({ error: 'Live event stream capacity reached. Please retry shortly.' });
+discordRouter.get('/events', (req: Request, res: Response) => {
+  // Disable HTTP request timeout for long-lived SSE stream
+  req.setTimeout(0);
+  if (!addSseClient(res, getClientIp(req))) {
+    res.status(429).json({ error: 'Live event stream capacity reached. Please retry shortly.' });
   }
 });

@@ -47,9 +47,11 @@ const FULL_GATEWAY_INTENTS = (1 << 0) | (1 << 1) | (1 << 7) | (1 << 8) | (1 << 9
 const STANDARD_GATEWAY_INTENTS = (1 << 0) | (1 << 7) | (1 << 9);
 let useStandardIntentsOnly = false;
 
-// Set of connected Server-Sent Events (SSE) clients (capped to prevent exhaustion)
+// Set of connected Server-Sent Events (SSE) clients (global + per-IP capped against DDoS)
 const MAX_SSE_CLIENTS = 200;
+const MAX_SSE_PER_IP = 5;
 const sseClients = new Set<Response>();
+const sseCountByIp = new Map<string, number>();
 
 function writeSseSafe(res: Response, payload: string): boolean {
   if (res.writableEnded || res.destroyed) {
@@ -65,11 +67,18 @@ function writeSseSafe(res: Response, payload: string): boolean {
   }
 }
 
-export function addSseClient(res: Response): boolean {
+export function addSseClient(res: Response, clientIp = 'unknown'): boolean {
   if (sseClients.size >= MAX_SSE_CLIENTS) {
-    console.warn(`[Security][SSE] Rejected SSE client; capacity reached (${MAX_SSE_CLIENTS})`);
+    console.warn(`[Security][SSE] Rejected SSE client; global capacity reached (${MAX_SSE_CLIENTS})`);
     return false;
   }
+  const currentIpCount = sseCountByIp.get(clientIp) || 0;
+  if (currentIpCount >= MAX_SSE_PER_IP) {
+    console.warn(`[Security][SSE] Rejected SSE client; per-IP limit (${MAX_SSE_PER_IP}) reached for ${clientIp}`);
+    return false;
+  }
+
+  sseCountByIp.set(clientIp, currentIpCount + 1);
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -96,8 +105,17 @@ export function addSseClient(res: Response): boolean {
     })
     .catch(() => {});
 
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     sseClients.delete(res);
+    const left = (sseCountByIp.get(clientIp) || 1) - 1;
+    if (left <= 0) {
+      sseCountByIp.delete(clientIp);
+    } else {
+      sseCountByIp.set(clientIp, left);
+    }
   };
   res.on('close', cleanup);
   res.on('error', cleanup);
@@ -401,9 +419,9 @@ export function startDiscordGateway(): void {
     }
   };
 
-  ws.onerror = (err: any) => {
+  ws.onerror = () => {
     status.state = 'error';
-    status.error = err.message || 'WebSocket connection error';
+    status.error = 'WebSocket connection error';
     broadcastSse({ type: 'status', data: status });
   };
 }

@@ -12,6 +12,7 @@ dotenv.config({ path: envPath });
 export const SERVER_CONFIG = {
   port: parseInt(process.env.PORT || '3001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
+  trustProxy: process.env.TRUST_PROXY === 'true',
   botToken: process.env.DISCORD_BOT_TOKEN?.trim() || '',
   clientId: process.env.DISCORD_CLIENT_ID?.trim() || '',
   clientSecret: process.env.DISCORD_CLIENT_SECRET?.trim() || '',

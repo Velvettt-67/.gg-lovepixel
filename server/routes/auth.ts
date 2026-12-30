@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { SERVER_CONFIG } from '../config.js';
 import { db, type SessionRecord } from '../db.js';
 import { verifyGuildMembership, getDiscordAvatarUrl } from '../discordRest.js';
+import { redactSecrets } from '../security.js';
 
 export const authRouter = Router();
 
@@ -15,6 +16,7 @@ function getCookieBaseOptions() {
     httpOnly: true,
     secure: SERVER_CONFIG.nodeEnv === 'production',
     sameSite: 'lax' as const,
+    path: '/',
   };
 }
 
@@ -49,6 +51,11 @@ authRouter.get('/config-status', (_req: Request, res: Response) => {
   const missing: string[] = [];
   if (!SERVER_CONFIG.clientId) missing.push('DISCORD_CLIENT_ID');
   if (!SERVER_CONFIG.clientSecret) missing.push('DISCORD_CLIENT_SECRET');
+
+  if (SERVER_CONFIG.nodeEnv === 'production') {
+    res.json({ configured: missing.length === 0 });
+    return;
+  }
 
   res.json({
     configured: missing.length === 0,
@@ -150,7 +157,7 @@ authRouter.get('/discord/callback', async (req: Request, res: Response) => {
 
     if (!tokenRes.ok) {
       const errText = await tokenRes.text().catch(() => '');
-      console.warn(`[Security][Auth] Token exchange failed (${tokenRes.status}): ${errText.slice(0, 200)}`);
+      console.warn(`[Security][Auth] Token exchange failed (${tokenRes.status}): ${redactSecrets(errText.slice(0, 200))}`);
       res.redirect('/?auth=error&reason=token_exchange_failed');
       return;
     }
