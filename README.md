@@ -1,32 +1,51 @@
-# React + TypeScript + Vite
+# LovePixels
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Official community website for **LovePixels** — [discord.gg/lovepixel](https://discord.gg/lovepixel).
 
-Currently, two official plugins are available:
+Live site: **https://gg-lovepixel.vercel.app**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, GSAP + Lenis
+- **Backend (local / persistent host):** Express 5, Node `node:sqlite`, live Discord Gateway WebSocket + REST v10, Server-Sent Events (SSE)
+- **Vercel Deployment:** Static Vite SPA with `vercel.json` rewrites, security headers, edge caching, and a lightweight read-only Discord API function (`api/index.ts`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Pages
 
-## Expanding the Oxlint configuration
+- `/` — Home (Heavenly Blossom entrance, live pulse, highlights)
+- `/community` — Live Discord channel mirror (`#general`, `#media`, `#events-promotions`, `#gaming-chat`) and voice rooms
+- `/management` (alias `/staff`) — Verified leadership cards & expanded Discord profiles
+- `/events`, `/partners`, `/payouts`, `/gallery`
+- `/admin/inbox` — Admin-protected support inbox (requires `ADMIN_DISCORD_IDS` on full backend)
+- `/dev/discord-debug` — Gateway & profile diagnostics (admin-only in production)
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Local Development
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+1. Copy `.env.example` to `.env` and fill in your Discord credentials (never commit `.env`):
+   ```bash
+   cp .env.example .env
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the backend and frontend in separate terminals:
+   ```bash
+   npm run server   # http://localhost:3001
+   npm run dev      # http://localhost:5173
+   ```
+
+## Checks & Build
+
+```bash
+npx tsc -b --pretty false
+npx tsc -p tsconfig.server.json --noEmit --pretty false
+npm run lint
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Security
+
+- Secrets live strictly in local `.env` / host environment variables (`.env`, `*.sqlite*`, `server/data/`, `*.pem`, `*.key` are gitignored).
+- Explicit CORS allowlist, security headers (`nosniff`, `DENY`, `CORP`, `COOP`, `Referrer-Policy`, `CSP`, production `HSTS`), Slowloris HTTP timeouts, secret redaction in logs, bounded in-memory anti-DDoS rate limiters, and per-IP SSE connection caps.
+- For volumetric network-layer (L3/L4) DDoS protection in production, place your domain behind Cloudflare WAF/DDoS and set `NODE_ENV=production`, `TRUST_PROXY=true`, and `ALLOWED_ORIGINS=https://your-domain.com`.
