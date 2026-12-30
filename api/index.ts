@@ -359,7 +359,14 @@ export async function GET(request: Request): Promise<Response> {
     }
 
     if (path === '/api/discord/status') {
-      return json({ status: 'connected', mode: BOT_TOKEN ? 'rest' : 'widget' }, 200, 20);
+      return json(
+        {
+          status: BOT_TOKEN ? 'connected' : 'unconfigured',
+          mode: BOT_TOKEN ? 'rest' : 'widget',
+        },
+        200,
+        20
+      );
     }
 
     if (path === '/api/discord/channels') {
@@ -408,7 +415,13 @@ export async function GET(request: Request): Promise<Response> {
       const [stats, mgmt] = await Promise.all([fetchCommunityStats(), fetchManagementTeam()]);
       const frames = [
         'retry: 30000',
-        `data: ${JSON.stringify({ type: 'status', data: { state: 'connected' } })}`,
+        `data: ${JSON.stringify({
+          type: 'status',
+          data: {
+            state: BOT_TOKEN ? 'connected' : 'unconfigured',
+            error: BOT_TOKEN ? null : 'DISCORD_BOT_TOKEN is not configured in Vercel.',
+          },
+        })}`,
         '',
         `data: ${JSON.stringify({ type: 'community:stats', data: stats })}`,
         '',
