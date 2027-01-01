@@ -319,13 +319,13 @@ async function fetchManagementTeam() {
         const [gm, user] = await Promise.all([
           fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/members/${base.id}`, {
             headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
-            signal: AbortSignal.timeout(3000),
+            signal: AbortSignal.timeout(6000),
           })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
           fetch(`https://discord.com/api/v10/users/${base.id}`, {
             headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
-            signal: AbortSignal.timeout(3000),
+            signal: AbortSignal.timeout(6000),
           })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
@@ -364,11 +364,19 @@ async function fetchManagementTeam() {
         nickname || '',
       ].filter(Boolean);
       const matched = widgetMembers.find((wm) => {
-        const clean = normalizeText(wm.username || '');
+        const raw = wm.username || '';
+        const clean = normalizeText(raw);
         if (!clean) return false;
+        const words = raw
+          .toLowerCase()
+          .normalize('NFKD')
+          .split(/[^a-z0-9]+/)
+          .filter(Boolean);
         return candidateTokens.some((tok) => {
           const ct = normalizeText(tok);
-          return ct.length >= 3 && (clean === ct || clean.includes(ct) || ct.includes(clean));
+          if (ct.length < 3) return false;
+          if (clean === ct) return true;
+          return words.includes(ct);
         });
       });
       const liveActivities: any[] = [];
