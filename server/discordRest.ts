@@ -212,7 +212,7 @@ export async function fetchChannelMessages(
 
   const cached = channelMessageCache.get(channelId);
   const now = Date.now();
-  if (!forceRefresh && cached?.hasFetchedHistory && now - cached.lastFetch < 15000) {
+  if (!forceRefresh && cached?.hasFetchedHistory && now - cached.lastFetch < 6000) {
     return { messages: cached.messages, source: 'cache' };
   }
 
@@ -397,30 +397,302 @@ let gatewayMemberCount: number | null = null;
 const gatewayVoiceUserIds = new Set<string>();
 let gatewayVoiceInitialized = false;
 
-export function setGatewayGuildSnapshot(memberCount: number | null, voiceStates: any[]): void {
+const VIEW_CHANNEL_BIT = 1n << 10n;
+const CONNECT_BIT = 1n << 20n;
+
+export type VoiceChannelVisibility = 'open' | 'locked' | 'hidden';
+
+export interface GuildChannelMeta {
+  id: string;
+  name: string;
+  type: number;
+  position: number;
+  parentId: string | null;
+  userLimit: number;
+  permissionOverwrites: Array<{ id: string; type: number; allow: string; deny: string }>;
+}
+
+export interface LiveVoiceMember {
+  id: string;
+  username: string;
+  avatar_url: string;
+  status: 'online' | 'idle' | 'dnd' | 'offline';
+  mute: boolean;
+  deaf: boolean;
+  self_mute: boolean;
+  self_deaf: boolean;
+}
+
+export interface LiveVoiceSalon {
+  id: string;
+  name: string;
+  position: number;
+  userLimit: number;
+  visibility: 'open' | 'locked';
+  isLocked: boolean;
+  members: LiveVoiceMember[];
+}
+
+export interface LiveVoiceSalonsPayload {
+  onlineCount: number;
+  totalMembers: number;
+  voiceCount: number;
+  salons: LiveVoiceSalon[];
+  source: 'live' | 'cached' | 'fallback';
+  lastUpdated: number;
+}
+
+/**
+ * Determine effective @everyone visibility for a voice/stage channel using exact Discord rules:
+ * - hidden: @everyone VIEW_CHANNEL denied (channel overwrite takes precedence over parent category)
+ * - locked: visible to @everyone, but CONNECT denied (shown on site with Locked badge)
+ * - open:   visible and joinable by @everyone
+ */
+export function resolveVoiceChannelVisibility(
+  channel: GuildChannelMeta,
+  channelsById: Map<string, GuildChannelMeta>,
+  guildId: string
+): VoiceChannelVisibility {
+  const chOw = channel.permissionOverwrites.find((o) => o.id === guildId);
+  const parent = channel.parentId ? channelsById.get(channel.parentId) : undefined;
+  const pOw = parent?.permissionOverwrites.find((o) => o.id === guildId);
+
+  const chDeny = chOw ? BigInt(chOw.deny) : 0n;
+  const chAllow = chOw ? BigInt(chOw.allow) : 0n;
+  const pDeny = pOw ? BigInt(pOw.deny) : 0n;
+
+  const isHidden =
+    (chDeny & VIEW_CHANNEL_BIT) !== 0n ||
+    ((chAllow & VIEW_CHANNEL_BIT) === 0n && (pDeny & VIEW_CHANNEL_BIT) !== 0n);
+  if (isHidden) return 'hidden';
+
+  const isLocked =
+    (chDeny & CONNECT_BIT) !== 0n ||
+    ((chAllow & CONNECT_BIT) === 0n && (pDeny & CONNECT_BIT) !== 0n);
+  return isLocked ? 'locked' : 'open';
+}
+
+function normalizeGuildChannel(raw: any): GuildChannelMeta {
+  return {
+    id: String(raw.id),
+    name: String(raw.name || 'Voice Salon'),
+    type: typeof raw.type === 'number' ? raw.type : 2,
+    position: typeof raw.position === 'number' ? raw.position : 0,
+    parentId: raw.parent_id ? String(raw.parent_id) : null,
+    userLimit: typeof raw.user_limit === 'number' ? raw.user_limit : 0,
+    permissionOverwrites: Array.isArray(raw.permission_overwrites)
+      ? raw.permission_overwrites.map((o: any) => ({
+          id: String(o.id),
+          type: Number(o.type || 0),
+          allow: String(o.allow || '0'),
+          deny: String(o.deny || '0'),
+        }))
+      : [],
+  };
+}
+
+// Live Gateway state maps for sub-second voice salon updates (no 100-member widget cap)
+const gatewayChannels = new Map<string, GuildChannelMeta>();
+const gatewayVoiceStates = new Map<
+  string,
+  {
+    userId: string;
+    channelId: string;
+    username: string;
+    avatarUrl: string;
+    status: 'online' | 'idle' | 'dnd' | 'offline';
+    mute: boolean;
+    deaf: boolean;
+    selfMute: boolean;
+    selfDeaf: boolean;
+  }
+>();
+const gatewayMemberProfiles = new Map<string, { username: string; avatarUrl: string }>();
+const gatewayMemberPresences = new Map<string, 'online' | 'idle' | 'dnd' | 'offline'>();
+
+export function upsertGatewayChannel(raw: any): void {
+  if (!raw?.id) return;
+  gatewayChannels.set(String(raw.id), normalizeGuildChannel(raw));
+}
+
+export function deleteGatewayChannel(channelId: string): void {
+  if (!channelId) return;
+  gatewayChannels.delete(String(channelId));
+  for (const [uid, vs] of gatewayVoiceStates) {
+    if (vs.channelId === String(channelId)) {
+      gatewayVoiceStates.delete(uid);
+    }
+  }
+}
+
+export function updateGatewayPresenceCache(userId: string, status: string | undefined): void {
+  if (!userId || !status) return;
+  const normalized =
+    status === 'online' || status === 'idle' || status === 'dnd' ? status : 'offline';
+  gatewayMemberPresences.set(String(userId), normalized);
+  const vs = gatewayVoiceStates.get(String(userId));
+  if (vs) vs.status = normalized;
+}
+
+export function setGatewayGuildSnapshot(
+  memberCount: number | null,
+  voiceStates: any[],
+  channels: any[] = [],
+  members: any[] = [],
+  presences: any[] = []
+): void {
   if (typeof memberCount === 'number' && memberCount > 0) {
     gatewayMemberCount = memberCount;
   }
+  gatewayChannels.clear();
+  for (const ch of channels) {
+    if (ch?.id) gatewayChannels.set(String(ch.id), normalizeGuildChannel(ch));
+  }
+  gatewayMemberProfiles.clear();
+  for (const m of members) {
+    const u = m?.user;
+    if (u?.id) {
+      gatewayMemberProfiles.set(String(u.id), {
+        username: m.nick || u.global_name || u.username || 'Member',
+        avatarUrl: getDiscordAvatarUrl(String(u.id), m.avatar || u.avatar),
+      });
+    }
+  }
+  gatewayMemberPresences.clear();
+  for (const p of presences) {
+    if (p?.user?.id && p.status) {
+      const s = p.status === 'online' || p.status === 'idle' || p.status === 'dnd' ? p.status : 'offline';
+      gatewayMemberPresences.set(String(p.user.id), s);
+    }
+  }
   gatewayVoiceUserIds.clear();
+  gatewayVoiceStates.clear();
   if (Array.isArray(voiceStates)) {
     for (const vs of voiceStates) {
       if (vs?.user_id && vs?.channel_id) {
-        gatewayVoiceUserIds.add(String(vs.user_id));
+        const uid = String(vs.user_id);
+        const profile = gatewayMemberProfiles.get(uid);
+        gatewayVoiceUserIds.add(uid);
+        gatewayVoiceStates.set(uid, {
+          userId: uid,
+          channelId: String(vs.channel_id),
+          username: profile?.username || 'Member',
+          avatarUrl: profile?.avatarUrl || getDiscordAvatarUrl(uid, null),
+          status: gatewayMemberPresences.get(uid) || 'online',
+          mute: Boolean(vs.mute),
+          deaf: Boolean(vs.deaf),
+          selfMute: Boolean(vs.self_mute),
+          selfDeaf: Boolean(vs.self_deaf),
+        });
       }
     }
     gatewayVoiceInitialized = true;
   }
 }
 
-export function applyGatewayVoiceStateUpdate(userId: string, channelId: string | null): boolean {
-  const before = gatewayVoiceUserIds.size;
+export function applyGatewayVoiceStateUpdate(
+  userId: string,
+  channelId: string | null,
+  rawState?: any
+): boolean {
+  const uid = String(userId);
+  const memberUser = rawState?.member?.user;
+  if (memberUser?.id) {
+    gatewayMemberProfiles.set(uid, {
+      username: rawState.member?.nick || memberUser.global_name || memberUser.username || 'Member',
+      avatarUrl: getDiscordAvatarUrl(uid, rawState.member?.avatar || memberUser.avatar),
+    });
+  }
+
   if (channelId) {
-    gatewayVoiceUserIds.add(String(userId));
+    const profile = gatewayMemberProfiles.get(uid);
+    const prev = gatewayVoiceStates.get(uid);
+    gatewayVoiceUserIds.add(uid);
+    gatewayVoiceStates.set(uid, {
+      userId: uid,
+      channelId: String(channelId),
+      username: profile?.username || prev?.username || 'Member',
+      avatarUrl: profile?.avatarUrl || prev?.avatarUrl || getDiscordAvatarUrl(uid, null),
+      status: gatewayMemberPresences.get(uid) || prev?.status || 'online',
+      mute: Boolean(rawState?.mute),
+      deaf: Boolean(rawState?.deaf),
+      selfMute: Boolean(rawState?.self_mute),
+      selfDeaf: Boolean(rawState?.self_deaf),
+    });
   } else {
-    gatewayVoiceUserIds.delete(String(userId));
+    gatewayVoiceUserIds.delete(uid);
+    gatewayVoiceStates.delete(uid);
   }
   gatewayVoiceInitialized = true;
-  return gatewayVoiceUserIds.size !== before;
+  return true;
+}
+
+/**
+ * Count ONLY members sitting inside OPEN or LOCKED voice channels (never hidden VCs).
+ */
+export function getVisibleGatewayVoiceCount(): number | null {
+  if (!gatewayVoiceInitialized) return null;
+  if (gatewayChannels.size === 0) return gatewayVoiceUserIds.size;
+  let count = 0;
+  for (const vs of gatewayVoiceStates.values()) {
+    const ch = gatewayChannels.get(vs.channelId);
+    if (!ch || (ch.type !== 2 && ch.type !== 13)) continue;
+    const vis = resolveVoiceChannelVisibility(ch, gatewayChannels, SERVER_CONFIG.guildId);
+    if (vis !== 'hidden') count++;
+  }
+  return count;
+}
+
+export function buildLiveVoiceSalonsFromGateway(): LiveVoiceSalonsPayload {
+  const grouped = new Map<string, LiveVoiceSalon>();
+
+  for (const vs of gatewayVoiceStates.values()) {
+    const ch = gatewayChannels.get(vs.channelId);
+    if (!ch || (ch.type !== 2 && ch.type !== 13)) continue;
+    const vis = resolveVoiceChannelVisibility(ch, gatewayChannels, SERVER_CONFIG.guildId);
+    // Strictly hide any VC where @everyone VIEW_CHANNEL is denied
+    if (vis === 'hidden') continue;
+
+    let salon = grouped.get(ch.id);
+    if (!salon) {
+      salon = {
+        id: ch.id,
+        name: ch.name,
+        position: ch.position,
+        userLimit: ch.userLimit,
+        visibility: vis,
+        isLocked: vis === 'locked',
+        members: [],
+      };
+      grouped.set(ch.id, salon);
+    }
+
+    salon.members.push({
+      id: vs.userId,
+      username: vs.username,
+      avatar_url: vs.avatarUrl,
+      status: vs.status,
+      mute: vs.mute,
+      deaf: vs.deaf,
+      self_mute: vs.selfMute,
+      self_deaf: vs.selfDeaf,
+    });
+  }
+
+  // Sort: open & locked VCs ordered by member count desc, then Discord position
+  const salons = Array.from(grouped.values()).sort(
+    (a, b) => b.members.length - a.members.length || a.position - b.position
+  );
+  const voiceCount = salons.reduce((sum, s) => sum + s.members.length, 0);
+
+  return {
+    onlineCount: communityStatsCache?.data.onlineCount ?? 0,
+    totalMembers: gatewayMemberCount ?? communityStatsCache?.data.totalMembers ?? 0,
+    voiceCount,
+    salons,
+    source: gatewayVoiceInitialized ? 'live' : 'fallback',
+    lastUpdated: Date.now(),
+  };
 }
 
 export function adjustGatewayMemberCount(delta: number): void {
@@ -437,14 +709,14 @@ export function getGatewayLiveMemberCount(): number | null {
   return gatewayMemberCount;
 }
 
-const STATS_CACHE_TTL_MS = 20000; // 20s TTL cache to respect Discord rate limits while staying fresh
+const STATS_CACHE_TTL_MS = 10000; // 10s TTL cache to keep counts snappy while respecting Discord limits
 let inFlightStatsPromise: Promise<DiscordCommunityStats> | null = null;
 
 export function buildFreshStatsFromCache(): DiscordCommunityStats | null {
   if (!communityStatsCache) return null;
   const cached = communityStatsCache.data;
   const totalMembers = gatewayMemberCount ?? cached.totalMembers;
-  const voiceCount = gatewayVoiceInitialized ? gatewayVoiceUserIds.size : cached.voiceCount;
+  const voiceCount = getVisibleGatewayVoiceCount() ?? cached.voiceCount;
   return {
     ...cached,
     totalMembers,
@@ -568,8 +840,8 @@ export async function fetchDiscordCommunityStats(forceRefresh = false): Promise<
       }
     }
 
-    // Prefer exact Gateway voice state count when available (no 100-member widget cap)
-    const voiceCount = gatewayVoiceInitialized ? gatewayVoiceUserIds.size : widgetVoiceCount;
+    // Prefer exact visible Gateway voice state count (open + locked only, never hidden)
+    const voiceCount = getVisibleGatewayVoiceCount() ?? widgetVoiceCount;
     // Prefer exact Gateway member count when available
     if (gatewayMemberCount !== null && gatewayMemberCount > 0) {
       totalMembers = gatewayMemberCount;

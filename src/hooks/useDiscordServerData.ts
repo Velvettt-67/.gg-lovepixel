@@ -35,7 +35,7 @@ function formatCompact(num: number): string {
   return num.toString();
 }
 
-export function useDiscordServerData(pollIntervalMs = 35000): DiscordServerData {
+export function useDiscordServerData(pollIntervalMs = 15000): DiscordServerData {
   const [data, setData] = useState<DiscordServerData>(() => {
     if (cachedData) {
       return {

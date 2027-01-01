@@ -9,6 +9,10 @@ import {
   fetchDiscordCommunityStats,
   setGatewayGuildSnapshot,
   applyGatewayVoiceStateUpdate,
+  upsertGatewayChannel,
+  deleteGatewayChannel,
+  updateGatewayPresenceCache,
+  buildLiveVoiceSalonsFromGateway,
   adjustGatewayMemberCount,
   buildFreshStatsFromCache,
 } from './discordRest.js';
@@ -106,6 +110,9 @@ export function addSseClient(res: Response, clientIp = 'unknown'): boolean {
     })
     .catch(() => {});
 
+  // Deliver exact live voice salons (open + locked only, hidden excluded) immediately
+  writeSseSafe(res, `data: ${JSON.stringify({ type: 'voice:salons', data: buildLiveVoiceSalonsFromGateway() })}\n\n`);
+
   let cleaned = false;
   const cleanup = () => {
     if (cleaned) return;
@@ -130,13 +137,27 @@ export function broadcastSse(event: { type: string; channelId?: string; [key: st
   }
 }
 
-// Push cached/live community stats & management updates at Discord-friendly cadence
-// (Instant presence, profile, and message updates are already pushed live by Gateway events.)
+// Throttled broadcaster so bursts of voice/channel events stay ultra fast and smooth
+let voiceBroadcastTimer: NodeJS.Timeout | null = null;
+function scheduleVoiceBroadcast(): void {
+  if (voiceBroadcastTimer || sseClients.size === 0) return;
+  voiceBroadcastTimer = setTimeout(() => {
+    voiceBroadcastTimer = null;
+    if (sseClients.size === 0) return;
+    broadcastSse({ type: 'voice:salons', data: buildLiveVoiceSalonsFromGateway() });
+    const fresh = buildFreshStatsFromCache();
+    if (fresh) broadcastSse({ type: 'community:stats', data: fresh });
+  }, 250);
+}
+
+// Push cached/live community stats & management updates every 10s
+// (Voice, presence, profile, and message updates are already pushed instantaneously by Gateway events.)
 const statsPushInterval = setInterval(async () => {
   if (sseClients.size === 0) return;
   try {
     const stats = await fetchDiscordCommunityStats();
     broadcastSse({ type: 'community:stats', data: stats });
+    broadcastSse({ type: 'voice:salons', data: buildLiveVoiceSalonsFromGateway() });
   } catch {
     // Ignore periodic stats error
   }
@@ -147,7 +168,7 @@ const statsPushInterval = setInterval(async () => {
   } catch {
     // Ignore periodic management error
   }
-}, 20000);
+}, 10000);
 
 // SSE Keep-Alive Heartbeat every 20 seconds
 const keepAliveInterval = setInterval(() => {
@@ -204,6 +225,10 @@ function scheduleReconnect(delay = 5000) {
 export function stopDiscordGateway(): void {
   isExpectedClose = true;
   setGatewayLiveState(false);
+  if (voiceBroadcastTimer) {
+    clearTimeout(voiceBroadcastTimer);
+    voiceBroadcastTimer = null;
+  }
   clearInterval(statsPushInterval);
   clearInterval(keepAliveInterval);
   clearTimers();
@@ -455,14 +480,20 @@ function handleDispatchEvent(eventType: string, data: any) {
     }
 
     case 'GUILD_CREATE': {
-      // Seed exact guild member count and active voice channel participants
+      // Seed exact guild member count, channels (with @everyone overwrites), voice states & presences
       if (data.id === SERVER_CONFIG.guildId) {
         setGatewayGuildSnapshot(
           typeof data.member_count === 'number' ? data.member_count : null,
-          Array.isArray(data.voice_states) ? data.voice_states : []
+          Array.isArray(data.voice_states) ? data.voice_states : [],
+          Array.isArray(data.channels) ? data.channels : [],
+          Array.isArray(data.members) ? data.members : [],
+          Array.isArray(data.presences) ? data.presences : []
         );
         fetchDiscordCommunityStats(true)
-          .then((stats) => broadcastSse({ type: 'community:stats', data: stats }))
+          .then((stats) => {
+            broadcastSse({ type: 'community:stats', data: stats });
+            broadcastSse({ type: 'voice:salons', data: buildLiveVoiceSalonsFromGateway() });
+          })
           .catch(() => {});
       }
 
@@ -532,16 +563,28 @@ function handleDispatchEvent(eventType: string, data: any) {
       break;
     }
 
+    case 'CHANNEL_CREATE':
+    case 'CHANNEL_UPDATE': {
+      if (data.guild_id === SERVER_CONFIG.guildId) {
+        upsertGatewayChannel(data);
+        scheduleVoiceBroadcast();
+      }
+      break;
+    }
+
+    case 'CHANNEL_DELETE': {
+      if (data.guild_id === SERVER_CONFIG.guildId && data.id) {
+        deleteGatewayChannel(data.id);
+        scheduleVoiceBroadcast();
+      }
+      break;
+    }
+
     case 'VOICE_STATE_UPDATE': {
-      // Keep exact real-time voice channel count in sync with Discord Gateway
+      // Keep exact real-time voice salons & visible VC count in sync instantaneously
       if (data.guild_id === SERVER_CONFIG.guildId && data.user_id) {
-        const changed = applyGatewayVoiceStateUpdate(data.user_id, data.channel_id || null);
-        if (changed) {
-          const fresh = buildFreshStatsFromCache();
-          if (fresh) {
-            broadcastSse({ type: 'community:stats', data: fresh });
-          }
-        }
+        applyGatewayVoiceStateUpdate(data.user_id, data.channel_id || null, data);
+        scheduleVoiceBroadcast();
       }
 
       // Record 24h activity for voice salon participants
@@ -561,6 +604,7 @@ function handleDispatchEvent(eventType: string, data: any) {
 
     case 'PRESENCE_UPDATE': {
       if (data.user?.id) {
+        updateGatewayPresenceCache(data.user.id, data.status);
         const updated = updateMemberPresenceFromGateway(data.user.id, data);
         if (updated) {
           broadcastSse({

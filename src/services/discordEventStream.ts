@@ -51,7 +51,8 @@ class DiscordEventStream {
             if (
               parsed.type === 'status' ||
               parsed.type === 'community:stats' ||
-              parsed.type === 'management:team'
+              parsed.type === 'management:team' ||
+              parsed.type === 'voice:salons'
             ) {
               this.latestFrames.set(parsed.type, parsed);
             }

@@ -77,14 +77,16 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasErrorRef = useRef(false);
 
-  // Fetch initial channel message history (only for enabled text/announcement channels)
-  const fetchMessages = useCallback(async (signal?: AbortSignal) => {
+  // Fetch channel message history (silent background mode avoids spinner flicker)
+  const fetchMessages = useCallback(async (signal?: AbortSignal, silent = false) => {
     if (!channelId || !enabled) {
       setIsLoading(false);
       return;
     }
-    setIsLoading(true);
-    setError(null);
+    if (!silent) {
+      setIsLoading(true);
+      setError(null);
+    }
 
     try {
       const res = await fetch(`/api/discord/channels/${channelId}/messages?limit=50`, {
@@ -93,6 +95,7 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
       });
 
       if (!res.ok) {
+        if (silent) return;
         const errJson = await res.json().catch(() => ({}));
         hasErrorRef.current = true;
         setError(errJson.error || `Unable to load messages (HTTP ${res.status})`);
@@ -112,15 +115,16 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
       } else {
         setStatus('connected');
         setStatusDetail(null);
+        setError(null);
       }
     } catch (err: any) {
-      if (err?.name === 'AbortError') return;
+      if (err?.name === 'AbortError' || silent) return;
       hasErrorRef.current = true;
       setError(err.message || 'Failed to fetch messages');
       setLoadedChannelId(channelId);
       setStatus('error');
     } finally {
-      if (!signal?.aborted) {
+      if (!signal?.aborted && !silent) {
         setIsLoading(false);
       }
     }
@@ -132,10 +136,17 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
     }
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      void fetchMessages(controller.signal);
+      void fetchMessages(controller.signal, false);
     }, 0);
+    // Gentle silent refresh every 10s (keeps Vercel serverless fresh too; pauses when tab hidden)
+    const poll = setInterval(() => {
+      if (!document.hidden) {
+        void fetchMessages(controller.signal, true);
+      }
+    }, 10000);
     return () => {
       clearTimeout(timer);
+      clearInterval(poll);
       controller.abort();
     };
   }, [fetchMessages, enabled, channelId]);
@@ -145,11 +156,11 @@ export function useDiscordChannel(channelId: string, enabled = true): UseDiscord
     return discordEventStream.subscribe((data) => {
       if (data.type === 'status') {
         if (data.data?.state === 'connected') {
-          setStatus('connected');
+          setStatus((prev) => (prev === 'unconfigured' ? prev : 'connected'));
           setStatusDetail(null);
           // Auto-recover if an earlier fetch failed during a brief server restart
           if (enabled && channelId && hasErrorRef.current) {
-            void fetchMessages();
+            void fetchMessages(undefined, false);
           }
         } else if (data.data?.state === 'unconfigured') {
           setStatus('unconfigured');

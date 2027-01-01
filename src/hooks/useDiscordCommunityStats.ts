@@ -64,7 +64,7 @@ function formatCompact(num: number): string {
 // Module-level cache so route switches within the app don't flash or reload
 let moduleStatsCache: DiscordCommunityStatsResponse | null = null;
 
-export function useDiscordCommunityStats(pollIntervalMs = 45000): DiscordCommunityState {
+export function useDiscordCommunityStats(pollIntervalMs = 15000): DiscordCommunityState {
   const [data, setData] = useState<DiscordCommunityStatsResponse | null>(moduleStatsCache);
   const [status, setStatus] = useState<'loading' | 'live' | 'cached' | 'error'>(
     moduleStatsCache ? (moduleStatsCache.source === 'live' ? 'live' : 'cached') : 'loading'

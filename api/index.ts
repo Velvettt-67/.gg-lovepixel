@@ -90,6 +90,124 @@ function normalizeText(str: string): string {
   return (str || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 }
 
+const VIEW_CHANNEL_BIT = 1n << 10n;
+const CONNECT_BIT = 1n << 20n;
+
+function getVoiceVisibility(
+  ch: any,
+  byId: Map<string, any>,
+  guildId: string
+): 'open' | 'locked' | 'hidden' {
+  const chOw = (ch.permission_overwrites || []).find((o: any) => o.id === guildId);
+  const parent = ch.parent_id ? byId.get(ch.parent_id) : undefined;
+  const pOw = (parent?.permission_overwrites || []).find((o: any) => o.id === guildId);
+
+  const chDeny = chOw ? BigInt(chOw.deny || '0') : 0n;
+  const chAllow = chOw ? BigInt(chOw.allow || '0') : 0n;
+  const pDeny = pOw ? BigInt(pOw.deny || '0') : 0n;
+
+  const isHidden =
+    (chDeny & VIEW_CHANNEL_BIT) !== 0n ||
+    ((chAllow & VIEW_CHANNEL_BIT) === 0n && (pDeny & VIEW_CHANNEL_BIT) !== 0n);
+  if (isHidden) return 'hidden';
+
+  const isLocked =
+    (chDeny & CONNECT_BIT) !== 0n ||
+    ((chAllow & CONNECT_BIT) === 0n && (pDeny & CONNECT_BIT) !== 0n);
+  return isLocked ? 'locked' : 'open';
+}
+
+async function fetchVoiceSalons() {
+  const widgetPromise = fetch(`https://discord.com/api/guilds/${GUILD_ID}/widget.json`, {
+    headers: { 'User-Agent': 'LovePixelsWebsite/1.0' },
+    signal: AbortSignal.timeout(4500),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+
+  const channelsPromise = BOT_TOKEN
+    ? fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/channels`, {
+        headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsWebsite/1.0' },
+        signal: AbortSignal.timeout(4500),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+    : Promise.resolve(null);
+
+  const [widget, channels] = (await Promise.all([widgetPromise, channelsPromise])) as [any, any];
+  const widgetMembers: any[] = Array.isArray(widget?.members) ? widget.members : [];
+  const onlineCount = typeof widget?.presence_count === 'number' ? widget.presence_count : 0;
+
+  // Build channel lookup with exact @everyone permission filtering (when bot token available)
+  const hasFullChannels = Array.isArray(channels);
+  const byId = new Map<string, any>();
+  if (hasFullChannels) {
+    for (const c of channels) {
+      if (c?.id) byId.set(String(c.id), c);
+    }
+  }
+  const widgetChannelMap = new Map<string, any>();
+  if (Array.isArray(widget?.channels)) {
+    for (const wc of widget.channels) {
+      if (wc?.id) widgetChannelMap.set(String(wc.id), wc);
+    }
+  }
+
+  const grouped = new Map<string, any>();
+  for (const m of widgetMembers) {
+    if (!m?.channel_id) continue;
+    const chId = String(m.channel_id);
+    const fullCh = byId.get(chId);
+    const widgetCh = widgetChannelMap.get(chId);
+
+    let visibility: 'open' | 'locked' = 'open';
+    if (hasFullChannels && fullCh) {
+      const vis = getVoiceVisibility(fullCh, byId, GUILD_ID);
+      if (vis === 'hidden') continue; // Strictly exclude hidden VCs
+      visibility = vis;
+    }
+
+    let salon = grouped.get(chId);
+    if (!salon) {
+      salon = {
+        id: chId,
+        name: fullCh?.name || widgetCh?.name || 'Voice Lounge',
+        position: fullCh?.position ?? widgetCh?.position ?? 0,
+        userLimit: typeof fullCh?.user_limit === 'number' ? fullCh.user_limit : 0,
+        visibility,
+        isLocked: visibility === 'locked',
+        members: [],
+      };
+      grouped.set(chId, salon);
+    }
+
+    salon.members.push({
+      id: String(m.id || salon.members.length),
+      username: String(m.username || 'Member'),
+      avatar_url: m.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png',
+      status: m.status || 'online',
+      mute: Boolean(m.mute),
+      deaf: Boolean(m.deaf),
+      self_mute: Boolean(m.self_mute),
+      self_deaf: Boolean(m.self_deaf),
+    });
+  }
+
+  const salons = Array.from(grouped.values()).sort(
+    (a, b) => b.members.length - a.members.length || a.position - b.position
+  );
+  const voiceCount = salons.reduce((sum, s) => sum + s.members.length, 0);
+
+  return {
+    onlineCount,
+    totalMembers: 0,
+    voiceCount,
+    salons,
+    source: widget ? 'live' : 'fallback',
+    lastUpdated: Date.now(),
+  };
+}
+
 async function fetchCommunityStats() {
   const widgetPromise = fetch(`https://discord.com/api/guilds/${GUILD_ID}/widget.json`, {
     headers: { 'User-Agent': 'LovePixelsWebsite/1.0' },
@@ -112,7 +230,26 @@ async function fetchCommunityStats() {
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
 
-  const [widget, guildOrInvite] = await Promise.all([widgetPromise, guildPromise]) as [any, any];
+  const channelsPromise = BOT_TOKEN
+    ? fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/channels`, {
+        headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsWebsite/1.0' },
+        signal: AbortSignal.timeout(4500),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+    : Promise.resolve(null);
+
+  const [widget, guildOrInvite, channels] = (await Promise.all([
+    widgetPromise,
+    guildPromise,
+    channelsPromise,
+  ])) as [any, any, any];
+  const byId = new Map<string, any>();
+  if (Array.isArray(channels)) {
+    for (const c of channels) {
+      if (c?.id) byId.set(String(c.id), c);
+    }
+  }
   const members = Array.isArray(widget?.members)
     ? widget.members.map((m: any, idx: number) => ({
         id: m.id || `member-${idx}`,
@@ -128,7 +265,13 @@ async function fetchCommunityStats() {
   const onlineCount =
     guildOrInvite?.approximate_presence_count ?? widget?.presence_count ?? 0;
   const totalMembers = guildOrInvite?.approximate_member_count ?? 0;
-  const voiceCount = members.filter((m: any) => Boolean(m.channel_id)).length;
+  // Exclude members in hidden VCs from public voiceCount (open + locked only)
+  const voiceCount = members.filter((m: any) => {
+    if (!m.channel_id) return false;
+    const ch = byId.get(String(m.channel_id));
+    if (!ch) return byId.size === 0;
+    return getVoiceVisibility(ch, byId, GUILD_ID) !== 'hidden';
+  }).length;
   const guildIconHash = guildOrInvite?.icon || guildOrInvite?.guild?.icon;
   const guildIcon = guildIconHash
     ? `https://cdn.discordapp.com/icons/${GUILD_ID}/${guildIconHash}.${String(guildIconHash).startsWith('a_') ? 'gif' : 'png'}?size=128`
@@ -379,7 +522,12 @@ export async function GET(request: Request): Promise<Response> {
 
     if (path === '/api/discord/community-stats' || path === '/api/discord/stats') {
       const stats = await fetchCommunityStats();
-      return json(stats, 200, 20);
+      return json(stats, 200, 10);
+    }
+
+    if (path === '/api/discord/voice-salons') {
+      const data = await fetchVoiceSalons();
+      return json(data, 200, 6);
     }
 
     if (path === '/api/discord/management') {
@@ -408,13 +556,17 @@ export async function GET(request: Request): Promise<Response> {
       const channelId = CHANNEL_IDS.has(rawParam) ? rawParam : byKey?.id || '';
       const limit = parseInt(url.searchParams.get('limit') || '50', 10) || 50;
       const result = await fetchChannelMessages(channelId, limit);
-      return json(result.body, result.status, result.status === 200 ? 10 : 0);
+      return json(result.body, result.status, result.status === 200 ? 4 : 0);
     }
 
     if (path === '/api/discord/events') {
-      const [stats, mgmt] = await Promise.all([fetchCommunityStats(), fetchManagementTeam()]);
+      const [stats, mgmt, voice] = await Promise.all([
+        fetchCommunityStats(),
+        fetchManagementTeam(),
+        fetchVoiceSalons(),
+      ]);
       const frames = [
-        'retry: 30000',
+        'retry: 12000',
         `data: ${JSON.stringify({
           type: 'status',
           data: {
@@ -426,6 +578,8 @@ export async function GET(request: Request): Promise<Response> {
         `data: ${JSON.stringify({ type: 'community:stats', data: stats })}`,
         '',
         `data: ${JSON.stringify({ type: 'management:team', data: mgmt.team })}`,
+        '',
+        `data: ${JSON.stringify({ type: 'voice:salons', data: voice })}`,
         '',
         '',
       ].join('\n');

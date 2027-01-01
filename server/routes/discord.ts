@@ -6,6 +6,7 @@ import {
   postBridgeMessage,
   verifyGuildMembership,
   fetchDiscordCommunityStats,
+  buildLiveVoiceSalonsFromGateway,
 } from '../discordRest.js';
 import { getGatewayStatus, addSseClient } from '../discordGateway.js';
 import { fetchLiveManagementTeam, getMemberByDiscordId } from '../managementService.js';
@@ -74,11 +75,22 @@ async function handleCommunityStats(_req: Request, res: Response) {
  * Real-time Discord Community Statistics:
  * - Live online member count
  * - Actual online member avatars with genuine Discord CDN URLs
- * - Verified total server member count (~15,460)
+ * - Verified total server member count
+ * - Exact public voice count (open + locked VCs only; hidden VCs excluded)
  * - 24-hour active participants tracked in SQLite
- * Cached for 30s to respect Discord rate limits.
  */
 discordRouter.get('/community-stats', handleCommunityStats);
+
+/**
+ * GET /api/discord/voice-salons
+ * Real-time active voice salons with exact Discord @everyone visibility filtering:
+ * - OPEN VCs shown normally with Connect action
+ * - LOCKED VCs (visible to @everyone, CONNECT denied) shown with Locked badge
+ * - HIDDEN VCs (VIEW_CHANNEL denied to @everyone) strictly excluded
+ */
+discordRouter.get('/voice-salons', (_req: Request, res: Response) => {
+  res.json(buildLiveVoiceSalonsFromGateway());
+});
 
 /**
  * GET /api/discord/management
