@@ -8,8 +8,17 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { SITE_CONFIG } from '../data/siteData';
 
 export const Management: React.FC = () => {
-  const { team, owners, holdsPower, management, leadDevelopers, activeLeadersCount } =
-    useManagementTeam();
+  const {
+    team,
+    owners,
+    holdsPower,
+    management,
+    leadDevelopers,
+    activeLeadersCount,
+    lastUpdated,
+    loading,
+    refresh,
+  } = useManagementTeam();
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   // Live selected member guarantees real-time updates inside open modal
@@ -24,6 +33,9 @@ export const Management: React.FC = () => {
       <ManagementHero
         totalLeaders={team.length}
         activeLeadersCount={activeLeadersCount}
+        lastUpdated={lastUpdated}
+        isRefreshing={loading}
+        onRefresh={() => void refresh()}
       />
 
       {/* =========================================================================
@@ -62,7 +74,11 @@ export const Management: React.FC = () => {
           subtitle="Key guardians holding administrative authority, stewardship, and room architecture."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl">
+        <div
+          className={`grid grid-cols-1 gap-6 lg:gap-8 ${
+            holdsPower.length === 1 ? 'max-w-md' : 'md:grid-cols-2 max-w-5xl'
+          }`}
+        >
           {holdsPower.map((member) => (
             <ProfileCard
               key={member.id}
@@ -86,7 +102,17 @@ export const Management: React.FC = () => {
           subtitle="Active coordinators overseeing daily community rhythms, listening salons, and room warmth."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            management.length === 1
+              ? 'max-w-md'
+              : management.length === 2
+              ? 'sm:grid-cols-2 max-w-3xl'
+              : management.length === 3
+              ? 'sm:grid-cols-2 lg:grid-cols-3'
+              : 'sm:grid-cols-2 lg:grid-cols-4'
+          }`}
+        >
           {management.map((member) => (
             <ProfileCard
               key={member.id}
@@ -110,7 +136,13 @@ export const Management: React.FC = () => {
           subtitle="Builders crafting the web sanctuary, Discord integrations, and real-time infrastructure."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            leadDevelopers.length === 3
+              ? 'sm:grid-cols-2 lg:grid-cols-3'
+              : 'sm:grid-cols-2 lg:grid-cols-4'
+          }`}
+        >
           {leadDevelopers.map((member) => (
             <ProfileCard
               key={member.id}

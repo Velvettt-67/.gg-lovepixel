@@ -609,9 +609,10 @@ let cachedManagementTeam: ManagementMember[] = BASELINE_MANAGEMENT_MEMBERS.map((
   ...m,
   diagnostics: { ...m.diagnostics },
 }));
+export const MANAGEMENT_USER_IDS: string[] = BASELINE_MANAGEMENT_MEMBERS.map((m) => m.id);
 let lastFetchTimestamp = 0;
-let lastRestProfileFetchTimestamp = 0;
-const MANAGEMENT_CACHE_TTL_MS = 15000;
+const memberLastRestSuccess = new Map<string, number>();
+const MANAGEMENT_CACHE_TTL_MS = 10000;
 const REST_PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
 let inFlightManagementPromise: Promise<{
   team: ManagementMember[];
@@ -697,107 +698,113 @@ export async function fetchLiveManagementTeam(forceRefresh = false): Promise<{
     return inFlightManagementPromise;
   }
 
-  const shouldRefreshRestProfiles =
-    forceRefresh || now - lastRestProfileFetchTimestamp >= REST_PROFILE_CACHE_TTL_MS;
-
   inFlightManagementPromise = (async () => {
     let hasLiveSignal = gatewayPresencesActive;
 
-    // 1. OFFICIAL BOT REST API (Refreshed every 5 min or forceRefresh; Gateway pushes live changes)
-    if (SERVER_CONFIG.botToken && shouldRefreshRestProfiles) {
-      lastRestProfileFetchTimestamp = Date.now();
-      try {
-        await Promise.all(
-          cachedManagementTeam.map(async (member) => {
-            try {
-              const guildMemberRes = await fetch(
-                `https://discord.com/api/v10/guilds/${SERVER_CONFIG.guildId}/members/${member.id}`,
-                {
-                  headers: {
-                    Authorization: `Bot ${SERVER_CONFIG.botToken}`,
-                    'User-Agent': 'LovePixelsManagement/1.0',
-                  },
-                  signal: AbortSignal.timeout(3000),
-                }
-              );
+    // 1. OFFICIAL BOT REST API (per-member tracking so any timeout/failure retries on next fetch!)
+    if (SERVER_CONFIG.botToken) {
+      const membersNeedingRest = cachedManagementTeam.filter((m) => {
+        const lastOk = memberLastRestSuccess.get(m.id) || 0;
+        return forceRefresh || now - lastOk >= REST_PROFILE_CACHE_TTL_MS;
+      });
+      if (membersNeedingRest.length > 0) {
+        try {
+          await Promise.all(
+            membersNeedingRest.map(async (member) => {
+              try {
+                const [guildMemberRes, userRes] = await Promise.all([
+                  fetch(
+                    `https://discord.com/api/v10/guilds/${SERVER_CONFIG.guildId}/members/${member.id}`,
+                    {
+                      headers: {
+                        Authorization: `Bot ${SERVER_CONFIG.botToken}`,
+                        'User-Agent': 'LovePixelsManagement/1.0',
+                      },
+                      signal: AbortSignal.timeout(6000),
+                    }
+                  ),
+                  fetch(`https://discord.com/api/v10/users/${member.id}`, {
+                    headers: {
+                      Authorization: `Bot ${SERVER_CONFIG.botToken}`,
+                      'User-Agent': 'LovePixelsManagement/1.0',
+                    },
+                    signal: AbortSignal.timeout(6000),
+                  }),
+                ]);
 
-              let hasGuildAvatar = false;
-              let hasGuildBanner = false;
+                let hasGuildAvatar = false;
+                let hasGuildBanner = false;
 
-              if (guildMemberRes.ok) {
-                const gm: any = await guildMemberRes.json();
-                if (gm.nick) member.nickname = gm.nick;
-                if (gm.avatar) {
-                  const ext = gm.avatar.startsWith('a_') ? 'gif' : 'png';
-                  member.avatarUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/avatars/${gm.avatar}.${ext}?size=512`;
-                  member.diagnostics.avatarState = 'available';
-                  hasGuildAvatar = true;
+                if (guildMemberRes.ok) {
+                  const gm: any = await guildMemberRes.json();
+                  if (gm.nick) member.nickname = gm.nick;
+                  if (gm.avatar) {
+                    const ext = gm.avatar.startsWith('a_') ? 'gif' : 'png';
+                    member.avatarUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/avatars/${gm.avatar}.${ext}?size=512`;
+                    member.diagnostics.avatarState = 'available';
+                    hasGuildAvatar = true;
+                  }
+                  if (gm.banner) {
+                    const ext = gm.banner.startsWith('a_') ? 'gif' : 'png';
+                    member.bannerUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/banners/${gm.banner}.${ext}?size=1024`;
+                    member.diagnostics.bannerState = 'available';
+                    hasGuildBanner = true;
+                  }
+                  if (gm.avatar_decoration_data?.asset) {
+                    member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${gm.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
+                    member.diagnostics.decorationState = 'available';
+                  }
                 }
-                if (gm.banner) {
-                  const ext = gm.banner.startsWith('a_') ? 'gif' : 'png';
-                  member.bannerUrl = `https://cdn.discordapp.com/guilds/${SERVER_CONFIG.guildId}/users/${member.id}/banners/${gm.banner}.${ext}?size=1024`;
-                  member.diagnostics.bannerState = 'available';
-                  hasGuildBanner = true;
+
+                if (userRes.ok) {
+                  const userJson: any = await userRes.json();
+                  hasLiveSignal = true;
+                  memberLastRestSuccess.set(member.id, Date.now());
+
+                  // Always sync exact live Discord username and display name
+                  if (userJson.username) {
+                    member.username = userJson.username;
+                    if (!member.matchingTokens.includes(userJson.username.toLowerCase())) {
+                      member.matchingTokens = [...member.matchingTokens, userJson.username.toLowerCase()];
+                    }
+                  }
+                  const liveDisplayName =
+                    member.nickname || userJson.global_name || userJson.username;
+                  if (liveDisplayName) {
+                    member.displayName = liveDisplayName;
+                  }
+
+                  if (!hasGuildAvatar && userJson.avatar) {
+                    const ext = userJson.avatar.startsWith('a_') ? 'gif' : 'png';
+                    member.avatarUrl = `https://cdn.discordapp.com/avatars/${member.id}/${userJson.avatar}.${ext}?size=512`;
+                    member.diagnostics.avatarState = 'available';
+                  }
+                  if (!hasGuildBanner && userJson.banner) {
+                    const ext = userJson.banner.startsWith('a_') ? 'gif' : 'png';
+                    member.bannerUrl = `https://cdn.discordapp.com/banners/${member.id}/${userJson.banner}.${ext}?size=1024`;
+                    member.diagnostics.bannerState = 'available';
+                  }
+                  if (!member.avatarDecorationUrl && userJson.avatar_decoration_data?.asset) {
+                    member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${userJson.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
+                    member.diagnostics.decorationState = 'available';
+                  }
+                  if (userJson.banner_color) member.bannerColor = userJson.banner_color;
+                  if (userJson.accent_color) {
+                    member.accentColor = `#${userJson.accent_color.toString(16).padStart(6, '0')}`;
+                  }
+                  if (member.diagnostics.source !== 'live_gateway') {
+                    member.diagnostics.source = 'rest_api';
+                  }
+                  member.source = 'live_discord';
                 }
-                if (gm.avatar_decoration_data?.asset) {
-                  member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${gm.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
-                  member.diagnostics.decorationState = 'available';
-                }
+              } catch {
+                // Will retry on next fetch since memberLastRestSuccess was not updated
               }
-
-              const userRes = await fetch(`https://discord.com/api/v10/users/${member.id}`, {
-                headers: {
-                  Authorization: `Bot ${SERVER_CONFIG.botToken}`,
-                  'User-Agent': 'LovePixelsManagement/1.0',
-                },
-                signal: AbortSignal.timeout(3000),
-              });
-
-              if (userRes.ok) {
-                const userJson: any = await userRes.json();
-                hasLiveSignal = true;
-
-                // Always sync exact live Discord username and display name
-                if (userJson.username) {
-                  member.username = userJson.username;
-                }
-                const liveDisplayName =
-                  member.nickname || userJson.global_name || userJson.username;
-                if (liveDisplayName) {
-                  member.displayName = liveDisplayName;
-                }
-                if (userJson.username && !member.matchingTokens.includes(userJson.username.toLowerCase())) {
-                  member.matchingTokens = [...member.matchingTokens, userJson.username.toLowerCase()];
-                }
-
-                if (!hasGuildAvatar && userJson.avatar) {
-                  const ext = userJson.avatar.startsWith('a_') ? 'gif' : 'png';
-                  member.avatarUrl = `https://cdn.discordapp.com/avatars/${member.id}/${userJson.avatar}.${ext}?size=512`;
-                  member.diagnostics.avatarState = 'available';
-                }
-                if (!hasGuildBanner && userJson.banner) {
-                  const ext = userJson.banner.startsWith('a_') ? 'gif' : 'png';
-                  member.bannerUrl = `https://cdn.discordapp.com/banners/${member.id}/${userJson.banner}.${ext}?size=1024`;
-                  member.diagnostics.bannerState = 'available';
-                }
-                if (!member.avatarDecorationUrl && userJson.avatar_decoration_data?.asset) {
-                  member.avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${userJson.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
-                  member.diagnostics.decorationState = 'available';
-                }
-                if (userJson.banner_color) member.bannerColor = userJson.banner_color;
-                if (userJson.accent_color) member.accentColor = `#${userJson.accent_color.toString(16).padStart(6, '0')}`;
-                if (member.diagnostics.source !== 'live_gateway') {
-                  member.diagnostics.source = 'rest_api';
-                }
-                member.source = 'live_discord';
-              }
-            } catch {
-              // Non-blocking
-            }
-          })
-        );
-      } catch {
-        // Ignore
+            })
+          );
+        } catch {
+          // Ignore
+        }
       }
     }
 

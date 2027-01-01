@@ -357,14 +357,36 @@ async function fetchManagementTeam() {
         }
       }
 
+      const candidateTokens = [
+        ...base.matchingTokens,
+        username,
+        displayName,
+        nickname || '',
+      ].filter(Boolean);
       const matched = widgetMembers.find((wm) => {
         const clean = normalizeText(wm.username || '');
-        return base.matchingTokens.some((tok) => clean.includes(normalizeText(tok)));
+        if (!clean) return false;
+        return candidateTokens.some((tok) => {
+          const ct = normalizeText(tok);
+          return ct.length >= 3 && (clean === ct || clean.includes(ct) || ct.includes(clean));
+        });
       });
+      const liveActivities: any[] = [];
       if (matched) {
         livePresence = matched.status || 'online';
         source = 'live_discord';
         if (!BOT_TOKEN && matched.avatar_url) avatarUrl = matched.avatar_url;
+        if (matched.game?.name) {
+          liveActivities.push({
+            id: `widget-${base.id}`,
+            name: String(matched.game.name),
+            type: 'PLAYING',
+            typeNumber: 0,
+            isSpotify: String(matched.game.name).toLowerCase() === 'spotify',
+            details: null,
+            state: null,
+          });
+        }
       }
 
       return {
@@ -380,8 +402,8 @@ async function fetchManagementTeam() {
         profileEffectUrl: null,
         profileFrameUrl: null,
         livePresence,
-        liveActivities: [],
-        primaryActivity: null,
+        liveActivities,
+        primaryActivity: liveActivities[0] || null,
         source,
         lastUpdated: now,
         diagnostics: {
@@ -391,7 +413,7 @@ async function fetchManagementTeam() {
           effectState: 'not_supported',
           frameState: 'not_provided',
           presenceState: matched ? 'live' : 'offline_default',
-          source: BOT_TOKEN ? 'rest_api' : matched ? 'live_widget' : 'baseline',
+          source: matched ? 'live_widget' : BOT_TOKEN ? 'rest_api' : 'baseline',
           lastCacheUpdate: now,
         },
       };
@@ -532,7 +554,7 @@ export async function GET(request: Request): Promise<Response> {
 
     if (path === '/api/discord/management') {
       const data = await fetchManagementTeam();
-      return json(data, 200, 30);
+      return json(data, 200, 10);
     }
 
     if (path === '/api/discord/presence') {

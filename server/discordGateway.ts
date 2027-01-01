@@ -18,6 +18,7 @@ import {
 } from './discordRest.js';
 import {
   fetchLiveManagementTeam,
+  MANAGEMENT_USER_IDS,
   setGatewayLiveState,
   updateMemberPresenceFromGateway,
   updateMemberProfileFromGateway,
@@ -504,6 +505,55 @@ function handleDispatchEvent(eventType: string, data: any) {
             const updated = updateMemberPresenceFromGateway(p.user.id, p);
             if (updated) {
               broadcastSse({ type: 'management:update', member: updated });
+            }
+          }
+        }
+      }
+
+      // Explicitly request exact live profiles + presences + activities for ALL 8 management members
+      // (OP 8 works even on 40k+ member guilds where GUILD_CREATE omits offline/non-chunked members!)
+      if (data.id === SERVER_CONFIG.guildId && !useStandardIntentsOnly) {
+        sendJson({
+          op: 8,
+          d: {
+            guild_id: SERVER_CONFIG.guildId,
+            user_ids: MANAGEMENT_USER_IDS,
+            presences: true,
+          },
+        });
+      }
+      break;
+    }
+
+    case 'GUILD_MEMBERS_CHUNK': {
+      if (data.guild_id === SERVER_CONFIG.guildId) {
+        if (Array.isArray(data.members)) {
+          for (const m of data.members) {
+            if (m?.user?.id) {
+              const updated = updateMemberProfileFromGateway(m.user.id, {
+                nick: m.nick ?? null,
+                avatar: m.avatar ?? null,
+                isGuildAvatar: Boolean(m.avatar),
+                guildId: SERVER_CONFIG.guildId,
+                banner: m.banner ?? null,
+                isGuildBanner: Boolean(m.banner),
+                avatar_decoration_data: m.avatar_decoration_data || null,
+                user: m.user,
+              });
+              if (updated) {
+                broadcastSse({ type: 'management:update', member: updated });
+              }
+            }
+          }
+        }
+        if (Array.isArray(data.presences)) {
+          for (const p of data.presences) {
+            if (p?.user?.id) {
+              updateGatewayPresenceCache(p.user.id, p.status);
+              const updated = updateMemberPresenceFromGateway(p.user.id, p);
+              if (updated) {
+                broadcastSse({ type: 'management:update', member: updated });
+              }
             }
           }
         }

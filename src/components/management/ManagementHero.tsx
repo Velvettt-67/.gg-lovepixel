@@ -1,16 +1,29 @@
 import React from 'react';
-import { ShieldCheck, Radio, Users } from 'lucide-react';
+import { ShieldCheck, Radio, Users, RefreshCw } from 'lucide-react';
 import { ShiningText } from '../ui/ShiningText';
 
 interface ManagementHeroProps {
   totalLeaders: number;
   activeLeadersCount: number;
+  lastUpdated?: number;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export const ManagementHero: React.FC<ManagementHeroProps> = ({
   totalLeaders,
   activeLeadersCount,
+  lastUpdated,
+  isRefreshing = false,
+  onRefresh,
 }) => {
+  const updatedText = lastUpdated
+    ? new Date(lastUpdated).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    : '';
   return (
     <section className="relative text-center max-w-4xl mx-auto mb-16 sm:mb-24 pt-8">
       {/* Soft Blush & Warm Champagne Atmospheric Halos */}
@@ -54,6 +67,24 @@ export const ManagementHero: React.FC<ManagementHeroProps> = ({
             <Users className="w-3.5 h-3.5 text-[#c49a5c]" />
             <span>Official Discord Hierarchy</span>
           </div>
+          {updatedText && (
+            <>
+              <span className="text-[#d6bec3] hidden sm:inline">•</span>
+              <span className="text-[#6e515c] tabular-nums">{updatedText}</span>
+            </>
+          )}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="p-1 rounded-full hover:bg-[#fae9ed] text-[#9c3f57] transition-colors"
+              title="Refresh live profiles"
+              aria-label="Refresh live profiles"
+            >
+              <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </button>
+          )}
         </div>
       </div>
     </section>

@@ -57,7 +57,7 @@ export function useManagementTeam() {
       if (!document.hidden) {
         void fetchTeam();
       }
-    }, 30000);
+    }, 12000);
 
     return () => {
       clearTimeout(initialTimer);
