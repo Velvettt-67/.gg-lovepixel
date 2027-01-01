@@ -316,44 +316,58 @@ async function fetchManagementTeam() {
       let source: 'live_discord' | 'baseline' = 'baseline';
 
       if (BOT_TOKEN) {
-        const [gm, user] = await Promise.all([
-          fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/members/${base.id}`, {
-            headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
-            signal: AbortSignal.timeout(6000),
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null),
-          fetch(`https://discord.com/api/v10/users/${base.id}`, {
-            headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
-            signal: AbortSignal.timeout(6000),
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null),
-        ]) as [any, any];
+        const gm = (await fetch(`https://discord.com/api/v10/guilds/${GUILD_ID}/members/${base.id}`, {
+          headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
+          signal: AbortSignal.timeout(5000),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)) as any;
 
+        const gmUser = gm?.user;
         if (gm?.nick) nickname = gm.nick;
         if (gm?.avatar) {
           avatarUrl = `https://cdn.discordapp.com/guilds/${GUILD_ID}/users/${base.id}/avatars/${gm.avatar}.${gm.avatar.startsWith('a_') ? 'gif' : 'png'}?size=512`;
-        } else if (user?.avatar) {
-          avatarUrl = getAvatarUrl(base.id, user.avatar, 512);
+        } else if (gmUser?.avatar) {
+          avatarUrl = getAvatarUrl(base.id, gmUser.avatar, 512);
         }
         if (gm?.banner) {
           bannerUrl = `https://cdn.discordapp.com/guilds/${GUILD_ID}/users/${base.id}/banners/${gm.banner}.${gm.banner.startsWith('a_') ? 'gif' : 'png'}?size=1024`;
-        } else if (user?.banner) {
-          bannerUrl = `https://cdn.discordapp.com/banners/${base.id}/${user.banner}.${user.banner.startsWith('a_') ? 'gif' : 'png'}?size=1024`;
         }
-        const decAsset = gm?.avatar_decoration_data?.asset || user?.avatar_decoration_data?.asset;
+        const decAsset = gm?.avatar_decoration_data?.asset || gmUser?.avatar_decoration_data?.asset;
         if (decAsset) {
           avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${decAsset}.png?size=240&passthrough=true`;
         }
-        if (user?.username) {
-          username = user.username;
-          displayName = nickname || user.global_name || user.username;
+        if (gmUser?.username) {
+          username = gmUser.username;
+          displayName = nickname || gmUser.global_name || gmUser.username;
           source = 'live_discord';
         }
-        if (user?.banner_color) bannerColor = user.banner_color;
-        if (user?.accent_color) {
-          accentColor = `#${user.accent_color.toString(16).padStart(6, '0')}`;
+        // Only fetch global /users/{id} if we still need a banner or member lookup missed
+        if (!bannerUrl || !gmUser) {
+          const user = (await fetch(`https://discord.com/api/v10/users/${base.id}`, {
+            headers: { Authorization: `Bot ${BOT_TOKEN}`, 'User-Agent': 'LovePixelsManagement/1.0' },
+            signal: AbortSignal.timeout(4000),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)) as any;
+          if (user?.avatar && !gm?.avatar && !gmUser?.avatar) {
+            avatarUrl = getAvatarUrl(base.id, user.avatar, 512);
+          }
+          if (user?.banner && !bannerUrl) {
+            bannerUrl = `https://cdn.discordapp.com/banners/${base.id}/${user.banner}.${user.banner.startsWith('a_') ? 'gif' : 'png'}?size=1024`;
+          }
+          if (!avatarDecorationUrl && user?.avatar_decoration_data?.asset) {
+            avatarDecorationUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${user.avatar_decoration_data.asset}.png?size=240&passthrough=true`;
+          }
+          if (user?.username && !gmUser?.username) {
+            username = user.username;
+            displayName = nickname || user.global_name || user.username;
+            source = 'live_discord';
+          }
+          if (user?.banner_color) bannerColor = user.banner_color;
+          if (user?.accent_color) {
+            accentColor = `#${user.accent_color.toString(16).padStart(6, '0')}`;
+          }
         }
       }
 
