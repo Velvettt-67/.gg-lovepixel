@@ -94,7 +94,7 @@ discordRouter.get('/voice-salons', (_req: Request, res: Response) => {
 
 /**
  * GET /api/discord/management
- * Real-time Discord presence, avatars, and verified profile data for the 9 LovePixels leaders
+ * Real-time Discord presence, avatars, and verified profile data for the 8 LovePixels leaders
  */
 discordRouter.get('/management', async (_req: Request, res: Response) => {
   try {
